@@ -5,14 +5,14 @@ let setuptools = import "../setuptools/build.ncl" in
 let python = import "../python/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let version = "3.3.1" in
+let version = "3.3.2" in
 {
   name = "cython",
   build_deps = [
     { file = "build.sh" } | Local,
     {
-      url = "https://github.com/cython/cython/releases/download/%{version}/cython-%{version}.tar.gz",
-      sha256 = "e0e45989e821bef6aa9ae15c7d583ab5e055f7406c4b3624e49e06d24e90375a",
+      url = "https://github.com/cython/cython/releases/download/3.3.2-1/cython-%{version}.tar.gz",
+      sha256 = "e789d9fd939b74fb8c572fc2b689e3b14bd141ba95243693a546064c8179a1d3",
       extract = true,
       strip_prefix = "cython-%{version}",
     } | Source,
