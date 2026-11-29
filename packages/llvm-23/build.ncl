@@ -8,8 +8,8 @@ let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
-let version = "23.1.5" in
-let llvm = (import "../llvm/versioned.ncl") version "fb50b1eac93ddeb3aa8dab4cfe324dff74f4a9c2bdee6160c9e36188f8d06a6e" in
+let version = "23.1.6" in
+let llvm = (import "../llvm/versioned.ncl") version "d3b86ab29cfb4445a6652e5c2642ccc75e04e38084dde3701d323320f35a31da" in
 let prefix = llvm.prefix in
 {
   name = llvm.name,
