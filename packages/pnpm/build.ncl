@@ -13,7 +13,7 @@ let tar = import "../tar/build.ncl" in
 
 let node-lts = import "../node-lts/build.ncl" in
 
-let version = "12.24.0" in
+let version = "12.25.1" in
 {
   name = "pnpm",
   build_deps = [
@@ -26,17 +26,17 @@ let version = "12.24.0" in
       { arch = 'Amd64, .. } =>
         {
           url = "https://registry.npmjs.org/@pnpm/exe.linux-x64/-/exe.linux-x64-%{version}.tgz",
-          sha256 = "a4a731ad9a906c36764287a57a4f8891f13b77577896a6120fc7bff4d1e46d3e"
+          sha256 = "d87a4f26827e8fb8e7f3f32ce67817980b0881ae716ccc94820e65ed7c46669b"
         } | Source,
       { arch = 'Arm64, .. } =>
         {
           url = "https://registry.npmjs.org/@pnpm/exe.linux-arm64/-/exe.linux-arm64-%{version}.tgz",
-          sha256 = "598e954c7f69376a60f9735bd7cadf0bed82779723bc028a5370179c607b0df3"
+          sha256 = "5af93b74d5cfbb4c8ce24de398f3bff6b24471322a547a9c2ad8380108c6e914"
         } | Source,
     } target,
     {
       url = "https://registry.npmjs.org/pnpm/-/pnpm-%{version}.tgz",
-      sha256 = "92500010cc606f831510e8b734c16cb99fd328eff33b7063ea7a4f2f0ee28c1d"
+      sha256 = "afbe1c8fc39c80df66d6ae92fb7454ef4849b51396dbdc0d21fd9c09680d6369"
     } | Source,
     base,
     tar,
