@@ -18,7 +18,7 @@ let toolchain = import "../toolchain/build.ncl" in
 # ftp.gnu.org answers 403 from inside the build sandbox, so a direct upstream
 # URL builds on a laptop and fails in the box. 2.25 is the current release;
 # the bucket already had 2.21 from some earlier pass.
-let version = "2.25" in
+let version = "2.26" in
 
 {
   name = "which",
@@ -26,7 +26,7 @@ let version = "2.25" in
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/which-%{version}.tar.gz",
-      sha256 = "1cb83e4f702e60b8211ab5ec4c2afbab1b1dec80209456a7d2faf7584ed225ea",
+      sha256 = "758dc7d6fb44b9a2812a2884cacc6d19227dd3258d165357381a752cfa94f4b2",
       extract = true,
       strip_prefix = "which-%{version}",
     } | Source,
