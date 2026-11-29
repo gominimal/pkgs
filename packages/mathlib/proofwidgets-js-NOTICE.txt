@@ -16,7 +16,7 @@ COPYING / NOTICE files. Where a tarball ships none, the text is curated
 from upstream at the matching release (sources and sha256 in the entry;
 the generator refuses to run while any such package lacks one).
 
-ProofWidgets4 commit: df72b022e558978a1c50264cfc4d7fec86fa8e04
+ProofWidgets4 commit: 2f0f3520daeac2d9310ff25b7a877a0e5cdaa203
 package-lock.json sha256: 3850e21b0823d6200db6da336ce1bd17a463db97ce314585ae47ed81a7327a7d
 packages: 281
 packages whose npm tarball ships no licence file: 16 (each resolved below, from curated upstream text or as not bundled)

@@ -6,7 +6,7 @@ let { target, .. } = import "config.ncl" in
 # Mathlib's release tag for the lean we ship (leanprover-community/mathlib4
 # tag v4.35.0 = 56a005855ea17e0b0958f73ec801ae140b0a1679). `mathlib` carries
 # the same version and its build.sh refuses a mismatch.
-let version = "4.35.0" in
+let version = "4.36.0" in
 # How many `lean` processes lake runs at once (each also gets this as its own
 # thread cap), per builder arch: the target for the build-bot machines. It is
 # also build_cost_multiple below, so the orchestrator reserves what we use.

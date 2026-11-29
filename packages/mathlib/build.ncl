@@ -6,7 +6,7 @@ let mathlib-oleans = import "../mathlib-oleans/build.ncl" in
 # Mathlib's release tag for the lean we ship (leanprover-community/mathlib4
 # tag v4.35.0 = 56a005855ea17e0b0958f73ec801ae140b0a1679). Must equal
 # mathlib-oleans' version; build.sh refuses a mismatch.
-let version = "4.35.0" in
+let version = "4.36.0" in
 {
   name = "mathlib",
   # ALL of Mathlib, compiled from source for the lean we ship: 8,625 modules
