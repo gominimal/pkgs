@@ -83,6 +83,13 @@ fi
 # for zstd 1.6.0; the functions zstd-safe calls through them (the dictionary
 # *_advanced / byReference ones) are all exported by libzstd 1.5.7 already.
 export ZSTD_SYS_USE_PKG_CONFIG=1
+# zstd 1.6.0 fixes CVE-2026-124851 (uninitialized memory in streaming
+# decompression). Refuse to link an older libzstd, which would be a downgrade
+# from the 1.6.0 that zstd-sys vendors.
+if ! pkg-config --atleast-version=1.6.0 libzstd; then
+  echo "ERROR: libzstd $(pkg-config --modversion libzstd) is older than 1.6.0 (CVE-2026-124851)" >&2
+  exit 1
+fi
 
 cargo build --locked --release
 
