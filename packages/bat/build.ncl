@@ -9,14 +9,14 @@ let glibc = import "../glibc/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
 let oniguruma = import "../oniguruma/build.ncl" in
 
-let version = "0.26.1" in
+let version = "0.27.0" in
 {
   name = "bat",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/sharkdp/bat/v%{version}.tar.gz",
-      sha256 = "4474de87e084953eefc1120cf905a79f72bbbf85091e30cf37c9214eafcaa9c9",
+      sha256 = "e7da57c30a7bf3c731bbc95d0be29ef14bab9e26ef8f0871df8ccaee241678dc",
       extract = true,
       strip_prefix = "bat-%{version}",
     } | Source,
@@ -44,7 +44,7 @@ let version = "0.26.1" in
   attrs =
     {
       upstream_version = version,
-      license_spdx = "Apache-2.0",
+      license_spdx = "MIT OR Apache-2.0",
       source_provenance = {
         category = 'GithubRepo,
         owner = "sharkdp",
