@@ -5,8 +5,7 @@ let python = import "../python/build.ncl" in
 let setuptools = import "../setuptools/build.ncl" in
 
 # YAML parser and emitter. mesa needs it at BUILD time: its format tables are
-# YAML, and meson.build refuses to configure without the `yaml` module. mesa's
-# build used to fetch it from PyPI, unpinned.
+# YAML, and meson.build refuses to configure without the `yaml` module.
 #
 # Pure Python: build.sh turns off the optional libyaml extension, which would
 # need Cython, a C compiler and libyaml.

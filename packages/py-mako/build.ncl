@@ -7,7 +7,7 @@ let py-markupsafe = import "../py-markupsafe/build.ncl" in
 
 # Template library. mesa needs it at BUILD time: its meson.build refuses to
 # configure without the `mako` module, which generates C sources from
-# templates. mesa's build used to fetch it from PyPI, unpinned.
+# templates.
 let version = "1.4.3" in
 {
   name = "py-mako",
