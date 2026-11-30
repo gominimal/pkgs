@@ -7,9 +7,8 @@ export LD=gcc
 # paths (source dir + cargo registry) and disable incremental builds.
 export RUSTFLAGS="-C linker=gcc --remap-path-prefix=$(pwd)=/builddir --remap-path-prefix=$HOME/.cargo=/cargo"
 export CARGO_INCREMENTAL=0
-# Link pkgs' libzstd instead of the copy vendored in zstd-sys (2.1.2+zstd.1.5.7),
-# so a fix to pkgs' zstd reaches ruff through the one
-# shared library. ruff reaches zstd through ruff_db / ty_vendored -> zip: the
+# Link pkgs' libzstd instead of the copy vendored in zstd-sys, so a fix to
+# pkgs' zstd reaches ruff through the one shared library. ruff reaches zstd through ruff_db / ty_vendored -> zip: the
 # vendored typeshed zip is zstd-compressed, because the workspace build turns
 # on ty_vendored's `zstd` feature (via ty_project). zstd-sys's build script
 # panics when pkg-config cannot find libzstd; the NEEDED check below fails
