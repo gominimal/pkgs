@@ -28,7 +28,7 @@ let version = "0.3.34" in
     # loader, on both arches (readelf on the gcc 15 and gcc 16 builds, pkgs#1340
     # run d168779c): LAPACK is built with gfortran, and the pthreads build uses
     # no libgomp. libgfortran's own libgcc_s (and libquadmath on amd64) come
-    # with gcc-runtime-fortran. Replaces gcc's catch-all `libs` (inbox#1261).
+    # with gcc-runtime-fortran.
     subsetOf gcc-runtime-fortran ["libgfortran"],
   ],
 

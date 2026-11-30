@@ -71,7 +71,6 @@ from gcc_runtime_guard import (  # noqa: E402
 
 SYMBOLS = ("backtrace", "pthread_cancel", "pthread_exit", "thrd_exit")
 PROVIDERS = ("gcc-runtime", "gcc")  # packages whose `libgcc` output is libgcc_s
-DEFAULT_DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "libgcc_dlopen_importers.toml")
 # Fewer than this many parsed runtime_deps fields = a broken tree or parser.
 MIN_RUNTIME_FIELDS = 100
 # A data file with fewer entries than this was truncated (80 today).
@@ -117,6 +116,20 @@ def _direct_keyword(code: str, lo: int, hi: int) -> bool:
             return True
         i += 1
     return False
+
+
+def _names_libgcc(code: str, with_strings: str, span: tuple[int, int] | None) -> bool:
+    """Does the subset's output list (code[span]) name "libgcc" outside every
+    `if`/`match` branch? `(match { { arch = 'Amd64, .. } => ["libgcc"], .. } target)`
+    names it on one arch only, so it does not count; `(["libgcc"] @ match { .. })`
+    does (pkgs#1545 review)."""
+    if not span:
+        return False
+    lo, hi = span
+    return any(
+        not conditional(code, lo, hi, lo + m.start())
+        for m in re.finditer(r'"libgcc"', with_strings[lo:hi])
+    )
 
 
 def conditional(code: str, lo: int, hi: int, pos: int) -> bool:
@@ -199,8 +212,7 @@ class Recipes:
                         continue  # `pkg.field`: a value read off the recipe, not a dep
                     if t.group(1):
                         span = _bracket_span(code, t.end())
-                        args = with_strings[span[0] : span[1]] if span else ""
-                        edges.append((pkg, '"libgcc"' in args, cond))
+                        edges.append((pkg, _names_libgcc(code, with_strings, span), cond))
                     else:
                         edges.append((pkg, True, cond))
         self._file_cache[path] = edges

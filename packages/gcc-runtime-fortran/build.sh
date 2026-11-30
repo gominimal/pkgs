@@ -11,8 +11,7 @@ set -eu
 # Seed pass with no Fortran in the breaker. This package is on no bootstrap
 # cycle, but minimal's planner seed-builds any dependent of an unbuilt cycle
 # member against that member's replace_on_cycle once its other deps are ready
-# (graph/src/planner.rs dep_candidate). pkgs#1545 run d24f23c3 did exactly that:
-# everything but gcc and gcc-runtime was cached. arm64's gcc breaker (gen-17
+# (graph/src/planner.rs dep_candidate). arm64's gcc breaker (gen-17
 # gcc-15.2.0-glibc-seed) has no Fortran at all. A seed build is never published
 # and is always rebuilt against the real gcc, so write a placeholder that
 # satisfies the output glob. Its name is deliberately not libgfortran.so.5, so

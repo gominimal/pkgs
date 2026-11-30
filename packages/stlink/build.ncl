@@ -31,9 +31,10 @@ let version = "1.9.0" in
   runtime_deps = [
     glibc,
     libusb,
-    # The missing-runtime_deps check found every binary and libstlink NEED
-    # libssp.so.0 (gcc 16 canary pkgs#1340 run 34ab070b); libgcc_s is kept
-    # from gcc's catch-all `libs` output this replaces (inbox#1261).
+    # Every binary and libstlink NEED libssp.so.0 (the missing-runtime_deps
+    # check). Nothing shows a need for libgcc_s: no NEEDED entry is known, and
+    # stlink is not in .github/scripts/libgcc_dlopen_importers.toml. It stays
+    # listed until a build's NEEDED list confirms it can go.
     subsetOf gcc-runtime ["libgcc", "libssp"],
   ],
 

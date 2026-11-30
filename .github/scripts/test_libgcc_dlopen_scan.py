@@ -165,7 +165,7 @@ class Write(unittest.TestCase):
     and the regenerated block in check mode must keep what the scan could not
     read, as check mode's compare() does (pkgs#1545 review)."""
 
-    def run_main(self, listed: dict, unscanned_pkgs: set[str], write: bool, scanned=FOUND):
+    def run_main(self, listed: dict, unscanned_pkgs: set[str], write: bool, scanned=FOUND, unscanned_on=None):
         d = tempfile.mkdtemp()
         data = os.path.join(d, "importers.toml")
         with open(data, "w", encoding="utf-8") as f:
@@ -183,7 +183,8 @@ class Write(unittest.TestCase):
                 f.write(__import__("json").dumps(es))
             dumps += ["--dump", f"{a}={dp}"]
         index = {f"{a}-{p}": f"{a}-{p}" for a in ARCHES for p in pkgs
-                 if not (p in unscanned_pkgs or (p == "redis-arm" and a == "arm64"))}
+                 if not (p in unscanned_pkgs or (p == "redis-arm" and a == "arm64")
+                         or a in (unscanned_on or {}).get(p, set()))}
 
         def scan(_base, sha):
             a, p = sha.split("-", 1)
@@ -210,6 +211,26 @@ class Write(unittest.TestCase):
         # and check mode on the written file agrees: nothing stale, nothing missing
         code, _, out = self.run_main(got, {"bash"}, write=False)
         self.assertEqual(code, 0, out)
+
+    def test_write_keeps_a_partly_unscanned_entry_on_its_unread_arches(self):
+        # bash listed on both arches; amd64 has no artifact, arm64 was read and
+        # imports nothing. --write keeps bash on amd64 only (pkgs#1545 review:
+        # it used to drop the whole entry, ending the amd64 check).
+        listed = tomllib.loads(s.render(FOUND))["importers"]
+        listed["bash"] = self.BASH
+        amd64, arm64 = ARCHES
+        _, text, out = self.run_main(listed, set(), write=True, unscanned_on={"bash": {amd64}})
+        got = tomllib.loads(text)["importers"]
+        self.assertIn("bash", got, out)
+        self.assertEqual(got["bash"]["arches"], [amd64])
+        # check mode on the written file agrees
+        code, _, out = self.run_main(got, set(), write=False, unscanned_on={"bash": {amd64}})
+        self.assertEqual(code, 0, out)
+        # and check mode on the committed one names the read arch, not "stale"
+        code, _, out = self.run_main(listed, set(), write=False, unscanned_on={"bash": {amd64}})
+        self.assertEqual(code, 1, out)
+        self.assertIn(f"no import on ['{arm64}']", out)
+        self.assertNotIn("stale: `bash`", out)
 
     def test_negative_control_write_drops_scanned_stale_entry(self):
         listed = tomllib.loads(s.render(FOUND))["importers"]

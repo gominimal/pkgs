@@ -241,16 +241,21 @@ def carried(
     """What the scan could not read, kept from the committed file so that
     --write agrees with check mode (which treats it as unverified, not stale).
     (keep, extra_arches): keep = {pkg: committed entry} for a listed package
-    with no artifact on any arch it is listed for; extra_arches = {pkg: listed
-    arches with no artifact} for a scanned package."""
+    the scan found no import in, narrowed to its listed arches that had no
+    artifact (an arch that was read and imports nothing is dropped; one that
+    was not read is kept, unverified); extra_arches = {pkg: listed arches with
+    no artifact} for a scanned package."""
     keep: dict[str, dict] = {}
     extra: dict[str, set[str]] = {}
     for pkg, entry in listed.items():
         skipped = unscanned.get(pkg, set())
         listed_arches = set(entry.get("arches", arches))
         if pkg not in found:
-            if listed_arches <= skipped:
+            unread = listed_arches & skipped
+            if unread == listed_arches:
                 keep[pkg] = entry
+            elif unread:
+                keep[pkg] = {**entry, "arches": sorted(unread)}
         else:
             missing = (listed_arches & skipped) - set(found[pkg])
             if missing:
@@ -306,9 +311,22 @@ def compare(
         )
     for pkg in sorted(set(listed) - set(found)):
         skipped = unscanned.get(pkg, set())
-        if set(listed[pkg].get("arches", arches)) <= skipped:
+        listed_arches = set(listed[pkg].get("arches", arches))
+        unread = listed_arches & skipped
+        if unread == listed_arches:
             # Every arch it imports on had no artifact: nothing contradicts it.
             notes.append(f"unverified: `{pkg}` is listed but has no artifact on {', '.join(sorted(skipped))}")
+            continue
+        if unread:
+            # Read on some listed arches (no import there), not on others:
+            # only the read arches are contradicted. --write keeps the entry
+            # on the unread ones (carried()).
+            read = sorted(listed_arches - unread)
+            notes.append(f"unverified: `{pkg}` has no artifact on {', '.join(sorted(unread))}")
+            problems.append(
+                f"changed: `{pkg}` arches listed {sorted(listed_arches)}, no import on {read}; "
+                "re-run with --write (it keeps the arches with no artifact)"
+            )
             continue
         problems.append(f"stale: `{pkg}` is listed but no shipped ELF imports {', '.join(SYMBOLS)}; re-run with --write")
     for pkg in sorted(set(listed) & set(found)):

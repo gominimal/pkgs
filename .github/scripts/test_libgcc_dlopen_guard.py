@@ -181,6 +181,22 @@ class Repo(unittest.TestCase):
         rt = "glibc,\n  ] @ match { { arch = 'Amd64, .. } => [" + LIBGCC + "], { arch = 'Arm64, .. } => [] } target @ [\n    glibc,"
         self.assertFail({"packages/app/build.ncl": recipe(rt)})
 
+    def test_negative_control_libgcc_in_a_match_inside_the_subset_args_fails(self):
+        # pkgs#1545 review: "libgcc" chosen by a match INSIDE the output list
+        # is on one arch only; the old check took any "libgcc" in the args.
+        rt = """subsetOf
+      gcc-runtime
+      (match {
+          { arch = 'Amd64, .. } => ["libgcc"],
+          { arch = 'Arm64, .. } => [],
+        } target
+      ),"""
+        self.assertFail({"packages/app/build.ncl": recipe(rt)})
+
+    def test_negative_control_libgcc_in_an_if_inside_the_subset_args_fails(self):
+        rt = 'subsetOf gcc-runtime (if is_arm then [] else ["libgcc"]),'
+        self.assertFail({"packages/app/build.ncl": recipe(rt)})
+
     def test_negative_control_field_access_is_not_a_dep(self):
         # `python.passthru` inside runtime_deps reads a field; it is not python.
         self.assertFail(

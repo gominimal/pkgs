@@ -83,8 +83,8 @@ let version = "16.2.0" in
   # it), and runtime_stage is the copy gcc-runtime repacks (build.sh). When the
   # spec's per-output runtime_deps land, the library outputs take ["glibc"] and
   # their gcc siblings, as in the example; until then the package's list holds.
-  # The old catch-alls (libs, libs_all) and their flags are gone; outputs that
-  # took their files keep allow_data / allow_executable.
+  # An output that holds data or executables beside its libraries sets
+  # allow_data / allow_executable.
   outputs =
     {
       # Run-time libraries, the outputs consumers name (today through gcc-runtime).
