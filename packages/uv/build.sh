@@ -79,17 +79,24 @@ fi
 # pkgs' zstd reaches uv through the one shared library (the same as codex).
 # zstd-sys's build script panics when pkg-config cannot find libzstd, and the
 # NEEDED check after the build fails closed if it ever links a bundled copy.
-# The lock patch above moves zstd-sys to 2.2.0+zstd.1.6.0, whose bindings are
-# for zstd 1.6.0; the functions zstd-safe calls through them (the dictionary
-# *_advanced / byReference ones) are all exported by libzstd 1.5.7 already.
 export ZSTD_SYS_USE_PKG_CONFIG=1
-# zstd 1.6.0 fixes CVE-2026-124851 (uninitialized memory in streaming
-# decompression). Refuse to link an older libzstd, which would be a downgrade
-# from the 1.6.0 that zstd-sys vendors.
-if ! pkg-config --atleast-version=1.6.0 libzstd; then
-  echo "ERROR: libzstd $(pkg-config --modversion libzstd) is older than 1.6.0 (CVE-2026-124851)" >&2
+# Refuse a libzstd older than the zstd that the locked zstd-sys vendors (the
+# `+zstd.X.Y.Z` suffix of its version): its bindings are for that release, and
+# linking an older library would be a downgrade. The floor is read from the
+# lock, so it follows each lock-patch regeneration. zstd 1.6.0 is a floor on its
+# own: it fixes CVE-2026-124851 (uninitialized memory in streaming
+# decompression).
+vendored=$({ grep -A1 '^name = "zstd-sys"$' Cargo.lock || true; } | sed -n 's/^version = "[^"+]*+zstd[.]\([0-9.]*\)"$/\1/p')
+if [ -z "$vendored" ]; then
+  echo "ERROR: no zstd-sys \"+zstd.X.Y.Z\" version in Cargo.lock to take the libzstd floor from" >&2
   exit 1
 fi
+for floor in 1.6.0 $vendored; do
+  if ! pkg-config --atleast-version="$floor" libzstd; then
+    echo "ERROR: libzstd $(pkg-config --modversion libzstd) is older than $floor (zstd-sys vendors $vendored; 1.6.0 fixes CVE-2026-124851)" >&2
+    exit 1
+  fi
+done
 
 cargo build --locked --release
 
