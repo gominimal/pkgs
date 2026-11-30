@@ -10,14 +10,14 @@ let diffutils = import "../diffutils/build.ncl" in
 let oniguruma = import "../oniguruma/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
 
-let version = "0.22.0" in
+let version = "0.23.0" in
 {
   name = "delta",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/dandavison/delta/%{version}.tar.gz",
-      sha256 = "71fb0ba85058a8f206f11ea227d2f940f6051c9c81dcb238935e10b0dc82c09c",
+      sha256 = "ee7923901d85343cd44133da35de30ec050fd5c67318c416f8173990535c54fb",
       extract = true,
       strip_prefix = "delta-%{version}",
     } | Source,
