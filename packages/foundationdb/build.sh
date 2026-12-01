@@ -119,8 +119,9 @@ cmake -B build -G Ninja \
   -DUSE_JEMALLOC=OFF
 
 # Configure must have taken our Boost and msgpack-cxx, not a fallback.
+grep -iE '^(boost|msgpack)[^:]*_DIR:' build/CMakeCache.txt || true
 grep -qE '^Boost_DIR:PATH=/usr/lib(64)?/cmake/Boost-' build/CMakeCache.txt || fail "configure did not use the boost package"
-grep -q '^msgpack-cxx_DIR:PATH=/usr/lib/cmake/msgpack-cxx' build/CMakeCache.txt || fail "configure did not use the msgpack-cxx package"
+grep -qE '^msgpack-cxx_DIR:[A-Z]+=/usr/lib(64)?/cmake/msgpack-cxx' build/CMakeCache.txt || fail "configure did not use the msgpack-cxx package"
 
 # Create stub Python binding files so copy_binding_output_files target succeeds
 # (Python bindings are disabled but the binding tester still tries to copy them)
