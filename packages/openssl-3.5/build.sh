@@ -10,8 +10,8 @@ export CFLAGS="$MARCH -O2 -pipe -gno-record-gcc-switches -ffile-prefix-map=$(pwd
 export LDFLAGS="-Wl,--build-id=none"
 export CXXFLAGS="${CFLAGS}"
 
-# OpenSSL's November 2026 security fixes (advisories of 2026-11-10 and 2026-11-17, all
-# rated Low), carried as patches because 3.5.10 is announced but not released. Each patch
+# OpenSSL's November 2026 security fixes (advisories of 2026-11-10, 2026-11-17 and
+# 2026-11-24, all rated Low), carried as patches because 3.5.10 is announced but not released. Each patch
 # is upstream's own commit on the openssl-3.5 branch (the one the advisory links), unchanged
 # unless noted, applied in the order it landed on that branch. -F0 refuses fuzzy hunks.
 # Every file a patch touches is hashed before and after, so a different tarball fails
@@ -82,6 +82,44 @@ PREFIX=/usr/lib/openssl-3.5
 
 # Same flags as packages/openssl except the prefix. OPENSSLDIR stays /etc/ssl so the CA
 # store and openssl.cnf are shared; MODULESDIR / ENGINESDIR follow libdir into $PREFIX/lib.
+# OpenSSL's advisories of 2026-11-24 (all rated Low), same rules as above: upstream's commits
+# on the openssl-3.5 branch, unchanged, in the order they landed there, after the block above.
+
+# CVE-2026-121482: relative CRL distribution point names rebuilt for every CRL during X.509 verification (CPU exhaustion).
+# https://github.com/openssl/openssl/commit/468c287cf451a834b370b69ab321b8ffdfac23aa
+echo "59ca3fef0f03cd9bd87eeb80f9ba05387c8e1a2b95e45be890303fe002133b14  crypto/x509/x509_vfy.c" | sha256sum -c -
+patch -Np1 -F0 -i ./cve-2026-121482.patch
+echo "1c825c2b2f17a1f6c47d3fba483fb4cae540d1dc29f6786f8f45d8f1940907bd  crypto/x509/x509_vfy.c" | sha256sum -c -
+
+# CVE-2026-107494: unbounded QUIC RETIRE_CONNECTION_ID frame sending queue (memory exhaustion); a follow-up to
+# the CVE-2026-84784 fix, which 3.5.9 already contains.
+# https://github.com/openssl/openssl/commit/734c6cd7444bdbf589bfec917e47598c1b21ddd3
+echo "40325390c0dd9fcb8bb859bb9438d403cd7d3f6e399e5fe8bcad6ebfab6e858c  include/internal/quic_channel.h" | sha256sum -c -
+echo "25d4c6efcddebbc4cfd180ac86389740e9eaded490e940346f7f8ad0d9faf76b  ssl/quic/quic_channel.c" | sha256sum -c -
+echo "6e602eef8fab4cb7119bbb500d5c5aae4f42fecad1584046b2604cbbdb173dea  ssl/quic/quic_channel_local.h" | sha256sum -c -
+patch -Np1 -F0 -i ./cve-2026-107494.patch
+echo "3baf3cf15d701f818d08207824f2b9750c2976444a1d9d623192547a268fdc22  include/internal/quic_channel.h" | sha256sum -c -
+echo "f2d149fc745d3e0862d62ec94517c6558e7c813d0788e7862763d00a114e55a1  ssl/quic/quic_channel.c" | sha256sum -c -
+echo "81e651ba367dcaa6c6a8582d66d315d69f9ad89e8221467fcf7bf25bc87b0346  ssl/quic/quic_channel_local.h" | sha256sum -c -
+
+# CVE-2026-84785: unbounded out-of-order fragment reassembly in QUIC streams (memory exhaustion).
+# https://github.com/openssl/openssl/commit/7a14b6e410c881365881596231ea6f88e7d27c6e
+echo "23cddd86dd8ed5246bca7f668197e73cec4a2653e476310a1d6a34ee243f4d1f  include/internal/quic_strm_reas.h" | sha256sum -c -
+echo "9ed4d3ab6508b79c04033ebb793c0fbcce5615e75323022de20bf2748f74c319  ssl/quic/quic_strm_reas.c" | sha256sum -c -
+echo "640feb0a71a9cfd12688ee69b01caf1d5858956c7ee01ebdce8ef8f2b4778902  test/quic_stream_test.c" | sha256sum -c -
+patch -Np1 -F0 -i ./cve-2026-84785.patch
+echo "418db989ae8e72d7d6a83c41c0844704d3e923fa003374bd0e0289ad7f0d87da  include/internal/quic_strm_reas.h" | sha256sum -c -
+echo "fc45e1dd59584c73b3b6cb27bae9939238d821f3fc13150984fdd674774b2d7d  ssl/quic/quic_strm_reas.c" | sha256sum -c -
+echo "d4a7995013f86d10345e2c38581772c1878062d3bbe9b23cdc271bc7793fc1c4  test/quic_stream_test.c" | sha256sum -c -
+
+# CVE-2026-84786: possible NULL dereference in non-SMTP DANE clients.
+# https://github.com/openssl/openssl/commit/1ad851363d5b8588b0d40edcc045fd633e93f0c2
+echo "1c825c2b2f17a1f6c47d3fba483fb4cae540d1dc29f6786f8f45d8f1940907bd  crypto/x509/x509_vfy.c" | sha256sum -c -
+echo "5742c911af525361f43c8eb73d82e17d77c18107aafbeaf695bb900a28116dd0  test/danetest.c" | sha256sum -c -
+patch -Np1 -F0 -i ./cve-2026-84786.patch
+echo "0ef96f292f8fc84e01bc1486bcc9fc6cc52fd0b79930725aa24501fcd16eeccb  crypto/x509/x509_vfy.c" | sha256sum -c -
+echo "456ddccb3f84d055d77be8743c2602901180451daa162d33a9653511adb02ef8  test/danetest.c" | sha256sum -c -
+
 ./config --prefix="$PREFIX"     \
          --openssldir=/etc/ssl  \
          --libdir=lib           \
