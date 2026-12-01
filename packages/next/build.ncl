@@ -126,7 +126,7 @@ let swc_arm64_sha256 = "e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8
         test_deps = [bash-bootstrap],
         cmds = [
           ["/bin/bash", "-c", "node -e \"const s = require('/usr/libexec/next/lib/node_modules/next/node_modules/sharp'); const v = s.versions; console.log('vips:', v.vips); if (!v.vips) { throw new Error('no vips version'); }\""],
-          ["/bin/bash", "-c", "node -e \"const s = require('/usr/libexec/next/lib/node_modules/next/node_modules/sharp'); if (!s.versions.vips.startsWith('8.18')) { throw new Error('expected vips 8.18.x, got ' + s.versions.vips); }\""],
+          ["/bin/bash", "-c", "node -e \"const s = require('/usr/libexec/next/lib/node_modules/next/node_modules/sharp'); if (s.versions.vips !== '%{libvips.attrs.upstream_version}') { throw new Error('expected the system libvips %{libvips.attrs.upstream_version}, got ' + s.versions.vips); }\""],
         ],
       } | Test,
   },

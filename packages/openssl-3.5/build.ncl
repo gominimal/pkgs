@@ -60,6 +60,10 @@ let version = "3.5.9" in
     { file = "cve-2026-107493.patch" } | Local,
     { file = "cve-2026-35190.patch" } | Local,
     { file = "cve-2026-124709.patch" } | Local,
+    { file = "cve-2026-121482.patch" } | Local,
+    { file = "cve-2026-107494.patch" } | Local,
+    { file = "cve-2026-84785.patch" } | Local,
+    { file = "cve-2026-84786.patch" } | Local,
     {
       url = "gs://minimal-staging-archives/openssl/openssl/openssl-%{version}.tar.gz",
       # = openssl-3.5.9.tar.gz.sha256 on the GitHub release (release tarball, top dir openssl-3.5.9/).

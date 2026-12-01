@@ -7,6 +7,15 @@ mkdir -p third_party/grpc-proto
 tar -xof dd549fc4ed04b60b0fdd3866b82ef0a7c87c6e4f.tar.gz -C third_party/grpc-proto --strip-components=1
 test -f third_party/grpc-proto/grpc/reflection/v1/reflection.proto
 
+# OpenSSL 4 returns `const X509_NAME*` from X509_get_subject_name. grpc 1.86's
+# X509SubjectRfc2253 (grpc/grpc#43425) stores it in a non-const pointer, which
+# g++ rejects (FTBFS). X509_NAME_print_ex takes a const name on OpenSSL 3 and 4
+# and BoringSSL, so const is right everywhere. Still unfixed on grpc master
+# (2026-11-30). The grep fails the build once upstream changes the line.
+f=src/core/tsi/ssl_transport_security_utils.cc
+sed -i 's/^  X509_NAME\* subject_name = X509_get_subject_name(cert);$/  const X509_NAME* subject_name = X509_get_subject_name(cert);/' "$f"
+grep -q '^  const X509_NAME\* subject_name = X509_get_subject_name(cert);$' "$f"
+
 export CFLAGS="-O3 -pipe -ffile-prefix-map=$(pwd)=/builddir -gno-record-gcc-switches"
 export CXXFLAGS="$CFLAGS"
 export LDFLAGS="-Wl,--build-id=none"

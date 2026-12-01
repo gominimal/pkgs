@@ -6,7 +6,7 @@ let bash = import "../bash/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let jdk = import "../jdk/build.ncl" in
 
-let version = "0.143.0" in
+let version = "0.144.0" in
 {
   name = "jbang",
   # JBang runs single-file Java programs (`jbang hello.java`), resolving any
@@ -20,7 +20,7 @@ let version = "0.143.0" in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/jbangdev/jbang/releases/download/v%{version}/jbang-%{version}.tar",
-      sha256 = "1388fcc2258e2bdcd277c68a5aad5a9d7c1dc8b57ef06165a45da02c2ed9775b",
+      sha256 = "b080ab43d793f8fd80b2582fc209733de0b77f3b186da9691dc03d837fd23b0c",
     } | Source,
     base,
   ],
