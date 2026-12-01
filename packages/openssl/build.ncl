@@ -2,36 +2,24 @@ let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib,
 let base-bootstrap = import "../base-bootstrap/build.ncl" in
 let perl = import "../perl/build.ncl" in
 let make = import "../make/build.ncl" in
-let patch = import "../patch/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "4.1.0" in
+let version = "4.1.1" in
 {
   name = "openssl",
   build_deps = [
     { file = "build.sh" } | Local,
-    # OpenSSL's November 2026 security fixes, upstream's commits as patches until 4.1.1
-    # is released. See build.sh; drop with them when version >= 4.1.1.
-    { file = "cve-2026-88823.patch" } | Local,
-    { file = "cve-2026-107496.patch" } | Local,
-    { file = "cve-2026-88822.patch" } | Local,
-    { file = "cve-2026-95692.patch" } | Local,
-    { file = "cve-2026-95691.patch" } | Local,
-    { file = "cve-2026-107493.patch" } | Local,
-    { file = "cve-2026-35190.patch" } | Local,
-    { file = "cve-2026-124709.patch" } | Local,
     {
       url = "gs://minimal-staging-archives/openssl/openssl/openssl-%{version}.tar.gz",
-      # = openssl-4.1.0.tar.gz.sha256 on the GitHub release (release tarball, top dir openssl-4.1.0/).
-      sha256 = "50c17baf54cb008f6ce42d50deb4b28050a1aad711636cabd4b241c7e90cc2fd",
+      # = openssl-4.1.1.tar.gz.sha256 on the GitHub release (release tarball, top dir openssl-4.1.1/).
+      sha256 = "cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62",
       extract = true,
       strip_prefix = "openssl-%{version}",
     } | Source,
     base-bootstrap,
     perl,
     make,
-    patch,
     toolchain,
   ],
   runtime_deps = [
