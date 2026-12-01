@@ -82,11 +82,12 @@ let version = "4.10" in
             } | Source,
         } target,
       ],
-      # TODO: runtime_deps in a cycle breaker are borked?
-      # runtime_deps = [
-      #   acl,
-      #   attr,
-      # ],
+      # usr/bin/sed NEEDs libacl.so.1, libattr.so.1 and libc.so.6.
+      runtime_deps = [
+        acl,
+        attr,
+        glibc,
+      ],
       outputs = {
         sed = { glob = "usr/bin/sed" } | OutputBin,
       },
