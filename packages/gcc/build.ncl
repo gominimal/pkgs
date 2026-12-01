@@ -166,6 +166,7 @@ let version = "16.2.0" in
         } target,
       ],
       runtime_deps = [
+        glibc,
         gmp,
         mpc,
         mpfr,

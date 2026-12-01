@@ -116,6 +116,7 @@ let version = "2.47" in
         } target,
       ],
       runtime_deps = [
+        glibc,
         zlib,
       ],
       outputs =

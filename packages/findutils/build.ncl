@@ -92,6 +92,9 @@ let version = "4.11.0" in
             } | Source,
         } target,
       ],
+      runtime_deps = [
+        glibc,
+      ],
       outputs = {
         usr = { glob = "usr/**/*" } | OutputLib,
       },

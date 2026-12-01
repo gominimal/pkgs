@@ -85,9 +85,11 @@ in
             } | Source,
         } target,
       ],
-      # glibc is on the same cycle and has its own breaker; the prebuilt
-      # object's libraries resolve against whichever glibc the root holds.
-      runtime_deps = [],
+      # The libraries of the outputs NEED only glibc's (libc.so.6, libm.so.6,
+      # the loader) and each other.
+      runtime_deps = [
+        glibc,
+      ],
       outputs = outputs_common & amd64_quadmath,
     } | BuildSpec,
 

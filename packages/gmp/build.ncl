@@ -93,6 +93,13 @@ let version = "6.3.0" in
             } | Source,
         } target,
       ],
+      # Not complete: the object's libgmpxx.so.4 NEEDs libstdc++.so.6 and
+      # libgcc_s.so.1, and no dep here provides them (gominimal/arch#206).
+      # gcc_runtime_guard.py rejects `gcc` in this list, and a gcc-runtime
+      # subset would put gcc-runtime's recipe into gcc's spec hash.
+      runtime_deps = [
+        glibc,
+      ],
       outputs = {
         usr = { glob = "usr/**/*" } | OutputLib,
       },

@@ -87,6 +87,9 @@ in
             } | Source,
         } target,
       ],
+      runtime_deps = [
+        glibc,
+      ],
       outputs = bzip2_outputs,
     } | BuildSpec,
   attrs =
