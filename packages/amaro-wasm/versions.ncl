@@ -9,12 +9,13 @@
 # rewrites the entry, pins the new tag tarball and re-derives the splice pin.
 {
   bundled = {
-    node = "1.1.11",
+    node = "1.3.0",
     node-lts = "1.1.11",
   },
   # https://github.com/nodejs/amaro/archive/refs/tags/v<version>.tar.gz, one per version
   # `bundled` names (an unlisted one fails evaluation).
   tag_sha256 = {
     "1.1.11" = "f65b4e8ae9ab519e8db1824377eb621d7fce66e21ae1020621d8f54b6ed774fa",
+    "1.3.0" = "7023bf389957c7c07482ff1ca50dd969c4b5792331079d61a82c5eabc09d3317",
   },
 }
