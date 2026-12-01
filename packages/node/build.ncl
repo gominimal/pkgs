@@ -44,7 +44,7 @@ let npm_undici_llhttp = "8.1.0" in
 let amaro = (import "../amaro-wasm/versions.ncl").bundled.node in
 let version = "26.14.0" in
 # The bundled JavaScript node embeds is regenerated from its sources before the build:
-# deps/undici/undici.js, deps/amaro/dist/index.js and deps/minimatch/index.js, each by esbuild
+# deps/undici/undici.js, deps/amaro/dist/internal.js (+ lib/wasm.js) and deps/minimatch/index.js, each by esbuild
 # the way upstream's build makes it, with ../node-26.12.1 running the steps that need a node.
 # build.sh prints how each compares with the shipped file and ships the result in BUILDINFO.
 # Still upstream's: acorn, minimatch's tsc output, npm and its node_modules,
@@ -73,9 +73,10 @@ let esbuild_version = "0.28.2" in
       url = "gs://minimal-staging-archives/undici-%{npm_undici}.tar.gz",
       sha256 = "0b76f38765262b0cfa362eb2bf3e166dc86e84313fa5d3b283a15eeda1b28617",
     } | Source,
-    # amaro's tag: src/*.ts and swc's scripts/patch.mjs, which the node tarball does not carry
+    # amaro's tag: src/*.ts, esbuild.config.mjs and tools/patch-wasm.mjs, which the node tarball
+    # does not carry. The same URL amaro-wasm pins (versions.ncl has the one sha256).
     {
-      url = "gs://minimal-staging-archives/nodejs/amaro/v%{amaro}.tar.gz",
+      url = "https://github.com/nodejs/amaro/archive/refs/tags/v%{amaro}.tar.gz",
       # versions.ncl pins each bundled amaro's tag once, for amaro-wasm and here.
       sha256 = (import "../amaro-wasm/versions.ncl").tag_sha256."%{amaro}",
       extract = false,
