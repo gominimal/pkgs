@@ -35,7 +35,17 @@ def recipe(runtime: str, build: str = "gcc,", extra: str = "") -> str:
 
 
 def rules(text):
-    return [rule for _, rule, _ in g.scan_text(text)[1]]
+    return [rule for _, rule, _, _ in g.scan_text(text)[1]]
+
+
+def prebuilt_spec(deps: str) -> str:
+    return f"""  replace_on_cycle = {{
+    name = "x (prebuilt)",
+    prebuilt = true,
+    runtime_deps = [
+      {deps}
+    ],
+  }} | BuildSpec,"""
 
 
 # The 9 forms the migration replaced, plus aliases the guard must also see.
@@ -112,11 +122,19 @@ class ScanText(unittest.TestCase):
 
     def test_line_numbers_point_at_the_dep(self):
         text = VIOLATIONS["one-line subset"]
-        (line, _, _), = g.scan_text(text)[1]
+        (line, _, _, _), = g.scan_text(text)[1]
         self.assertIn("subsetOf gcc", text.splitlines()[line - 1])
 
     def test_counts_runtime_fields(self):
         self.assertEqual(g.scan_text(VIOLATIONS["breaker runtime_deps"])[0], 2)
+
+    def test_findings_say_whether_they_are_in_a_breaker(self):
+        text = recipe("glibc,\n    gcc,", extra=prebuilt_spec("glibc, gcc,") + "\n  tests = {},")
+        found = g.scan_text(text)[1]
+        self.assertEqual([(rule, inb) for _, rule, _, inb in found], [("whole-gcc", False), ("whole-gcc", True)])
+        # A runtime_deps after the breaker's record closes is the package's again.
+        after = HEAD + "{\n" + prebuilt_spec("glibc,") + "\n  runtime_deps = [gcc],\n} | BuildSpec\n"
+        self.assertEqual([(rule, inb) for _, rule, _, inb in g.scan_text(after)[1]], [("whole-gcc", False)])
 
 
 class Repo(unittest.TestCase):
@@ -168,6 +186,52 @@ class Repo(unittest.TestCase):
         code, out = self.run_main(self.tree(files))
         self.assertEqual(code, 1, out)
         self.assertIn("packages/llvm/versioned.ncl", out)
+
+    # BREAKER_WHOLE_GCC_ALLOWED: gmp's replace_on_cycle spec, and nothing else.
+
+    def test_gmp_breaker_may_list_gcc(self):
+        files = self.base()
+        files["packages/gmp/build.ncl"] = recipe("glibc,", extra=prebuilt_spec("glibc,\n      gcc,"))
+        code, out = self.run_main(self.tree(files))
+        self.assertEqual(code, 0, out)
+
+    def test_negative_control_gcc_in_gmp_main_spec_fails(self):
+        files = self.base()
+        text = recipe("glibc,\n    gcc,", extra=prebuilt_spec("glibc,\n      gcc,"))
+        files["packages/gmp/build.ncl"] = text
+        code, out = self.run_main(self.tree(files))
+        self.assertEqual(code, 1, out)
+        lines = text.splitlines()
+        main_line = lines.index("    gcc,", lines.index("  runtime_deps = [")) + 1  # the package's own list
+        self.assertIn(f"packages/gmp/build.ncl:{main_line}: whole-gcc", out)
+        self.assertEqual(out.count("whole-gcc: "), 2, out)  # one finding: the ::error line and the summary
+
+    def test_negative_control_gcc_in_another_breaker_fails(self):
+        files = self.base()
+        files["packages/gmp/build.ncl"] = recipe("glibc,", extra=prebuilt_spec("glibc,\n      gcc,"))
+        files["packages/mpfr/build.ncl"] = recipe("glibc,", extra=prebuilt_spec("glibc,\n      gcc,"))
+        code, out = self.run_main(self.tree(files))
+        self.assertEqual(code, 1, out)
+        self.assertIn("packages/mpfr/build.ncl", out)
+        self.assertNotIn("packages/gmp/build.ncl", out)
+
+    def test_negative_control_gmp_breaker_subset_and_helper_file_fail(self):
+        # The allowance is whole gcc in build.ncl's breaker: not a subset, not a helper .ncl.
+        files = self.base()
+        files["packages/gmp/build.ncl"] = recipe("glibc,", extra=prebuilt_spec('gcc, subsetOf gcc ["libstdcpp"],'))
+        files["packages/gmp/other.ncl"] = recipe("glibc,", extra=prebuilt_spec("gcc,"))
+        code, out = self.run_main(self.tree(files))
+        self.assertEqual(code, 1, out)
+        self.assertRegex(out, r"packages/gmp/build\.ncl:\d+: subset")
+        self.assertRegex(out, r"packages/gmp/other\.ncl:\d+: whole-gcc")
+        self.assertNotRegex(out, r"packages/gmp/build\.ncl:\d+: whole-gcc")
+
+    def test_stale_breaker_allowlist_entry_fails(self):
+        files = self.base()
+        files["packages/gmp/build.ncl"] = recipe("glibc,", extra=prebuilt_spec("glibc,"))
+        code, out = self.run_main(self.tree(files))
+        self.assertEqual(code, 1, out)
+        self.assertIn("stale-allowlist: BREAKER_WHOLE_GCC_ALLOWED['gmp']", out)
 
     def test_stale_allowlist_entry_fails(self):
         files = self.base()
@@ -230,7 +294,7 @@ class Repo(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertIn("stage-helper: missing", out)
 
-    def closure_tree(self, gmp_runtime="glibc,", gmp_extra=""):
+    def closure_tree(self, gmp_runtime="glibc,", gmp_extra=prebuilt_spec("glibc, gcc,")):
         files = self.with_stage()
         files["packages/gcc-runtime/build.ncl"] = self.breaker(self.PIN_A)
         gcc = recipe("glibc,", build="gmp,").replace(
@@ -254,7 +318,7 @@ class Repo(unittest.TestCase):
         self.assertIn("gcc -> gmp -> gcc-runtime", out)
 
     def test_gcc_closure_ignores_tests_breakers_and_comments(self):
-        extra = """  replace_on_cycle = { runtime_deps = [subsetOf gcc-runtime ["libgcc"]] },
+        extra = """  replace_on_cycle = { runtime_deps = [gcc, subsetOf gcc-runtime ["libgcc"]] },
   tests = { t = { test_deps = [gcc-runtime], cmds = [] } },"""
         files = self.closure_tree(gmp_runtime="glibc, # not gcc-runtime", gmp_extra=extra)
         code, out = self.run_main(self.tree(files))
@@ -289,7 +353,7 @@ fun version => { runtime_deps = [subsetOf gcc-runtime ["libstdcpp"]], version = 
         self.assertNotIn("gcc-closure", out)
 
     def test_gcc_closure_field_read_off_a_recipe_is_not_an_edge(self):
-        files = self.closure_tree(gmp_runtime="glibc,", gmp_extra='  version = gcc-runtime.version,')
+        files = self.closure_tree(gmp_runtime="glibc,", gmp_extra=prebuilt_spec("glibc, gcc,") + "\n  version = gcc-runtime.version,")
         code, out = self.run_main(self.tree(files))
         self.assertNotIn("gcc-closure", out)
 

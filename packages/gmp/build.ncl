@@ -93,11 +93,16 @@ let version = "6.3.0" in
             } | Source,
         } target,
       ],
-      # Not complete: the object's libgmpxx.so.4 NEEDs libstdc++.so.6 and
-      # libgcc_s.so.1, and no dep here provides them (gominimal/arch#206).
-      # gcc_runtime_guard.py rejects `gcc` in this list, and a gcc-runtime
-      # subset would put gcc-runtime's recipe into gcc's spec hash.
+      # The package is built --disable-cxx (libgmpxx is the gmpxx package),
+      # but this pinned object still ships libgmpxx.so.4, which NEEDs
+      # libstdc++.so.6 and libgcc_s.so.1. In an inline spec a name means that
+      # package's replace_on_cycle spec (arch registry spec D-29,
+      # gominimal/arch#206), so `gcc` here is the prebuilt gcc, which has
+      # both. gcc_runtime_guard.py allows whole `gcc` in exactly this list
+      # (BREAKER_WHOLE_GCC_ALLOWED); a gcc-runtime subset would put
+      # gcc-runtime's recipe into gcc's spec hash.
       runtime_deps = [
+        gcc,
         glibc,
       ],
       outputs = {

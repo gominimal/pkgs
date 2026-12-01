@@ -24,7 +24,8 @@ from the .ncl files and requires gcc-runtime's libgcc somewhere in it.
   provides libgcc  `subsetOf gcc-runtime [...]` whose output list names
                    "libgcc" (also inside `["libgcc"] @ match {...}`), or a whole
                    `gcc-runtime` or `gcc` dep (gcc_runtime_guard.py rejects
-                   those except toolchain's whole gcc, which ships libgcc_s),
+                   those except toolchain's whole gcc, which ships libgcc_s, and
+                   gmp's breaker, which this guard does not follow),
                    or being gcc / gcc-runtime itself.
 
 The fix for a failure is `subsetOf gcc-runtime ["libgcc"]` in the package's

@@ -20,6 +20,16 @@ field (a replace_on_cycle breaker's included), rejects:
                    package that runs the compiler may do that, and it goes in
                    WHOLE_GCC_ALLOWED with the reason. A package that only needs
                    the libraries takes `subsetOf gcc-runtime [...]`.
+                   One exception, in BREAKER_WHOLE_GCC_ALLOWED: the inline
+                   replace_on_cycle (prebuilt) spec of gmp lists `gcc`. Its
+                   pinned object ships libgmpxx.so.4, which NEEDs libstdc++
+                   and libgcc_s, and in an inline spec a name means that
+                   package's replace_on_cycle spec (arch registry spec D-29),
+                   so `gcc` there is the prebuilt gcc; a gcc-runtime subset
+                   would instead put gcc-runtime's recipe into gcc's spec
+                   hash. The exception holds only for a runtime_deps inside
+                   replace_on_cycle in packages/gmp/build.ncl: gmp's own list
+                   and every other package's breaker are still rejected.
   3. whole-gcc-runtime
                    a bare `gcc-runtime` dep. Always take a subset: on a
                    bootstrap-cycle edge gcc-runtime is its prebuilt breaker,
@@ -47,8 +57,8 @@ testing with gcc is what gcc is for. `gcc` here means the identifier bound to
 `import ".../gcc/build.ncl"` in the file (whatever it is called), not
 gcc-runtime or gcc-arm-none-eabi. Comments and strings are ignored.
 
-An allowlist entry whose package no longer takes whole gcc fails as stale, so
-the list cannot outlive its reason.
+An allowlist entry (of either list) whose package no longer takes whole gcc
+there fails as stale, so the lists cannot outlive their reasons.
 
 Usage: gcc_runtime_guard.py [REPO_ROOT]   (default: the current directory)
 
@@ -68,6 +78,15 @@ import sys
 WHOLE_GCC_ALLOWED: dict[str, str] = {
     "toolchain": "the C toolchain meta package: gcc is what it ships",
 }
+# Package directory name -> why the runtime_deps of its inline replace_on_cycle
+# spec, in packages/<name>/build.ncl, may list whole gcc. Nothing else of the
+# package is exempt: its own runtime_deps and its helper .ncl files are not.
+BREAKER_WHOLE_GCC_ALLOWED: dict[str, str] = {
+    "gmp": (
+        "the prebuilt object's libgmpxx.so.4 NEEDs libstdc++.so.6 and libgcc_s.so.1; in an "
+        "inline spec a name is that package's replace_on_cycle spec (arch D-29, gominimal/arch#206)"
+    ),
+}
 # A scan that parsed fewer runtime_deps fields than this saw a broken tree or
 # a broken parser, not the catalog (~1000 today).
 MIN_RUNTIME_FIELDS = 100
@@ -81,6 +100,7 @@ LET_GCC_RUNTIME = re.compile(
     rf"""\blet\s+([A-Za-z_][{IDENT_CHARS}]*)\s*=\s*import\s+"(?:[^"]*/)?gcc-runtime/build\.ncl\""""
 )
 RUNTIME_FIELD = re.compile(rf"(?<![{IDENT_CHARS}.])runtime_deps\s*=")
+BREAKER_FIELD = re.compile(rf"(?<![{IDENT_CHARS}.])replace_on_cycle\s*=")
 OPEN = "([{"
 CLOSE = ")]}"
 
@@ -146,36 +166,39 @@ def gcc_names(code_with_strings: str) -> set[str]:
     return set(LET_GCC.findall(code_with_strings))
 
 
-def scan_text(text: str) -> tuple[int, list[tuple[int, str, str]]]:
-    """(runtime_deps fields seen, [(line, rule, detail)])."""
+def scan_text(text: str) -> tuple[int, list[tuple[int, str, str, bool]]]:
+    """(runtime_deps fields seen, [(line, rule, detail, in_breaker)]).
+    in_breaker: the runtime_deps field is inside a replace_on_cycle value."""
     with_strings = strip(text, keep_strings=True)
     code = strip(text, keep_strings=False)
     names = gcc_names(with_strings)
     findings = []
     fields = 0
+    breakers = [(b.end(), field_end(code, b.end())) for b in BREAKER_FIELD.finditer(code)]
     for m in RUNTIME_FIELD.finditer(code):
         fields += 1
         lo, hi = m.end(), field_end(code, m.end())
+        inb = any(b_lo <= m.start() < b_hi for b_lo, b_hi in breakers)
         value, value_s = code[lo:hi], with_strings[lo:hi]
 
         def line_of(off: int) -> int:
             return text.count("\n", 0, lo + off) + 1
 
         for imp in GCC_IMPORT.finditer(value_s):
-            findings.append((line_of(imp.start()), "inline-import", "runtime_deps imports gcc/build.ncl inline"))
+            findings.append((line_of(imp.start()), "inline-import", "runtime_deps imports gcc/build.ncl inline", inb))
         for name in sorted(names):
             tok = re.compile(rf"(?<![{IDENT_CHARS}.])(subsetOf\s+)?{re.escape(name)}(?![{IDENT_CHARS}.])")
             for t in tok.finditer(value):
                 if t.group(1):
-                    findings.append((line_of(t.start()), "subset", f"`subsetOf {name}` (gcc)"))
+                    findings.append((line_of(t.start()), "subset", f"`subsetOf {name}` (gcc)", inb))
                 else:
-                    findings.append((line_of(t.start()), "whole-gcc", f"whole `{name}` (gcc)"))
+                    findings.append((line_of(t.start()), "whole-gcc", f"whole `{name}` (gcc)", inb))
         for name in sorted(set(LET_GCC_RUNTIME.findall(with_strings))):
             tok = re.compile(rf"(?<![{IDENT_CHARS}.])(subsetOf\s+)?{re.escape(name)}(?![{IDENT_CHARS}.])")
             for t in tok.finditer(value):
                 if not t.group(1):
                     findings.append(
-                        (line_of(t.start()), "whole-gcc-runtime", f"whole `{name}` (gcc-runtime)")
+                        (line_of(t.start()), "whole-gcc-runtime", f"whole `{name}` (gcc-runtime)", inb)
                     )
     return fields, findings
 
@@ -189,6 +212,7 @@ def scan_repo(root: str) -> tuple[int, int, dict[str, list[str]]]:
     """(files, runtime_deps fields, {package: [problem]})."""
     problems: dict[str, list[str]] = {}
     whole: set[str] = set()
+    breaker_whole: set[str] = set()
     files = fields = 0
     pkgs_dir = os.path.join(root, "packages")
     for dirpath, dirnames, filenames in os.walk(pkgs_dir):
@@ -206,7 +230,11 @@ def scan_repo(root: str) -> tuple[int, int, dict[str, list[str]]]:
             files += 1
             n, found = scan_text(text)
             fields += n
-            for line, rule, detail in found:
+            breaker_ok = pkg in BREAKER_WHOLE_GCC_ALLOWED and rel == os.path.join("packages", pkg, "build.ncl")
+            for line, rule, detail, in_breaker in found:
+                if rule == "whole-gcc" and in_breaker and breaker_ok:
+                    breaker_whole.add(pkg)
+                    continue
                 if rule == "whole-gcc" and pkg in WHOLE_GCC_ALLOWED:
                     whole.add(pkg)
                     continue
@@ -229,6 +257,13 @@ def scan_repo(root: str) -> tuple[int, int, dict[str, list[str]]]:
         if pkg not in whole:
             problems.setdefault(pkg, []).append(
                 f"stale-allowlist: WHOLE_GCC_ALLOWED[{pkg!r}] ({why}) but no runtime_deps takes whole gcc; remove the entry"
+            )
+    for pkg, why in sorted(BREAKER_WHOLE_GCC_ALLOWED.items()):
+        # Only a tree that has the package can be stale about it (as in rule 4).
+        if pkg not in breaker_whole and os.path.isdir(os.path.join(pkgs_dir, pkg)):
+            problems.setdefault(pkg, []).append(
+                f"stale-allowlist: BREAKER_WHOLE_GCC_ALLOWED[{pkg!r}] ({why}) but the replace_on_cycle "
+                f"runtime_deps in packages/{pkg}/build.ncl does not take whole gcc; remove the entry"
             )
     for p in breaker_pin_problems(root):
         problems.setdefault("gcc-runtime", []).append(p)

@@ -4,7 +4,8 @@ name: gcc-runtime-guard
 # from gcc (gominimal/inbox#1261). A subset fetches the parent's WHOLE build
 # and pulls in its runtime_deps, so `subsetOf gcc ["libgcc"]` costs a session
 # the whole compiler plus gmp/mpc/mpfr/zstd. Rejects `subsetOf gcc` and a
-# whole `gcc` in any runtime_deps (toolchain is allowlisted). Rationale and
+# whole `gcc` in any runtime_deps (toolchain is allowlisted, and so is the
+# replace_on_cycle spec of gmp, whose prebuilt object ships libgmpxx). Rationale and
 # escape hatch live in .github/scripts/gcc_runtime_guard.py; the shape mirrors
 # node-runtime-guard.yml, but this guard reads the .ncl source directly, so it
 # needs no evaluator.
