@@ -32,7 +32,7 @@ let ca-certificates = import "../ca-certificates/build.ncl" in
 # mirrored release tarball below), and amaro (its swc wasm comes from packages/amaro-wasm).
 let undici = "7.30.2" in
 let undici_llhttp = "9.3.0" in
-let npm_undici = "6.28.0" in
+let npm_undici = "6.29.1" in
 # The llhttp that the npm-vendored undici pins (forwarded so a bump is one edit).
 let npm_undici_llhttp = "8.1.0" in
 # amaro is recorded once, in amaro-wasm/versions.ncl, so node, node-lts and amaro-wasm agree.
@@ -48,7 +48,7 @@ let version = "24.23.0" in
     } | Source,
     {
       url = "gs://minimal-staging-archives/undici-%{npm_undici}.tar.gz",
-      sha256 = "555a14624f66628d8aa7fcd0691ab2371f3e4512c40358bb7320bfabbb6763ec",
+      sha256 = "0b76f38765262b0cfa362eb2bf3e166dc86e84313fa5d3b283a15eeda1b28617",
     } | Source,
     # 24.22.1 carries the CVE-2026-111943 fixes upstream (nodejs/node#66871 SPKI
     # blocklist, #66877 NSS 3.131.1 roots), so the backports are no longer carried.
