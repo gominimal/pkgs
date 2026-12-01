@@ -49,8 +49,16 @@ bun install --frozen-lockfile --ignore-scripts
 # a viewer already published on guides.show and frozen by upstream's own test),
 # "so an unbuilt pin never points at a missing file". Exports then use that
 # older published viewer rather than this tag's.
-bun apps/guides-show/build/sync-manifest.ts --if-missing
+#
+# Since 0.29.9 the same postinstall also builds packages/diagrams (tsc + asset copy) into the
+# dist/ that @plannotator/diagrams exports and the hook UI imports; without it build:hook fails
+# with `Failed to resolve entry for package "@plannotator/diagrams"`. Run the postinstall as
+# upstream wrote it, and fail if it changes so a new step is read before it runs.
+grep -qF '"postinstall": "bun apps/guides-show/build/sync-manifest.ts --if-missing && bun run --cwd packages/diagrams build",' package.json ||
+  { echo "plannotator's root postinstall changed; review it before running it" >&2; exit 1; }
+bun run postinstall
 grep -E '^  (js|css):' packages/core/guide-viewer-manifest.ts
+test -f packages/diagrams/dist/index.js
 
 # Upstream builds the review and hook UIs before compiling; the compiled
 # binary embeds their output.
