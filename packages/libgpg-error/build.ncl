@@ -12,7 +12,7 @@ let pkgconf = import "../pkgconf/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let gettext = import "../gettext/build.ncl" in
-let version = "1.61" in
+let version = "1.62" in
 {
   name = "libgpg-error",
   build_deps = [
@@ -29,7 +29,7 @@ let version = "1.61" in
     gettext,
     {
       url = "https://github.com/gpg/libgpg-error/archive/refs/tags/libgpg-error-%{version}.tar.gz",
-      sha256 = "d856f3582d31fd754afe876abf6f269e4f2f4e75c7ca2047971fb6e9b1d6e552",
+      sha256 = "63a1b051a649439599a5e4bb97ef18db569442f3c32f78186931dc751af9afc4",
       extract = true,
       strip_prefix = "libgpg-error-libgpg-error-%{version}",
     } | Source,
