@@ -4,22 +4,19 @@ let base = import "../base/build.ncl" in
 let base-bootstrap = import "../base-bootstrap/build.ncl" in
 let perl = import "../perl/build.ncl" in
 let make = import "../make/build.ncl" in
-let patch = import "../patch/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
 # OpenSSL 3.5 LTS (supported to 2030-04-08) as a COMPAT library beside packages/openssl
 # (4.x). It is for code that cannot use 4.x and needs the libssl.so.3 / libcrypto.so.3
-# sonames:
+# sonames. Its one consumer today:
 #   - rustc-1.99.1 (rust's stage0): bootstrap's sealed rustc objects ship a cargo with
 #     DT_NEEDED libssl.so.3 + libcrypto.so.3 (rustc-1.98.1, the previous rung, was removed
-#     once rust 1.100 moved to 1.99.1).
-#   - actions-runner: its bundled .NET 8 runtime dlopens libssl.so.3. Only .NET 10 got the
-#     OpenSSL 4 loader (dotnet/runtime#135534, merged 2026-10-10).
-#   - foundationdb 7.3: its certificate code does not build against OpenSSL 4 (nor does
-#     8.0.1's; apple/foundationdb#14348).
-#   - sources that do not build against 4.x: foundationdb 7.3 (C++ X509 const errors;
-#     upstream is itself moving to a pinned 3.5, apple/foundationdb#14348).
+#     once rust 1.100 moved to 1.99.1). When the stage0 rung moves on, check whether its
+#     cargo still needs libssl.so.3; if not, this package can go.
+# Former consumers, now on OpenSSL 4: actions-runner (.NET 10's OpenSSL 4 loader,
+# dotnet/runtime#135534; its dotnet_tls_via_openssl4 test runs with no openssl-3.5 in the
+# closure) and foundationdb 7.3 (a carried OpenSSL 4 port patch).
 #
 # Layout, chosen so nothing collides with packages/openssl in one sandbox (two packages
 # installing one path is decided silently by spec hash):
@@ -49,8 +46,6 @@ let version = "3.5.10" in
   name = "openssl-3.5",
   build_deps = [
     { file = "build.sh" } | Local,
-    { file = "cve-2026-95692.patch" } | Local,
-    { file = "cve-2026-107494.patch" } | Local,
     {
       url = "gs://minimal-staging-archives/openssl/openssl/openssl-%{version}.tar.gz",
       # = openssl-3.5.10.tar.gz.sha256 on the GitHub release (release tarball, top dir openssl-3.5.10/).
@@ -61,7 +56,6 @@ let version = "3.5.10" in
     base-bootstrap,
     perl,
     make,
-    patch,
     toolchain,
   ],
   runtime_deps = [
