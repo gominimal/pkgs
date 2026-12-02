@@ -6,14 +6,14 @@ let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let go = import "../go/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
-let version = "11.6.7" in
+let version = "11.6.8" in
 {
   name = "croc",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/schollz/croc/v%{version}.tar.gz",
-      sha256 = "2481acb7c027c89201979cfddf848826ff485512c36eed364e174c3b032c8748",
+      sha256 = "1826c2600536cd73ca8a9b28fdaa15271dc71d9c881a6891b0dd9ed08c586ad2",
       extract = true,
       strip_prefix = "croc-%{version}",
     } | Source,
