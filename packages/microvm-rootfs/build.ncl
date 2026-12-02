@@ -274,18 +274,45 @@ in
     # 3.5.9-r1 (CVE-2026-88822, CVE-2026-88823, CVE-2026-95691, CVE-2026-95692, CVE-2026-107496).
     # DROP THIS once `alpine_release` reaches a minirootfs carrying >= 3.5.9-r1.
     apk
-      "libcrypto3-3.5.9-r1"
-      "58ea027d8bd64fffac7d2106a9034341d6735387298a5e01b551429c73a13c71"
-      "042026082cc9bc7872d1baa81755c50efa70b05f03b5369fdc5f0a1303009720",
+      "libcrypto3-3.5.10-r0"
+      "98038bb712e8e3e9c89e892760c509c4ae2f48a8052d5a5d10973b69c0379ee2"
+      "4d83ddbbfb98473a7a203abcef0388a1ded210d9e08d9605cc3efb1f5904c817",
 
     # Base-layer override added by `pkgmgr alpine-pins --update`: the
     # alpine-minirootfs-3.24.4 base layer ships libssl3 3.5.9-r0, missing
     # 3.5.9-r1 (CVE-2026-88822, CVE-2026-88823, CVE-2026-95691, CVE-2026-95692, CVE-2026-107496).
     # DROP THIS once `alpine_release` reaches a minirootfs carrying >= 3.5.9-r1.
     apk
-      "libssl3-3.5.9-r1"
-      "4aff30f84e7ac922b026f8b2dd574d91bb3bb01d22767a8a9a0a10c5ef64a44b"
-      "18c5778cbe52e1991303f8531970b05d4e6e036ea08349322f7422f42a689dc7",
+      "libssl3-3.5.10-r0"
+      "48f49e5943321632c10d331fe6b27e4e5340df1573f5ee3a42fbe37b63311dc4"
+      "f854b75592662f5cf4057386deda2af70b88cf24c688ab516c45bb08039534a4",
+
+    # Base-layer override added by `pkgmgr alpine-pins --update`: the
+    # alpine-minirootfs-3.24.4 base layer ships busybox 1.37.0-r31, missing
+    # 1.37.0-r32 (CVE-2026-140044).
+    # DROP THIS once `alpine_release` reaches a minirootfs carrying >= 1.37.0-r32.
+    apk
+      "busybox-1.37.0-r32"
+      "eaeb4010d202044699cf0d58dcf4359bc05091d30cc32f1697daa984a7ec1d00"
+      "5aa726009dd00e4b0f07cc78b8ed7310c02dd628e2cc093cd8d2af577538b88b",
+
+    # Base-layer override added by `pkgmgr alpine-pins --update`: the
+    # alpine-minirootfs-3.24.4 base layer ships busybox-binsh 1.37.0-r31, missing
+    # 1.37.0-r32 (CVE-2026-140044).
+    # DROP THIS once `alpine_release` reaches a minirootfs carrying >= 1.37.0-r32.
+    apk
+      "busybox-binsh-1.37.0-r32"
+      "532756e34e7416f67a49a95823a37930657edb122b59c43f4c30488558ad52c5"
+      "d07c503fd58968b3246c37a03084f053e58aaa81e7317a89983e603e93c30b8b",
+
+    # Base-layer override added by `pkgmgr alpine-pins --update`: the
+    # alpine-minirootfs-3.24.4 base layer ships ssl_client 1.37.0-r31, missing
+    # 1.37.0-r32 (CVE-2026-140044).
+    # DROP THIS once `alpine_release` reaches a minirootfs carrying >= 1.37.0-r32.
+    apk
+      "ssl_client-1.37.0-r32"
+      "35ae2327d35ec12592ee3e46718dbcb42cac665ec16a1b0b430c331cd4628a97"
+      "4e3079af6bfb7ff406283fca446100744543defdbae4baa61b1787028e4d7739",
   ],
 
   cmd = "./build.sh",
