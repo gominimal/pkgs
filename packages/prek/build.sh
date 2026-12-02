@@ -15,13 +15,14 @@ fi
 # Trust the system CA store (/etc/ssl/certs) by default instead of the
 # webpki-root-certs list compiled into prek, so a fix to ca-certificates
 # reaches prek's toolchain downloads without a rebuild (CVE-2026-111943,
-# eMudhra). Upstream only does this when PREK_NATIVE_TLS=1; patch the unset
+# eMudhra). Upstream only does this when PREK_SYSTEM_CERTS=1 (PREK_NATIVE_TLS
+# before 0.6.0, still a deprecated alias); patch the unset
 # case to "on when the system bundle exists", since native TLS with no
-# ca-certificates installed would trust nothing. An explicit PREK_NATIVE_TLS
-# (0 or 1) still wins. The grep makes an upstream rewrite of this code fail
+# ca-certificates installed would trust nothing. An explicit PREK_SYSTEM_CERTS
+# or PREK_NATIVE_TLS (0 or 1) still wins. The grep makes an upstream rewrite of this code fail
 # the build instead of silently dropping the default.
 sed -i 's|^        \.unwrap_or(false);$|        .unwrap_or_else(\|\| std::path::Path::new("/etc/ssl/certs/ca-certificates.crt").is_file()); // minimal: system CA store by default|' crates/prek/src/http.rs
-grep -q 'minimal: system CA store by default' crates/prek/src/http.rs || { echo "ERROR: prek PREK_NATIVE_TLS default patch did not apply; crates/prek/src/http.rs changed upstream" >&2; exit 1; }
+grep -q 'minimal: system CA store by default' crates/prek/src/http.rs || { echo "ERROR: prek system-certs default patch did not apply; crates/prek/src/http.rs changed upstream" >&2; exit 1; }
 
 cargo build --locked --release
 
