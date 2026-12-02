@@ -80,8 +80,12 @@ let version = "2.6.0" in
             } | Source,
         } target,
       ],
+      runtime_deps = [
+        glibc,
+      ],
       outputs = {
         usr = { glob = "usr/**/*" } | OutputLib,
+        etcs = { glob = "etc/*" } | OutputData, # etc/xattr.conf, read by libattr
       },
     } | BuildSpec,
 

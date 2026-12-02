@@ -58,6 +58,9 @@ let version = "1.4" in
             } | Source,
         } target,
       ],
+      runtime_deps = [
+        glibc,
+      ],
       outputs = {
         libz = { glob = "usr/lib/libz.so*" } | OutputLib,
         zconf_h = { glob = "usr/include/zconf.h" } | OutputData,

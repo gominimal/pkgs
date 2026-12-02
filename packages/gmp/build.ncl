@@ -1,4 +1,4 @@
-let { subsetOf, Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
+let { Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let { target, .. } = import "config.ncl" in
 # base
@@ -29,7 +29,7 @@ let version = "6.3.0" in
   build_deps = [
     { file = "build.sh" } | Local,
     {
-      url = "gs://minimal-staging-archives/gmp-%{version}.tar.xz",
+      url = "https://mirrors.kernel.org/gnu/gmp/gmp-%{version}.tar.xz",
       sha256 = "a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898"
     } | Source,
     # base
@@ -56,7 +56,9 @@ let version = "6.3.0" in
   ],
   runtime_deps = [
     glibc,
-    subsetOf gcc ["libstdcpp", "libgcc"],
+    # No gcc-runtime: gmp is in gcc's build graph (gcc_runtime_guard.py
+    # rule 4), so the C++ interface, which needs libstdc++, is the gmpxx
+    # package.
   ],
 
   cmd = "./build.sh",
@@ -90,6 +92,18 @@ let version = "6.3.0" in
               extract = true,
             } | Source,
         } target,
+      ],
+      # The package is built --disable-cxx (libgmpxx is the gmpxx package),
+      # but this pinned object still ships libgmpxx.so.4, which NEEDs
+      # libstdc++.so.6 and libgcc_s.so.1. In an inline spec a name means that
+      # package's replace_on_cycle spec (arch registry spec D-29,
+      # gominimal/arch#206), so `gcc` here is the prebuilt gcc, which has
+      # both. gcc_runtime_guard.py allows whole `gcc` in exactly this list
+      # (BREAKER_WHOLE_GCC_ALLOWED); a gcc-runtime subset would put
+      # gcc-runtime's recipe into gcc's spec hash.
+      runtime_deps = [
+        gcc,
+        glibc,
       ],
       outputs = {
         usr = { glob = "usr/**/*" } | OutputLib,

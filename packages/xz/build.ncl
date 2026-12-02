@@ -77,6 +77,9 @@ let version = "5.8.4" in
             } | Source,
         } target,
       ],
+      runtime_deps = [
+        glibc,
+      ],
       outputs = {
         usr_bin = { glob = "usr/bin/**/*" } | OutputLib,
         usr_lib = { glob = "usr/lib/**/*" } | OutputLib,
