@@ -44,29 +44,17 @@ let glibc = import "../glibc/build.ncl" in
 # merged 2026-10-28, deployed in the runner/service images since 95e00f8). It is
 # load-bearing: Repology's `openssl` project has a single newest (4.x) and marks
 # every 3.5.x as legacy/outdated, so without the pin 3.5.9 would read as behind.
-let version = "3.5.9" in
+let version = "3.5.10" in
 {
   name = "openssl-3.5",
   build_deps = [
     { file = "build.sh" } | Local,
-    # OpenSSL's November 2026 security fixes, upstream's commits as patches until 3.5.10
-    # is released. See build.sh; drop with them when version >= 3.5.10.
-    { file = "cve-2026-88823.patch" } | Local,
-    { file = "cve-2026-107496.patch" } | Local,
-    { file = "cve-2026-88822.patch" } | Local,
     { file = "cve-2026-95692.patch" } | Local,
-    { file = "cve-2026-95691.patch" } | Local,
-    { file = "cve-2026-107493.patch" } | Local,
-    { file = "cve-2026-35190.patch" } | Local,
-    { file = "cve-2026-124709.patch" } | Local,
-    { file = "cve-2026-121482.patch" } | Local,
     { file = "cve-2026-107494.patch" } | Local,
-    { file = "cve-2026-84785.patch" } | Local,
-    { file = "cve-2026-84786.patch" } | Local,
     {
       url = "gs://minimal-staging-archives/openssl/openssl/openssl-%{version}.tar.gz",
-      # = openssl-3.5.9.tar.gz.sha256 on the GitHub release (release tarball, top dir openssl-3.5.9/).
-      sha256 = "603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a",
+      # = openssl-3.5.10.tar.gz.sha256 on the GitHub release (release tarball, top dir openssl-3.5.10/).
+      sha256 = "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03",
       extract = true,
       strip_prefix = "openssl-%{version}",
     } | Source,
