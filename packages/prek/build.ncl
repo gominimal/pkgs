@@ -11,14 +11,14 @@ let glibc = import "../glibc/build.ncl" in
 let git = import "../git/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
 
-let version = "0.5.12" in
+let version = "0.6.0" in
 {
   name = "prek",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/j178/prek/v%{version}.tar.gz",
-      sha256 = "679d6708c56991e41943395afd4c5b536beac7fda7b8bb648e238136a19b4af4",
+      sha256 = "6a18ae8d457f465c78ad1ce5a3e7c2ea88c09bf0bb11940edb86d52cf3b7e750",
       extract = true,
       strip_prefix = "prek-%{version}",
     } | Source,
