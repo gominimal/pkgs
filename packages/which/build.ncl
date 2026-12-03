@@ -16,8 +16,7 @@ let toolchain = import "../toolchain/build.ncl" in
 # GNU which has no git forge home, which is why `pkgmgr import` could not seed
 # it. Sourced from the gs:// staging mirror like every other GNU package here —
 # ftp.gnu.org answers 403 from inside the build sandbox, so a direct upstream
-# URL builds on a laptop and fails in the box. 2.25 is the current release;
-# the bucket already had 2.21 from some earlier pass.
+# URL builds on a laptop and fails in the box.
 let version = "2.26" in
 
 {

@@ -16,10 +16,14 @@ export CXXFLAGS="${CFLAGS}"
 
 cmake --preset release
 
-make -C build/release -j$(nproc)
+# Ship stage2, as upstream's releases do since v4.36.0 (lean4#15637). In stage1 the
+# Init/Std/Lean .oleans are written by the vendored stage0 compiler, which can lag the
+# source: v4.36.0's stage0 still has lean4#15559 (proof-only realizations not exported),
+# reverted in src by lean4#15655, so stage1's Init lacked Float.Model.UnpackedFloat.pack.eq_def
+# and Batteries/Data/Float/Lemmas.lean failed at `extract_lets` (lean4#16755).
+make -C build/release -j$(nproc) stage2
 
-# Install from stage1 output
-STAGE=build/release/stage1
+STAGE=build/release/stage2
 
 mkdir -p "$OUTPUT_DIR/usr/bin"
 cp "$STAGE/bin/lean" "$STAGE/bin/lake" "$STAGE/bin/leanc" "$OUTPUT_DIR/usr/bin/"
@@ -93,6 +97,14 @@ done
 for d in "$STAGE/lib/lean/"*/; do
   [ -d "$d" ] && cp -r "$d" "$OUTPUT_DIR/usr/lib/lean/"
 done
+
+# The stage0/src mismatch above shows up as this realized lemma missing from the exported
+# olean (upstream's release has it). Checked while the module exists at this path.
+PACK_LEMMAS="$OUTPUT_DIR/usr/lib/lean/Init/Data/Float/Model/Unpacked/Pack/Lemmas.olean"
+if [ -f "$PACK_LEMMAS" ] && ! grep -q 'fun_cases_unfolding' "$PACK_LEMMAS"; then
+  echo "lean: $PACK_LEMMAS does not export pack's fun_cases_unfolding/eq_def; Init was built by a stale stage0 (lean4#16755)." >&2
+  exit 1
+fi
 
 if [ -d "$STAGE/include" ]; then
   mkdir -p "$OUTPUT_DIR/usr/include"
