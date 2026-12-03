@@ -22,7 +22,7 @@ let undici = "6.28.0" in
 # The llhttp that undici release vendors (its build.sh pins the wasm to it).
 let undici_llhttp = "8.1.0" in
 
-let version = "16.4.6" in
+let version = "16.5.0" in
 # The native SWC compiler Next loads at build/dev time. Upstream publishes it as a
 # per-platform npm package (`@next/swc-linux-<arch>-gnu`) that `next` lists as an
 # optionalDependency; the source build above does not produce it. Without it, every
@@ -34,15 +34,15 @@ let version = "16.4.6" in
 # (`rust-toolchain.toml`: nightly-2026-08-20), which pkgs doesn't package. Tracked
 # in gominimal/pkgs#985; `binary_from` below records the exception.
 # Bump these alongside `version`: the binary must match next exactly.
-let swc_amd64_sha256 = "9695f19eb812ce0f0de0eb6a1065a4ae040270d5eaef3962e7082cfd8c709e0d" in
-let swc_arm64_sha256 = "e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f" in
+let swc_amd64_sha256 = "6bf4c407fb04b0cff2ec3cee606effaf1db49be3282da5185abaea7532728b17" in
+let swc_arm64_sha256 = "3ecd127e4855b60cbda47fb6521151018c0af4d3cb6f8702830f7a8d1cd9ce78" in
 {
   name = "next",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/vercel/next.js/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "248d0ea591b75872ae83215f17c244fa107172cd4a3870a6bcababa20d4ceb26",
+      sha256 = "2a88babc01a8c81746671548bca93b493966f8e73b12ab3559c226d9e4650b36",
       extract = true,
       strip_prefix = "next.js-%{version}",
     } | Source,
