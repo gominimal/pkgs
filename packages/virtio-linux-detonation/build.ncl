@@ -23,7 +23,7 @@ let toolchain = import "../toolchain/build.ncl" in
 # the dwarves build_dep that supplies `pahole` for CONFIG_DEBUG_INFO_BTF. Source
 # moved off the gs:// staging mirror (only 6.1/6.12 staged there) to cdn.kernel.org,
 # matching the libkrunfw package's accepted pattern.
-let version = "6.18.65" in
+let version = "6.18.66" in
 {
   name = "virtio-linux-detonation",
 
@@ -31,7 +31,7 @@ let version = "6.18.65" in
     { file = "build.sh" } | Local,
     {
       url = "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-%{version}.tar.xz",
-      sha256 = "c92606f956f09dc50b5a0e2af9e86763fce27ada1647de97f8d1ac8cfc95801d",
+      sha256 = "ec20b4abccab56c0656ae93aa869d650b3436edb6a88cf557b66fb44911811a9",
       extract = true,
       strip_prefix = "linux-%{version}",
     } | Source,

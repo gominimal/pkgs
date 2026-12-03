@@ -12,7 +12,7 @@ let coreutils = import "../coreutils/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
-let version = "23.1.5" in
+let version = "23.1.6" in
 
 # The default, UNPREFIXED LLVM (/usr/bin/clang, /usr/lib/libLLVM.so.23.1, ...). Consumers
 # that must stay on an older major use the prefixed lines instead (llvm-22: zig, odin;
@@ -28,7 +28,7 @@ let version = "23.1.5" in
     # so this is the same source the prefixed llvm-22 / llvm-23 lines use.
     {
       url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-%{version}/llvm-project-%{version}.src.tar.xz",
-      sha256 = "fb50b1eac93ddeb3aa8dab4cfe324dff74f4a9c2bdee6160c9e36188f8d06a6e",
+      sha256 = "d3b86ab29cfb4445a6652e5c2642ccc75e04e38084dde3701d323320f35a31da",
     } | Source,
     base,
     cmake,
