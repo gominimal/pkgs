@@ -131,7 +131,9 @@ report "deps/amaro/lib/wasm.js vs the shipped one with the rebuilt wasm spliced 
 
 # --- deps/minimatch/index.js: its node-build script, outside the node tree as update-minimatch.sh
 # runs it (node's tsconfig.json would apply otherwise), over the brace-expansion and
-# balanced-match its lockfile pins; npm bundles the same versions, so they come from deps/npm
+# balanced-match from deps/npm. npm's copy may be newer than the one minimatch's lockfile pins
+# (26.14.0: brace-expansion 5.0.12 vs 5.0.9, whose later releases bound nesting depth and
+# rewrites); newer is used and recorded in BUILDINFO, older fails
 M=deps/minimatch
 grep -qF '"node-build": "esbuild ./dist/commonjs/index.js --bundle --platform=node --outfile=index.js"' "$M/package.json" ||
   { echo "minimatch's node-build script changed" >&2; exit 1; }
@@ -139,14 +141,20 @@ MW="$TOP/minimatch"
 mkdir -p "$MW/node_modules"
 cp -R "$M/package.json" "$M/dist" "$MW/"
 for p in brace-expansion balanced-match; do cp -R "deps/npm/node_modules/$p" "$MW/node_modules/"; done
-python3 - "$M/package-lock.json" "$MW/node_modules" <<'EOF'
+python3 - "$M/package-lock.json" "$MW/node_modules" "$BI" <<'EOF'
 import json, sys
 lock = json.load(open(sys.argv[1]))["packages"]
+def key(v):
+    return tuple(int(x) for x in v.split("."))
 for p in ("brace-expansion", "balanced-match"):
     want = lock["node_modules/" + p]["version"]
     got = json.load(open(f"{sys.argv[2]}/{p}/package.json"))["version"]
-    if want != got:
-        sys.exit(f"minimatch's lockfile pins {p} {want}, deps/npm has {got}")
+    if key(got) < key(want):
+        sys.exit(f"minimatch's lockfile pins {p} {want}, deps/npm has the older {got}")
+    if got != want:
+        print(f"minimatch: {p} {got} from deps/npm, newer than the lockfile's {want}")
+        with open(sys.argv[3], "a") as bi:
+            bi.write(f"minimatch bundles {p} {got} (deps/npm), lockfile pins {want}\n")
 EOF
 (cd "$MW" && esbuild ./dist/commonjs/index.js --bundle --platform=node --outfile=index.js)
 report "deps/minimatch/index.js vs shipped" "$M/index.js" "$MW/index.js"
