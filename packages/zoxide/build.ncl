@@ -5,7 +5,7 @@ let glibc = import "../glibc/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let version = "0.10.0" in
+let version = "0.11.0" in
 {
   name = "zoxide",
 
@@ -13,7 +13,7 @@ let version = "0.10.0" in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/ajeetdsouza/zoxide/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "4fcd4272b013a10b637dbcc299c58a9924b94470a9042677ca1a204cc2e9150e",
+      sha256 = "86f29b85c02341f05d41407357bb061934ad0e9cb4c620cb14be39bf45a36508",
       extract = true,
       strip_prefix = "zoxide-%{version}",
     } | Source,
