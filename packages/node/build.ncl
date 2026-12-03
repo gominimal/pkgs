@@ -34,7 +34,7 @@ let esbuild = import "../esbuild/build.ncl" in
 # What this node tree bundles, verified by build.sh (check-tree / build fail on a mismatch),
 # so a node bump re-derives each one here: undici under deps/undici (its llhttp C rebuilds
 # the wasm js2c'd into node), the undici npm vendors under deps/npm (rebuilt from the
-# mirrored release tarball below), and amaro (its swc wasm comes from packages/amaro-wasm).
+# mirrored release tarball below), and amaro (its TypeScript-stripper wasm comes from packages/amaro-wasm).
 let undici = "8.12.4" in
 let undici_llhttp = "9.3.1" in
 let npm_undici = "6.29.1" in
@@ -87,7 +87,7 @@ let esbuild_version = "0.28.2" in
     llvm, # clang + wasm-ld for the llhttp wasm
     wasi-libc,
     llhttp-wasm-rebuild, # rebuilds and splices undici's llhttp wasm blobs
-    amaro-wasm, # amaro's TypeScript-stripper wasm, rebuilt from swc
+    amaro-wasm, # amaro's TypeScript-stripper wasm, rebuilt from the amaro tag
     make,
     pkgconf,
     python,
