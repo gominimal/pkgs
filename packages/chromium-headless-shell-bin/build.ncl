@@ -127,7 +127,7 @@ let liberation-fonts = import "../liberation-fonts/build.ncl" in
 # Bump to 158 (the first CfT Stable with root store v43) to remove the root.
 # Tracked in gominimal/pkgmgr-rs#1028.
 let revision = "1243" in
-let browser_version = "158.0.8127.88" in
+let browser_version = "158.0.8127.107" in
 {
   name = "chromium-headless-shell-bin",
   build_deps = [
@@ -140,12 +140,12 @@ let browser_version = "158.0.8127.88" in
       { arch = 'Amd64, .. } =>
         {
           url = "https://storage.googleapis.com/chrome-for-testing-public/%{browser_version}/linux64/chrome-headless-shell-linux64.zip",
-          sha256 = "63401333cc587645bfaeea7f0c90958b327d249251e23954a47f30112ca23d5b",
+          sha256 = "a471489f6d63a8bf235009d2a74f4465e9adff3c79eb8620602775a284b999af",
         } | Source,
       { arch = 'Arm64, .. } =>
         {
           url = "https://storage.googleapis.com/chrome-for-testing-public/%{browser_version}/linux-arm64/chrome-headless-shell-linux-arm64.zip",
-          sha256 = "9f89b7ef6574e4bbf6ddda9f17f1fab5626e93d6f7d852653232d0d3554df975",
+          sha256 = "efa5fb5763113b9ef27ca815ec53550e20626c033681a59a7f00bbbde7a59bcd",
         } | Source,
     } target,
     base,
