@@ -1,4 +1,4 @@
-Graphviz (WebAssembly) in ProofWidgets4 df72b02's widget JavaScript
+Graphviz (WebAssembly) in ProofWidgets4 2f0f352's widget JavaScript
 =====================================================================
 
 Two of ProofWidgets' committed widget bundles, widget/js/graphvizDisplay.js

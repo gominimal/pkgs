@@ -6,7 +6,7 @@ let gcc = import "../gcc/build.ncl" in
 let libffi = import "../libffi/build.ncl" in
 let libssh2 = import "../libssh2/build.ncl" in
 # LLVM 23, prefixed under /usr/lib/llvm-23. Pinned to the versioned line, not the default `llvm`
-# (also 23.1.5 today), so the next default-LLVM major does not move this frozen rung.
+# (also 23.1.x today), so the next default-LLVM major does not move this frozen rung.
 let llvm-23 = import "../llvm-23/build.ncl" in
 let openssl-3-5 = import "../openssl-3.5/build.ncl" in
 let sqlite = import "../sqlite/build.ncl" in

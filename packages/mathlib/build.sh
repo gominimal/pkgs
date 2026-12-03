@@ -7,7 +7,7 @@ set -eu
 ROOT="$(pwd)"
 INFO=/usr/share/mathlib-oleans
 LIBROOT=/usr/lib/lean/mathlib
-cd leanprover-community-mathlib4-56a0058
+cd leanprover-community-mathlib4-fc4f59e
 
 # 1. Same Mathlib, same Lean, same Lake pins as the compile. A Mathlib tag
 #    supports exactly one Lean, and these notices are only true of the code
@@ -34,7 +34,7 @@ same lean-toolchain lean-toolchain "$INFO/lean-toolchain"
 same lake-manifest.json lake-manifest.json "$INFO/lake-manifest.json"
 # The widget bundles the ProofWidgets oleans embed (include_str) are the ones
 # the notices below are pinned to.
-PW="$ROOT/leanprover-community-ProofWidgets4-df72b02"
+PW="$ROOT/leanprover-community-ProofWidgets4-2f0f352"
 ( cd "$PW/widget" &&
   LC_ALL=C sha256sum package-lock.json $(LC_ALL=C ls js/*.js) ) > "$ROOT/widget.sha256"
 same "ProofWidgets widget/ (package-lock.json, js/*.js)" "$ROOT/widget.sha256" "$INFO/proofwidgets-widget.sha256"
@@ -83,11 +83,11 @@ cat "$SHARE/MANIFEST"
 #    against the pinned ProofWidgets bundles and fails closed.
 sh "$ROOT/install-licences.sh" "$ROOT" "$OUTPUT_DIR/usr/share/licenses/mathlib" \
   mathlib=. \
-  plausible="$ROOT/leanprover-community-plausible-dfa4f38" \
-  LeanSearchClient="$ROOT/leanprover-community-LeanSearchClient-d6b4c7b" \
-  importGraph="$ROOT/leanprover-community-import-graph-a41f0e9" \
+  plausible="$ROOT/leanprover-community-plausible-054b228" \
+  LeanSearchClient="$ROOT/leanprover-community-LeanSearchClient-4fb58e7" \
+  importGraph="$ROOT/leanprover-community-import-graph-8370c64" \
   proofwidgets="$PW" \
-  aesop="$ROOT/leanprover-community-aesop-4a174c4" \
-  Qq="$ROOT/leanprover-community-quote4-dce0ad7" \
-  batteries="$ROOT/leanprover-community-batteries-66e4691" \
-  Cli="$ROOT/leanprover-lean4-cli-c24fe60"
+  aesop="$ROOT/leanprover-community-aesop-66ff77c" \
+  Qq="$ROOT/leanprover-community-quote4-ff055a2" \
+  batteries="$ROOT/leanprover-community-batteries-b4b25a3" \
+  Cli="$ROOT/leanprover-lean4-cli-50810f7"
