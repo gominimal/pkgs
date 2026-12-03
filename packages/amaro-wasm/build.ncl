@@ -6,8 +6,9 @@ let toolchain = import "../toolchain/build.ncl" in
 let wasm-bindgen-cli = import "../wasm-bindgen-cli/build.ncl" in
 
 # The amaro versions node and node-lts bundle, read from versions.ncl (the one place they are
-# recorded): each distinct one, in versions.ncl's field order. Each tag vendors the swc tree the
-# TypeScript stripper is built from (deps/swc, with Cargo.lock); build.sh builds every one.
+# recorded): each distinct one, in versions.ncl's field order. Each tag carries the Rust tree the
+# TypeScript stripper is built from, with its Cargo.lock: the vendored swc in deps/swc up to 1.2,
+# amaro's own crates/amaro from 1.3. build.sh builds every one.
 let versions = import "versions.ncl" in
 let amaro_versions =
   std.array.fold_left
@@ -55,7 +56,8 @@ let rustc = "1.100.1" in
       wasm-bindgen-cli,
     ],
 
-  # cargo fetches the crates in swc's Cargo.lock and std's library/Cargo.lock (--locked).
+  # cargo fetches the crates in each tag's Cargo.lock (deps/swc's up to 1.2, crates/amaro's from
+  # 1.3) and std's library/Cargo.lock (--locked).
   needs =
     {
       dns = {},
