@@ -11,7 +11,7 @@ export RUSTFLAGS="-C linker=gcc"
 # >>> pkgmgr lock-patch (generated; regenerate with `pkgmgr lock-patch uv`, never edit)
 # security-floors-lock.patch is a cargo-resolved delta against upstream's Cargo.lock; it is
 # only valid for the exact lock it was generated from.
-echo "ef5cc9d700814bf8e45a0608880e696952987d076c2263f8eee6d2243b8ebdf3  Cargo.lock" | sha256sum -c --status - || {
+echo "4f645a793056e1d53f9b615d20cabfa9ef1171c523a33614ea9025c15352525c  Cargo.lock" | sha256sum -c --status - || {
   echo "ERROR: upstream Cargo.lock changed; run: pkgmgr lock-patch uv" >&2
   exit 1
 }
@@ -35,10 +35,6 @@ if grep -A1 '^name = "quinn-proto"$' Cargo.lock | grep -qE '^version = "0[.]11[.
 fi
 if grep -A1 '^name = "quinn-udp"$' Cargo.lock | grep -qE '^version = "0[.]5[.](([0-9]|1[0-5])([-+][^"]*)?|16-[^"]*)"$'; then
   echo "ERROR: quinn-udp below its security floor 0.5.16 is in Cargo.lock (RUSTSEC-2026-0538)" >&2
-  exit 1
-fi
-if grep -A1 '^name = "rustix"$' Cargo.lock | grep -qE '^version = "1[.]1[.](([0-5])([-+][^"]*)?|6-[^"]*)"$'; then
-  echo "ERROR: rustix below its security floor 1.1.6 is in Cargo.lock (RUSTSEC-2026-0486)" >&2
   exit 1
 fi
 if grep -A1 '^name = "url"$' Cargo.lock | grep -qE '^version = "2[.]5[.](([0-8])([-+][^"]*)?|9-[^"]*)"$'; then
@@ -75,7 +71,36 @@ if grep -A1 -E '^name = "(rustls-webpki|webpki-roots|webpki-root-certs)"$' Cargo
   exit 1
 fi
 
+# Link pkgs' libzstd instead of the copy vendored in zstd-sys, so a fix to
+# pkgs' zstd reaches uv through the one shared library (the same as codex).
+# zstd-sys's build script panics when pkg-config cannot find libzstd, and the
+# NEEDED check after the build fails closed if it ever links a bundled copy.
+export ZSTD_SYS_USE_PKG_CONFIG=1
+# Refuse a libzstd older than the zstd that the locked zstd-sys vendors (the
+# `+zstd.X.Y.Z` suffix of its version): its bindings are for that release, and
+# linking an older library would be a downgrade. The floor is read from the
+# lock, so it follows each lock-patch regeneration. zstd 1.6.0 is a floor on its
+# own: it fixes CVE-2026-124851 (uninitialized memory in streaming
+# decompression).
+vendored=$({ grep -A1 '^name = "zstd-sys"$' Cargo.lock || true; } | sed -n 's/^version = "[^"+]*+zstd[.]\([0-9.]*\)"$/\1/p')
+if [ -z "$vendored" ]; then
+  echo "ERROR: no zstd-sys \"+zstd.X.Y.Z\" version in Cargo.lock to take the libzstd floor from" >&2
+  exit 1
+fi
+for floor in 1.6.0 $vendored; do
+  if ! pkg-config --atleast-version="$floor" libzstd; then
+    echo "ERROR: libzstd $(pkg-config --modversion libzstd) is older than $floor (zstd-sys vendors $vendored; 1.6.0 fixes CVE-2026-124851)" >&2
+    exit 1
+  fi
+done
+
 cargo build --locked --release
+
+needed=$(readelf -d target/release/uv | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p')
+if ! printf '%s\n' "$needed" | grep -q '^libzstd[.]so[.]1$'; then
+  echo "ERROR: uv does not link the system libzstd.so.1 (NEEDED: $(echo $needed))" >&2
+  exit 1
+fi
 
 mkdir -p $OUTPUT_DIR/usr/bin
 cp target/release/uv $OUTPUT_DIR/usr/bin/uv

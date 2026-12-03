@@ -1,4 +1,4 @@
-let { Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
+let { subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
@@ -10,8 +10,10 @@ let make = import "../make/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
+let pkgconf = import "../pkgconf/build.ncl" in
+let zstd = import "../zstd/build.ncl" in
 
-let version = "0.13.10" in
+let version = "0.13.12" in
 {
   name = "uv",
   build_deps = [
@@ -22,17 +24,23 @@ let version = "0.13.10" in
     { file = "security-floors-lock.patch" } | Local,
     {
       url = "gs://minimal-staging-archives/uv-%{version}.tar.gz",
-      sha256 = "70ca6903100629c77f0539ed2944dcada30d05448eee8bae51a2b28c36b02ca9"
+      sha256 = "da8b6683ba5b78de390e6a1196858d283e908020f251b0c6ba293dcaa0b038aa"
     } | Source,
     base,
     patch,
     make,
     rust,
     toolchain,
+    # zstd-sys links pkgs' libzstd through pkg-config instead of its
+    # vendored copy (see build.sh).
+    pkgconf,
+    zstd,
   ],
   runtime_deps = [
     glibc,
     gcc, # TODO, weird
+    # uv NEEDs libzstd.so.1 (build.sh checks it).
+    subsetOf zstd ["libzstd"],
   ],
   needs =
     {

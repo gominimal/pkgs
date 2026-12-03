@@ -5,14 +5,14 @@ let toolchain = import "../toolchain/build.ncl" in
 
 let glibc = import "../glibc/build.ncl" in
 
-let version = "3.0.0" in
+let version = "3.1.0" in
 {
   name = "glow",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/charmbracelet/glow/v%{version}.tar.gz",
-      sha256 = "18df6f3c09157021366b8c702b5badba405d37dbb42f132353eb50c1b0d3f464",
+      sha256 = "84e681f919fdbc0d004d4b8bf04bf9ea270de849763f324220264f97ce98e4d6",
       extract = true,
       strip_prefix = "glow-%{version}",
     } | Source,
