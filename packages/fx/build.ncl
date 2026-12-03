@@ -10,14 +10,14 @@ let glibc = import "../glibc/build.ncl" in
 # harness. build.zig.zon declares NO dependencies and `minimum_zig_version =
 # "0.17.0"` (fx moved to zig 0.17 in 0.0.14), so `zig build` is fully hermetic — no network,
 # and `readGitCommit` falls back to "unknown" without a .git dir.
-let version = "0.0.17" in
+let version = "0.0.18" in
 {
   name = "fx",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/vercel-labs/fx/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "54c16e60ca2ec2d2428dd5806a4967bbe58df29a67dcd2daf948b6af24167753",
+      sha256 = "c6a3cc31f457ad7999fe9cbee19e7a92443c046196ce7906aa06f10a8bc00caa",
       extract = true,
       strip_prefix = "fx-%{version}",
     } | Source,
