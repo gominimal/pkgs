@@ -1,5 +1,8 @@
-let { standaloneTest, BuildSpec, Local, OutputBin, OutputData, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let { standaloneTest, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
+# base-bootstrap, not base: base carries psmisc at runtime (gominimal/pkgs#1841)
+let base-bootstrap = import "../base-bootstrap/build.ncl" in
+let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
+let grep = import "../grep/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let make = import "../make/build.ncl" in
 let ncurses = import "../ncurses/build.ncl" in
@@ -17,7 +20,7 @@ let version = "23.7" in
       extract = true,
       strip_prefix = "psmisc-%{version}",
     } | Source,
-    base,
+    base-bootstrap,
     make,
     ncurses,
     toolchain,
@@ -42,6 +45,15 @@ let version = "23.7" in
 
   tests = {
     smoketest = standaloneTest "/bin/killall --version",
+    # pstree has to find the calling shell in /proc (gominimal/pkgs#1841).
+    box_tools =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap, grep],
+        cmds = [
+          ["/bin/bash", "-c", "set -eu; pstree -p $$ | grep -q \"bash($$)\"; killall -l | grep -qw TERM"],
+        ],
+      } | Test,
   },
 
   attrs = {
