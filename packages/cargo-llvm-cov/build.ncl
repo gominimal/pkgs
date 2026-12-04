@@ -14,7 +14,7 @@ let toolchain = import "../toolchain/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "0.9.2" in
+let version = "0.9.3" in
 {
   name = "cargo-llvm-cov",
   build_deps = [
@@ -23,7 +23,7 @@ let version = "0.9.2" in
       # The published crate, not the GitHub tag archive: upstream commits no
       # Cargo.lock, and only the .crate carries the lock it was released with.
       url = "https://static.crates.io/crates/cargo-llvm-cov/cargo-llvm-cov-%{version}.crate",
-      sha256 = "079b7461474a8fc030a9f7c8b00bdc7fa3e70bd69e408dbab156fdd7899b871e",
+      sha256 = "842177e9909d4e681ec04d907ed2f44001999be0d306525d2135e50966c8a245",
       # a .crate is a gzipped tar; build.sh unpacks it (Source extraction keys on the extension)
       extract = false,
     } | Source,
