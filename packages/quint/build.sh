@@ -35,18 +35,40 @@ cd "$prefix"
 npm ci --omit=dev --ignore-scripts --no-audit --no-fund
 cd "$src"
 # package.json overrides quint's own ^7 range for tar (8.x: the node-tar
-# advisories of 2026-12-02/03 are fixed only there) and lifts cross-spawn to the
-# fixed 7.1.x. quint loads tar only in dist/src/download.js, which the patches
-# below make unreachable, but the module must still load: check that it does
-# and that the tar it gets still has the extract() it calls.
+# advisories of 2026-12-02/03 are fixed only there, quint-co/quint#2110) and
+# lifts cross-spawn to the fixed 7.1.x. quint uses tar in one place,
+# dist/src/download.js, which unpacks what `quint verify --apalache-version
+# <other>` and the veil (Lean) setup download. tar 8's extract() reads the
+# archive itself and returns a promise rather than a stream, so pipe-ing into
+# it no longer works: rewrite that one call to tar 8's form, which is what
+# #2110 asks upstream to do. Drop this and the overrides once quint depends on
+# tar 8.
+dl="$prefix/node_modules/@informalsystems/quint/dist/src/download.js"
+old='await (0, promises_1.pipeline)(fs_1.default.createReadStream(archive), tar.extract({ cwd: unpackDir, strict: true }));'
+new='await tar.extract({ file: archive, cwd: unpackDir, strict: true });'
+[ "$(grep -cF "$old" "$dl")" = 1 ] ||
+  { echo "download.js: the tar.extract call moved; if quint now uses tar 8, drop the overrides and this patch" >&2; exit 1; }
+node -e 'const fs=require("fs"),[f,o,n]=process.argv.slice(1);fs.writeFileSync(f,fs.readFileSync(f,"utf8").split(o).join(n))' "$dl" "$old" "$new"
+grep -qF "$new" "$dl" && ! grep -qF "$old" "$dl" || { echo "download.js: tar 8 patch did not apply" >&2; exit 1; }
+# Exercise the patched downloadAndUnpack end to end: a stubbed fetch() serves a
+# .tar.gz made here, checked against its sha256, and the entry must land.
+t="$(mktemp -d)"
+mkdir -p "$t/src/pkg" && echo ok > "$t/src/pkg/marker"
+tar -C "$t/src" -czf "$t/a.tar.gz" pkg
+sum="$(sha256sum "$t/a.tar.gz" | cut -d' ' -f1)"
 node -e '
-  const p = process.argv[1] + "/node_modules/";
-  const tar = require(p + "tar");
-  if (typeof tar.extract !== "function") { console.error("tar has no extract()"); process.exit(1); }
-  require(p + "@informalsystems/quint/dist/src/download.js");
-  const v = require(p + "tar/package.json").version;
+  const [prefix, dir, sum] = process.argv.slice(1);
+  const fs = require("fs");
+  const v = require(prefix + "/node_modules/tar/package.json").version;
   if (!/^8\./.test(v)) { console.error("tar is " + v + ", not the 8.x override"); process.exit(1); }
-' "$prefix"
+  globalThis.fetch = async () => new Response(fs.readFileSync(dir + "/a.tar.gz"));
+  const { downloadAndUnpack } = require(prefix + "/node_modules/@informalsystems/quint/dist/src/download.js");
+  downloadAndUnpack("https://example.invalid/a.tar.gz", dir + "/dist", "pkg", sum).then(r => {
+    if (r.isLeft()) { console.error("downloadAndUnpack: " + r.value); process.exit(1); }
+    if (fs.readFileSync(r.value + "/marker", "utf8") !== "ok\n") { console.error("unpacked entry is wrong"); process.exit(1); }
+  }, e => { console.error(e); process.exit(1); });
+' "$prefix" "$t" "$sum"
+rm -rf "$t"
 
 mgr="$prefix/node_modules/@informalsystems/quint/dist/src/rust/binaryManager.js"
 
