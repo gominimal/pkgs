@@ -85,13 +85,13 @@ echo "clickhouse: $cpus CPUs, ${mem_mib} MiB available -> $jobs compile jobs, 1 
 #    ~1 GB binary needs far more memory than our builders give one build; this
 #    matches upstream's AMD_BINARY/ARM_BINARY builds instead.
 #  * no PGO/BOLT: upstream's profile is downloaded at build time.
+#  * Embedded LLVM (expression JIT, DWARF input format) stays on, as upstream
+#    ships it. Turning both off also drops LLVMXRay, which ENABLE_XRAY (on)
+#    still links against, so the link fails with an undefined
+#    llvm::xray::loadInstrumentationMap.
 #  * ENABLE_RUST=0: the Rust parts (chdig, delta-kernel, BLAKE3, PRQL, skim,
 #    wasmtime) need crates fetched over the network. Their submodules are not
 #    in the source tarball.
-#  * ENABLE_EMBEDDED_COMPILER=0, ENABLE_DWARF_PARSER=0: both build a second,
-#    full LLVM from contrib/llvm-project (~2,000 more translation units).
-#    Without it, expression JIT (compile_expressions) is unavailable and
-#    queries run the interpreted path.
 #  * DISABLE_ALL_DEBUG_SYMBOLS=1: no DWARF (upstream ships it split out); the
 #    symbol table stays, so stack traces still name functions.
 #  * ENABLE_HDFS=0: libhdfs3 needs the yasm assembler on amd64, which pkgs
@@ -111,7 +111,6 @@ cmake -S . -B build -G Ninja \
   -DENABLE_THINLTO=0 \
   -DENABLE_RUST=0 \
   -DENABLE_HDFS=0 \
-  -DENABLE_EMBEDDED_COMPILER=0 -DENABLE_DWARF_PARSER=0 \
   -DDISABLE_ALL_DEBUG_SYMBOLS=1 \
   -DWERROR=0 \
   -DENABLE_TESTS=0 -DENABLE_UTILS=0 -DENABLE_EXAMPLES=0 -DENABLE_BENCHMARKS=0 \
