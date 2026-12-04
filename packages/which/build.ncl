@@ -1,5 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputBin, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+# base-bootstrap, not base: base carries which at runtime (gominimal/pkgs#1841)
+let base-bootstrap = import "../base-bootstrap/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
@@ -29,7 +30,7 @@ let version = "2.26" in
       extract = true,
       strip_prefix = "which-%{version}",
     } | Source,
-    base,
+    base-bootstrap,
     make,
     toolchain,
   ],
