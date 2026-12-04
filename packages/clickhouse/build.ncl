@@ -29,8 +29,13 @@ let commit = "e082e00958a4ed09ed98e5fd9b127e90d5273a01" in
       # archive bucket: GitHub's tag archive omits submodules and upstream
       # publishes no full-source tarball. Left out: the five Rust submodules
       # (chdig, corrosion, delta-kernel-rs, rust_vendor, wasmtime; see
-      # ENABLE_RUST in build.sh). Regenerate with the recipe in the PR that
-      # added this package (sorted entries, mtime 0, uid/gid 0, zstd -19).
+      # ENABLE_RUST in build.sh). Kept although not built from source here:
+      # contrib/clickstack, upstream's prebuilt ClickStack web UI (a JS bundle),
+      # which src/CMakeLists.txt links into dbms unconditionally. Same approach
+      # as mono's mirrored `git archive --recurse-submodules` tarball and the
+      # charon/kani/verus vendor tarballs. Regenerate with the recipe in the PR
+      # that added this package (gominimal/pkgs#1849): built from git objects,
+      # sorted entries, mtime 0, uid/gid 0, zstd -19.
       url = "gs://minimal-staging-archives/ClickHouse/ClickHouse/clickhouse-%{version}-src.tar.zst",
       sha256 = "6b0787700d589462854709bcaf04effb27494efa9ab822088b3d4f4dd1498428",
       extract = true,
@@ -67,9 +72,16 @@ let commit = "e082e00958a4ed09ed98e5fd9b127e90d5273a01" in
   attrs =
     {
       upstream_version = version,
-      # ClickHouse's own code. The binary also statically links its contrib/
-      # libraries, each under its own (permissive) license.
-      license_spdx = "Apache-2.0",
+      # ClickHouse's own code is Apache-2.0. The binary statically links its
+      # contrib/ libraries. Most are permissive (BSL-1.0, MIT, BSD-2/3-Clause,
+      # Zlib, ICU, Apache-2.0); dual-licensed ones (zstd, xz, rocksdb,
+      # liburing) are used under their permissive option. Four are under the LGPL 2.1
+      # with no permissive option: libssh, libgsasl, mariadb-connector-c and
+      # lemmagen-c. Their
+      # corresponding source is the mirrored source tarball above.
+      license_spdx = "Apache-2.0 AND LGPL-2.1-or-later",
+      # The canonical upstream repo (not the archive mirror the Source fetches
+      # from; AGENTS.md treats the two as separate choices).
       source_provenance = {
         category = 'GithubRepo,
         owner = "ClickHouse",

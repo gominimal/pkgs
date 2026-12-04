@@ -33,6 +33,19 @@ LLVM=/usr/lib/llvm-22/bin
 export PATH="$LLVM:$PATH"
 export CC="$LLVM/clang" CXX="$LLVM/clang++"
 
+# --- reproducibility ---------------------------------------------------------
+# The C/C++ flags of https://minimal.dev/docs/reference/reproducibility (AGENTS.md
+# "Reproducibility (required)"). cmake reads them as its initial flags and
+# upstream's toolchain file appends to them. One deliberate difference: no
+# -Wl,--build-id=none. ClickHouse links with -Wl,--build-id=sha1 (CMakeLists.txt),
+# a hash of the linked output and so as deterministic as the output itself,
+# and reads its own build id at run time (system.build_options, symbolizing
+# stack traces). Removing it would cost that without making the build more
+# reproducible. SOURCE_DATE_EPOCH comes from the sandbox and is not set here.
+export CFLAGS="${CFLAGS:-} -ffile-prefix-map=$(pwd)=/builddir -gno-record-gcc-switches"
+export CXXFLAGS="${CXXFLAGS:-} -ffile-prefix-map=$(pwd)=/builddir -gno-record-gcc-switches"
+export ARFLAGS=Drc
+
 # --- parallelism -------------------------------------------------------------
 # The cap comes from the build, not the host: ClickHouse translation units
 # peak at 2-3.5 GB each, and a build that fans out to nproc on a 48-core
@@ -42,8 +55,8 @@ export CC="$LLVM/clang" CXX="$LLVM/clang++"
 mem_mib=$(awk '/^MemAvailable:/ {print int($2/1024)}' /proc/meminfo)
 jobs=$(( mem_mib / 3584 ))
 cpus=$(nproc)
-(( jobs > cpus )) && jobs=$cpus
-(( jobs < 1 )) && jobs=1
+if (( jobs > cpus )); then jobs=$cpus; fi
+if (( jobs < 1 )); then jobs=1; fi
 echo "clickhouse: $cpus CPUs, ${mem_mib} MiB available -> $jobs compile jobs, 1 link job"
 
 # --- configure ---------------------------------------------------------------
