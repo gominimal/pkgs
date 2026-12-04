@@ -8,6 +8,7 @@ let grep = import "../grep/build.ncl" in
 let llvm-22 = import "../llvm-22/build.ncl" in
 let nasm = import "../nasm/build.ncl" in
 let ninja = import "../ninja/build.ncl" in
+let perl = import "../perl/build.ncl" in
 
 # ClickHouse, built from source with upstream's own release toolchain shape:
 # clang/lld 22 (upstream's CI compiler), the hermetic glibc-2.17 sysroot and
@@ -46,6 +47,7 @@ let commit = "e082e00958a4ed09ed98e5fd9b127e90d5273a01" in
     llvm-22,
     nasm,
     ninja,
+    perl, # krb5's compile_et generates its error tables
   ],
 
   # The binary is linked against the glibc 2.17 sysroot, so it runs on any
