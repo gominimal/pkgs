@@ -115,12 +115,20 @@ cmake -S . -B build -G Ninja \
   -DWERROR=0 \
   -DENABLE_TESTS=0 -DENABLE_UTILS=0 -DENABLE_EXAMPLES=0 -DENABLE_BENCHMARKS=0 \
   -DENABLE_BUILD_PROFILING=0 \
-  -DCMAKE_FIND_PACKAGE_NO_PACKAGE_REGISTRY=ON
+  -DCMAKE_FIND_PACKAGE_NO_PACKAGE_REGISTRY=ON \
+  -DCMAKE_SKIP_RPATH=ON
 
 ninja -C build -j "$jobs" clickhouse
 
 # --- install -----------------------------------------------------------------
 install -Dm755 build/programs/clickhouse "$OUTPUT_DIR/usr/bin/clickhouse"
+# DISABLE_ALL_DEBUG_SYMBOLS covers ClickHouse's own flags but not every contrib
+# and assembler object: the first green build still carried ~440 MB of DWARF
+# (.debug_info/.debug_line/...) in a 1.2 GB binary. Upstream's release strips it
+# into a separate package; drop it here. The symbol table, xray_instr_map and
+# .clickhouse.hash stay. The server's integrity check hashes machine code only,
+# so it still passes.
+"$LLVM/llvm-objcopy" --strip-debug "$OUTPUT_DIR/usr/bin/clickhouse"
 # A multi-call binary: it dispatches on argv[0], like upstream's packages do.
 for _tool in clickhouse-server clickhouse-client clickhouse-local; do
   ln -s clickhouse "$OUTPUT_DIR/usr/bin/$_tool"
@@ -136,7 +144,12 @@ for lib in $needed; do
     *) echo "unexpected DT_NEEDED: $lib" >&2; exit 1 ;;
   esac
 done
-"$LLVM/llvm-readelf" -d "$OUTPUT_DIR/usr/bin/clickhouse" | grep -E 'NEEDED|RPATH|RUNPATH' || true
+# No RPATH/RUNPATH. Without CMAKE_SKIP_RPATH the build dir leaked in as
+# RUNPATH /build/build/contrib/libllvmlibc-cmake (upstream's binary has the
+# same leak, with its CI path).
+if "$LLVM/llvm-readelf" -d "$OUTPUT_DIR/usr/bin/clickhouse" | grep -E 'RPATH|RUNPATH'; then
+  echo "unexpected RPATH/RUNPATH in clickhouse" >&2; exit 1
+fi
 "$LLVM/llvm-size" "$OUTPUT_DIR/usr/bin/clickhouse" || true
 ls -l "$OUTPUT_DIR/usr/bin/clickhouse"
 "$OUTPUT_DIR/usr/bin/clickhouse" --version | grep -F "$V"
