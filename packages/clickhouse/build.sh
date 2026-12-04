@@ -34,28 +34,33 @@ export PATH="$LLVM:$PATH"
 export CC="$LLVM/clang" CXX="$LLVM/clang++"
 
 # --- reproducibility ---------------------------------------------------------
-# The C/C++ flags of https://minimal.dev/docs/reference/reproducibility (AGENTS.md
-# "Reproducibility (required)"). cmake reads them as its initial flags and
-# upstream's toolchain file appends to them. One deliberate difference: no
-# -Wl,--build-id=none. ClickHouse links with -Wl,--build-id=sha1 (CMakeLists.txt),
-# a hash of the linked output and so as deterministic as the output itself,
-# and reads its own build id at run time (system.build_options, symbolizing
-# stack traces). Removing it would cost that without making the build more
-# reproducible. SOURCE_DATE_EPOCH comes from the sandbox and is not set here.
-export CFLAGS="${CFLAGS:-} -ffile-prefix-map=$(pwd)=/builddir -gno-record-gcc-switches"
-export CXXFLAGS="${CXXFLAGS:-} -ffile-prefix-map=$(pwd)=/builddir -gno-record-gcc-switches"
-export ARFLAGS=Drc
+# PreLoad.cmake refuses to configure when CFLAGS, CXXFLAGS or LDFLAGS (or any
+# CMAKE_*_FLAGS / *_FLAGS_INIT) is non-empty ("It is not possible to build
+# ClickHouse with custom flags"), so the reference page's flags cannot be
+# passed through the environment. Clear anything the environment carries.
+# Path determinism is ClickHouse's own: ENABLE_BUILD_PATH_MAPPING (default on
+# outside Debug) adds -fdebug-compilation-dir=. -ffile-prefix-map=<src>/= to
+# every compile. Generated sources under the build dir keep their absolute
+# path, but the sandbox builds at a fixed /build and there is no DWARF
+# (DISABLE_ALL_DEBUG_SYMBOLS=1). archives come from llvm-ar, which is
+# deterministic by default. The linker's --build-id=sha1 (upstream's) is a
+# hash of the output, not random, and ClickHouse reads it at run time, so it
+# stays. SOURCE_DATE_EPOCH comes from the sandbox and is not set here.
+unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS ARFLAGS
 
 # --- parallelism -------------------------------------------------------------
-# The cap comes from the build, not the host: ClickHouse translation units
-# peak at 2-3.5 GB each, and a build that fans out to nproc on a 48-core
-# builder (or a 6-vCPU/20 GB laptop VM) runs out of memory. One compile job
-# per 3.5 GiB of available memory, never more than the CPUs; links are
-# serialised (the final link alone needs several GB).
+# The cap comes from the build: nproc and /proc/meminfo describe the whole
+# builder (96 CPUs / 355 GB on a res-server, shared by several builds), not this
+# build's share. Like foundationdb, mono and or-tools, take a quarter of the
+# CPUs; also a quarter of available memory at 3.5 GiB per job (ClickHouse
+# translation units peak at 2-3.5 GB), and never more than 16 jobs. Links run
+# one at a time (the final link alone needs several GB).
 mem_mib=$(awk '/^MemAvailable:/ {print int($2/1024)}' /proc/meminfo)
-jobs=$(( mem_mib / 3584 ))
 cpus=$(nproc)
-if (( jobs > cpus )); then jobs=$cpus; fi
+jobs=$(( cpus / 4 ))
+mem_jobs=$(( mem_mib / 4 / 3584 ))
+if (( mem_jobs < jobs )); then jobs=$mem_jobs; fi
+if (( jobs > 16 )); then jobs=16; fi
 if (( jobs < 1 )); then jobs=1; fi
 echo "clickhouse: $cpus CPUs, ${mem_mib} MiB available -> $jobs compile jobs, 1 link job"
 
@@ -115,4 +120,7 @@ for lib in $needed; do
     *) echo "unexpected DT_NEEDED: $lib" >&2; exit 1 ;;
   esac
 done
+"$LLVM/llvm-readelf" -d "$OUTPUT_DIR/usr/bin/clickhouse" | grep -E 'NEEDED|RPATH|RUNPATH' || true
+"$LLVM/llvm-size" "$OUTPUT_DIR/usr/bin/clickhouse" || true
+ls -l "$OUTPUT_DIR/usr/bin/clickhouse"
 "$OUTPUT_DIR/usr/bin/clickhouse" --version | grep -F "$V"
