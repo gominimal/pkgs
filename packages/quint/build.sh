@@ -34,6 +34,19 @@ cd "$prefix"
 # registry install. Nothing here downloads a native binary.
 npm ci --omit=dev --ignore-scripts --no-audit --no-fund
 cd "$src"
+# package.json overrides quint's own ^7 range for tar (8.x: the node-tar
+# advisories of 2026-12-02/03 are fixed only there) and lifts cross-spawn to the
+# fixed 7.1.x. quint loads tar only in dist/src/download.js, which the patches
+# below make unreachable, but the module must still load: check that it does
+# and that the tar it gets still has the extract() it calls.
+node -e '
+  const p = process.argv[1] + "/node_modules/";
+  const tar = require(p + "tar");
+  if (typeof tar.extract !== "function") { console.error("tar has no extract()"); process.exit(1); }
+  require(p + "@informalsystems/quint/dist/src/download.js");
+  const v = require(p + "tar/package.json").version;
+  if (!/^8\./.test(v)) { console.error("tar is " + v + ", not the 8.x override"); process.exit(1); }
+' "$prefix"
 
 mgr="$prefix/node_modules/@informalsystems/quint/dist/src/rust/binaryManager.js"
 
