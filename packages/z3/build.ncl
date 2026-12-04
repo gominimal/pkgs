@@ -7,7 +7,7 @@ let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
 
-let version = "5.4.1" in
+let version = "5.4.2" in
 {
   name = "z3",
 
@@ -15,7 +15,7 @@ let version = "5.4.1" in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/Z3Prover/z3/archive/refs/tags/z3-%{version}.tar.gz",
-      sha256 = "6a9196fb64e0460640beee08b8e823f0d51371bd3c4db78d161af275463846ef",
+      sha256 = "3b9192890bf758a46744061bb05222112b21d61c97c7966f31451d6c4c4c7c71",
       extract = true,
       strip_prefix = "z3-z3-%{version}",
     } | Source,
