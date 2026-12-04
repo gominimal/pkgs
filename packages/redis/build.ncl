@@ -11,14 +11,14 @@ let linux_headers = import "../linux_headers/build.ncl" in
 
 let glibc = import "../glibc/build.ncl" in
 
-let version = "8.12.0" in
+let version = "8.12.1" in
 {
   name = "redis",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/redis/redis/%{version}.tar.gz",
-      sha256 = "07e2477372566acf587e32c1abc8af088ad901fb2c725388ec9a5bef29c47319",
+      sha256 = "dd744f4526db575422fe2c36f8444c4c23c5d20ed7ba472be08f2d66d98ada42",
       extract = true,
       strip_prefix = "redis-%{version}",
     } | Source,
