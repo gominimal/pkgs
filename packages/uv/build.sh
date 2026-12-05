@@ -11,7 +11,7 @@ export RUSTFLAGS="-C linker=gcc"
 # >>> pkgmgr lock-patch (generated; regenerate with `pkgmgr lock-patch uv`, never edit)
 # security-floors-lock.patch is a cargo-resolved delta against upstream's Cargo.lock; it is
 # only valid for the exact lock it was generated from.
-echo "4f645a793056e1d53f9b615d20cabfa9ef1171c523a33614ea9025c15352525c  Cargo.lock" | sha256sum -c --status - || {
+echo "584b9d6ded530b10fc11d48fe2fe12de5c97b170feec08044a6614dcd91e4713  Cargo.lock" | sha256sum -c --status - || {
   echo "ERROR: upstream Cargo.lock changed; run: pkgmgr lock-patch uv" >&2
   exit 1
 }
