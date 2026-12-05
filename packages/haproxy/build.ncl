@@ -1,0 +1,74 @@
+let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, OutputBin, Source, .. } = import "minimal.ncl" in
+let base = import "../base/build.ncl" in
+let make = import "../make/build.ncl" in
+let toolchain = import "../toolchain/build.ncl" in
+let linux_headers = import "../linux_headers/build.ncl" in
+
+let gcc = import "../gcc/build.ncl" in
+let glibc = import "../glibc/build.ncl" in
+let libxcrypt = import "../libxcrypt/build.ncl" in
+let lua54 = import "../lua54/build.ncl" in
+let openssl = import "../openssl/build.ncl" in
+let pcre2 = import "../pcre2/build.ncl" in
+let zlib = import "../zlib/build.ncl" in
+
+# 3.4 is the current LTS branch. 3.5 (and later odd/non-LTS branches) are
+# short-lived stable releases; stay on the LTS line unless there's a reason.
+let version = "3.4.9" in
+let branch = "3.4" in
+{
+  name = "haproxy",
+
+  build_deps = [
+    { file = "build.sh" } | Local,
+    {
+      url = "https://www.haproxy.org/download/%{branch}/src/haproxy-%{version}.tar.gz",
+      sha256 = "896c55b6029ec2a841617e92a327a335f36a8968e7d51a47eada159673c2f320",
+      extract = true,
+      strip_prefix = "haproxy-%{version}",
+    } | Source,
+    base,
+    make,
+    toolchain,
+    linux_headers,
+    libxcrypt,
+    lua54,
+    openssl,
+    pcre2,
+    zlib,
+  ],
+
+  runtime_deps = [
+    glibc,
+    # haproxy preloads libgcc_s at startup (pthread_exit/backtrace) and traps without it.
+    subsetOf gcc ["libgcc"],
+    subsetOf libxcrypt ["libs"],
+    subsetOf lua54 ["libs"],
+    subsetOf openssl ["libssl", "libcrypto"],
+    subsetOf pcre2 ["libs"],
+    zlib,
+  ],
+
+  cmd = "./build.sh",
+  build_args = { include version },
+
+  outputs = {
+    haproxy = { glob = "usr/bin/haproxy" } | OutputBin,
+  },
+
+  attrs =
+    {
+      upstream_version = version,
+      license_spdx = "GPL-2.0-or-later",
+      repology_project = "haproxy",
+      source_provenance = {
+        category = 'GithubRepo,
+        owner = "haproxy",
+        repo = "haproxy",
+      },
+    } | Attrs,
+
+  tests = {
+    version = standaloneTest "/usr/bin/haproxy -vv",
+  },
+} | BuildSpec
