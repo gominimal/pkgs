@@ -60,9 +60,7 @@ let version = "4.0.7" in
               uptime | grep -q 'load average'
               w | grep -q 'load average'
               free | grep -q '^Mem:'
-              sleep 30 & s=$!
-              pgrep -x sleep | grep -qx "$s"
-              kill "$s"
+              pgrep -x bash | grep -qx "$$"
               top -b -n1 | grep -q '^top -'
             "%,
           ],
