@@ -9,6 +9,8 @@ let llvm-22 = import "../llvm-22/build.ncl" in
 let nasm = import "../nasm/build.ncl" in
 let ninja = import "../ninja/build.ncl" in
 let perl = import "../perl/build.ncl" in
+let rust = import "../rust/build.ncl" in
+let toolchain = import "../toolchain/build.ncl" in
 
 # ClickHouse, built from source with upstream's own release toolchain shape:
 # clang/lld 22 (upstream's CI compiler), the hermetic glibc-2.17 sysroot and
@@ -25,20 +27,21 @@ let commit = "e082e00958a4ed09ed98e5fd9b127e90d5273a01" in
   build_deps = [
     { file = "build.sh" } | Local,
     {
-      # `git archive`-equivalent tarball of the tag plus its contrib/ submodules
-      # (133 of 140, one level, at the commits the tag pins), mirrored to our
+      # `git archive`-equivalent tarball of the tag plus all 140 of its contrib/
+      # submodules (one level, at the commits the tag pins), mirrored to our
       # archive bucket: GitHub's tag archive omits submodules and upstream
-      # publishes no full-source tarball. Left out: the five Rust submodules
-      # (chdig, corrosion, delta-kernel-rs, rust_vendor, wasmtime; see
-      # ENABLE_RUST in build.sh). Kept although not built from source here:
-      # contrib/clickstack, upstream's prebuilt ClickStack web UI (a JS bundle),
-      # which src/CMakeLists.txt links into dbms unconditionally. Same approach
-      # as mono's mirrored `git archive --recurse-submodules` tarball and the
-      # charon/kani/verus vendor tarballs. Regenerate with the recipe in the PR
-      # that added this package (gominimal/pkgs#1849): built from git objects,
-      # sorted entries, mtime 0, uid/gid 0, zstd -19.
-      url = "gs://minimal-staging-archives/ClickHouse/ClickHouse/clickhouse-%{version}-src.tar.zst",
-      sha256 = "6b0787700d589462854709bcaf04effb27494efa9ab822088b3d4f4dd1498428",
+      # publishes no full-source tarball. It includes the Rust submodules:
+      # rust_vendor (every crate the build's lockfiles name; upstream's own
+      # `cargo vendor` of rust/workspace, chdig, delta-kernel-rs and wasmtime),
+      # corrosion, delta-kernel-rs, wasmtime and chdig. Kept although not built
+      # from source here: contrib/clickstack, upstream's prebuilt ClickStack web
+      # UI (a JS bundle), which src/CMakeLists.txt links into dbms
+      # unconditionally. Same approach as mono's mirrored
+      # `git archive --recurse-submodules` tarball and the charon/kani/verus
+      # vendor tarballs. Regenerate with the recipe in gominimal/pkgs#1849
+      # (built from git objects, sorted entries, mtime 0, uid/gid 0, zstd -19).
+      url = "gs://minimal-staging-archives/ClickHouse/ClickHouse/clickhouse-%{version}-src-with-rust.tar.zst",
+      sha256 = "a4be032cf0844a5fbd155b2feb843df0a9b3b9f84f5e4a34cb6e1a1eee3b6a30",
       extract = true,
       strip_prefix = "clickhouse-%{version}",
     } | Source,
@@ -48,6 +51,8 @@ let commit = "e082e00958a4ed09ed98e5fd9b127e90d5273a01" in
     nasm,
     ninja,
     perl, # krb5's compile_et generates its error tables
+    rust, # stable; see build.sh for why upstream's nightly pin is not needed
+    toolchain, # gcc as the linker for Rust build scripts and proc-macros
   ],
 
   # The binary is linked against the glibc 2.17 sysroot, so it runs on any
@@ -68,6 +73,8 @@ let commit = "e082e00958a4ed09ed98e5fd9b127e90d5273a01" in
     # `clickhouse` plus the clickhouse-{server,client,local} symlinks to it
     # (a multi-call binary that dispatches on argv[0]).
     clickhouse = { glob = "usr/bin/clickhouse*" } | OutputBin,
+    # chdig, the ClickHouse TUI, is another argv[0] alias of the same binary.
+    chdig = { glob = "usr/bin/chdig" } | OutputBin,
     licenses = { glob = "usr/share/licenses/clickhouse/**" } | OutputData,
   },
 
@@ -79,9 +86,12 @@ let commit = "e082e00958a4ed09ed98e5fd9b127e90d5273a01" in
       # Zlib, ICU, Apache-2.0); dual-licensed ones (zstd, xz, rocksdb,
       # liburing) are used under their permissive option. Four are under the LGPL 2.1
       # with no permissive option: libssh, libgsasl, mariadb-connector-c and
-      # lemmagen-c. Their
-      # corresponding source is the mirrored source tarball above.
-      license_spdx = "Apache-2.0 AND LGPL-2.1-or-later",
+      # lemmagen-c. The vendored Rust crates are permissive (MIT, Apache-2.0,
+      # BSD, ISC, Zlib, Unicode-3.0, CC0, CDLA-Permissive; dual-licensed ones
+      # under their permissive option) except defer-drop and timer (skim's
+      # dependencies), which are MPL-2.0 only. Corresponding source for all of
+      # them is the mirrored source tarball above.
+      license_spdx = "Apache-2.0 AND LGPL-2.1-or-later AND MPL-2.0",
       # The canonical upstream repo (not the archive mirror the Source fetches
       # from; AGENTS.md treats the two as separate choices).
       source_provenance = {
@@ -136,6 +146,43 @@ let commit = "e082e00958a4ed09ed98e5fd9b127e90d5273a01" in
               test "$out" = 1
               out=$(/usr/bin/clickhouse-local --query 'SELECT sum(number) FROM numbers(1000)')
               test "$out" = 499500
+            "%,
+          ],
+        ],
+      } | Test,
+    # The Rust features actually run, not just link.
+    #  * build_options: Delta Lake and wasmtime were compiled in.
+    #  * PRQL: a PRQL query compiles to SQL and returns computed rows.
+    #  * wasmtime: a WebAssembly UDF (upstream's own is_prime test module,
+    #    tests/queries/0_stateless/03206_wasm_module_manage.sql) is loaded and
+    #    called, and must return exactly the primes below 12.
+    #  * chdig: the TUI's argv[0] alias answers --help without a terminal.
+    rust_features =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap, coreutils, grep],
+        cmds = [
+          [
+            "/bin/bash",
+            "-c",
+            m%"
+              set -eu
+              d=$(mktemp -d); cd "$d"; export TMPDIR=$d HOME=$d
+              ch=/usr/bin/clickhouse
+              out=$($ch local -q "SELECT groupArray(value) FROM (SELECT value FROM system.build_options WHERE name IN ('USE_DELTA_KERNEL_RS', 'USE_WASMTIME') ORDER BY name)")
+              echo "build_options: $out"
+              test "$out" = "['1','1']"
+              out=$($ch local -q "SET allow_experimental_prql_dialect = 1; SET dialect = 'prql'; from system.one | derive { a = 2, b = 3 } | select { s = a + b }")
+              echo "prql: $out"
+              test "$out" = 5
+              printf '<clickhouse><allow_experimental_webassembly_udf>1</allow_experimental_webassembly_udf></clickhouse>' > config.xml
+              wasm='AGFzbQEAAAABBgFgAX8BfwMCAQAHDAEIaXNfcHJpbWUAAApUAVIBAX8gAEECSQRAQQAPCyAAQQJGBEBBAQ8LIABBAnBBAEYEQEEADwtBAyEBA0ACQCABIABPDQAgACABcEEARgRAQQAPCyABQQJqIQEMAQsLQQEL'
+              out=$($ch local --config-file config.xml --path "$d/data" -q "INSERT INTO system.webassembly_modules (name, code) SELECT 'm', base64Decode('$wasm'); CREATE FUNCTION is_prime LANGUAGE WASM ABI ROW_DIRECT FROM 'm' ARGUMENTS (num UInt32) RETURNS UInt32; SELECT groupArray(number) FROM numbers(12) WHERE is_prime(number::UInt32)")
+              echo "wasm: $out"
+              test "$out" = "[2,3,5,7,11]"
+              /usr/bin/chdig --help > chdig.txt 2>&1
+              head -5 chdig.txt
+              grep -qi 'usage' chdig.txt
             "%,
           ],
         ],
