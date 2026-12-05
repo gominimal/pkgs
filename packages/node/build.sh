@@ -53,7 +53,7 @@ $LH build "../undici-${NPM_UNDICI}" ../wasm-npm --version "$NPM_UNDICI" --llhttp
 # npm is installed whole and stays upstream's; only its undici's wasm is rebuilt.
 $LH splice "$NPM_LH/llhttp-wasm.js" b96063c7ce14045f91f17489d8b30a2bf5129308bd801d7dde715579d16d0e21 ../wasm-npm/llhttp.wasm
 $LH splice "$NPM_LH/llhttp_simd-wasm.js" 989f2025b23e92ae5093ceb357093df7bdf2e1e7f1f1bf383b0a4dc69a78151d ../wasm-npm/llhttp_simd.wasm
-# amaro (`node x.ts` type stripping): swc's wasm, rebuilt by packages/amaro-wasm; the bundle
+# amaro (`node x.ts` type stripping): its wasm, rebuilt by packages/amaro-wasm; the bundle
 # that carries it is regenerated below.
 AMARO=/usr/share/amaro-wasm/$AMARO_VERSION/wasm_bg.wasm
 grep -q "\"version\": \"$AMARO_VERSION\"" deps/amaro/package.json || { echo "deps/amaro is not $AMARO_VERSION" >&2; exit 1; }
@@ -131,9 +131,9 @@ report "deps/amaro/lib/wasm.js vs the shipped one with the rebuilt wasm spliced 
 
 # --- deps/minimatch/index.js: its node-build script, outside the node tree as update-minimatch.sh
 # runs it (node's tsconfig.json would apply otherwise), over the brace-expansion and
-# balanced-match from deps/npm. npm's copy may be newer than the one minimatch's lockfile pins
-# (26.14.0: brace-expansion 5.0.12 vs 5.0.9, whose later releases bound nesting depth and
-# rewrites); newer is used and recorded in BUILDINFO, older fails
+# balanced-match from deps/npm. npm's copy may be newer than the one minimatch's lockfile pins:
+# a newer release of the same major version is used and recorded in BUILDINFO; an older one, or a
+# different major version (its API may differ from what minimatch calls), fails
 M=deps/minimatch
 grep -qF '"node-build": "esbuild ./dist/commonjs/index.js --bundle --platform=node --outfile=index.js"' "$M/package.json" ||
   { echo "minimatch's node-build script changed" >&2; exit 1; }
@@ -149,6 +149,8 @@ def key(v):
 for p in ("brace-expansion", "balanced-match"):
     want = lock["node_modules/" + p]["version"]
     got = json.load(open(f"{sys.argv[2]}/{p}/package.json"))["version"]
+    if key(got)[0] != key(want)[0]:
+        sys.exit(f"minimatch's lockfile pins {p} {want}, deps/npm has {got}, a different major version")
     if key(got) < key(want):
         sys.exit(f"minimatch's lockfile pins {p} {want}, deps/npm has the older {got}")
     if got != want:
