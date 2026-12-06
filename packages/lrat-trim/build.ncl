@@ -6,6 +6,7 @@ let cadical = import "../cadical/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let make = import "../make/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
+let xz = import "../xz/build.ncl" in
 
 # lrat-trim: trims and checks LRAT proofs of unsatisfiability (the format
 # cadical --lrat writes). Upstream's last release is 0.2.0 (2023); this is
@@ -28,7 +29,13 @@ let commit = "423194927df747528d5b7364806b5b77b2660c12" in
     make,
   ],
 
-  runtime_deps = [glibc],
+  runtime_deps = [
+    glibc,
+    # A path ending in .xz is read through popen("xz -d -c <path>"), which
+    # needs xz and /bin/sh (base).
+    base,
+    xz,
+  ],
 
   cmd = "./build.sh",
   build_args = {
@@ -61,7 +68,9 @@ let commit = "423194927df747528d5b7364806b5b77b2660c12" in
           # it (exit 20 is its success, as for UNSAT).
           ["/bin/bash", "-c", "printf 'p cnf 2 4\\n1 2 0\\n-1 2 0\\n1 -2 0\\n-1 -2 0\\n' > /tmp/f.cnf; cadical -q --lrat --no-binary /tmp/f.cnf /tmp/p.lrat; test $? -eq 20 || exit 1; lrat-trim /tmp/f.cnf /tmp/p.lrat > /tmp/out; test $? -eq 20 && grep -qx 's VERIFIED' /tmp/out"],
           # The same proof against a formula missing a clause must not verify.
-          ["/bin/bash", "-c", "printf 'p cnf 2 4\\n1 2 0\\n-1 2 0\\n1 -2 0\\n-1 -2 0\\n' > /tmp/f.cnf; cadical -q --lrat --no-binary /tmp/f.cnf /tmp/p.lrat; printf 'p cnf 2 3\\n1 2 0\\n-1 2 0\\n1 -2 0\\n' > /tmp/g.cnf; lrat-trim /tmp/g.cnf /tmp/p.lrat > /tmp/out 2>&1; test $? -ne 20 && ! grep -qx 's VERIFIED' /tmp/out"],
+          ["/bin/bash", "-c", "printf 'p cnf 2 4\\n1 2 0\\n-1 2 0\\n1 -2 0\\n-1 -2 0\\n' > /tmp/f.cnf; cadical -q --lrat --no-binary /tmp/f.cnf /tmp/p.lrat; test $? -eq 20 || exit 1; printf 'p cnf 2 3\\n1 2 0\\n-1 2 0\\n1 -2 0\\n' > /tmp/g.cnf; lrat-trim /tmp/g.cnf /tmp/p.lrat > /tmp/out 2>&1; test $? -ne 20 && ! grep -qx 's VERIFIED' /tmp/out"],
+          # An xz-compressed proof is read through xz.
+          ["/bin/bash", "-c", "printf 'p cnf 2 4\\n1 2 0\\n-1 2 0\\n1 -2 0\\n-1 -2 0\\n' > /tmp/f.cnf; cadical -q --lrat --no-binary /tmp/f.cnf /tmp/q.lrat; test $? -eq 20 || exit 1; xz /tmp/q.lrat || exit 1; lrat-trim /tmp/f.cnf /tmp/q.lrat.xz > /tmp/out; test $? -eq 20 && grep -qx 's VERIFIED' /tmp/out"],
         ],
       } | Test,
   },
