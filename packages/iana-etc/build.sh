@@ -1,8 +1,8 @@
 #!/bin/sh
 set -e
 
-tar -xof iana-etc-20261124.tar.gz
-cd iana-etc-20261124
+tar -xof iana-etc-20261130.tar.gz
+cd iana-etc-20261130
 
 mkdir -p "$OUTPUT_DIR/etc"
 cp services protocols "$OUTPUT_DIR/etc/"
