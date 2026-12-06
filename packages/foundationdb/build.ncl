@@ -9,6 +9,7 @@ let gcc = import "../gcc/build.ncl" in
 let git = import "../git/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let mono = import "../mono/build.ncl" in
+let msgpack-cxx = import "../msgpack-cxx/build.ncl" in
 let ninja = import "../ninja/build.ncl" in
 let openssl = import "../openssl/build.ncl" in
 let patch = import "../patch/build.ncl" in
@@ -17,7 +18,7 @@ let python = import "../python/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
 
-let version = "7.3.81" in
+let version = "8.0.1" in
 {
   name = "foundationdb",
 
@@ -25,18 +26,40 @@ let version = "7.3.81" in
     { file = "build.sh" } | Local,
     # OpenSSL 4 port (const X509 accessors); build.sh applies it with hash checks.
     # Drop when upstream supports OpenSSL 4.
-    { file = "foundationdb-7.3.81-openssl4.patch" } | Local,
+    { file = "foundationdb-8.0.1-openssl4.patch" } | Local,
     {
       url = "https://github.com/apple/foundationdb/archive/refs/tags/%{version}.tar.gz",
-      sha256 = "27cb330913378637de778334f117ea567f91a74e07877225d4bbf6d32547d1d9",
+      sha256 = "19e95068c646dd8cbbdd0afaf410bd58641c280bebb78c3bb8f1fb5757604914",
       extract = true,
       strip_prefix = "foundationdb-%{version}",
     } | Source,
+    # Third-party code FDB's CMake would otherwise download during the build (the
+    # build has no network). Exact versions FDB 8.0.1 pins; fmt and toml11 carry
+    # the same sha256 as upstream's own URL_HASH. build.sh hands fmt and toml11 to
+    # FetchContent (FETCHCONTENT_SOURCE_DIR_*) and doctest (C binding unit tests)
+    # to ExternalProject as a file:// URL.
+    {
+      url = "https://github.com/fmtlib/fmt/archive/11.1.4.tar.gz",
+      sha256 = "ac366b7b4c2e9f0dde63a59b3feb5ee59b67974b14ee5dc9ea8ad78aa2c1ee1e",
+      extract = false,
+    } | Source,
+    {
+      url = "https://github.com/ToruNiina/toml11/archive/v3.8.1.tar.gz",
+      sha256 = "6a3d20080ecca5ea42102c078d3415bef80920f6c4ea2258e87572876af77849",
+      extract = false,
+    } | Source,
+    {
+      url = "https://github.com/doctest/doctest/archive/refs/tags/v2.4.8.tar.gz",
+      sha256 = "f52763630aa17bd9772b54e14b6cdd632c87adf0169455a86a49bd94abf2cd83",
+      extract = false,
+    } | Source,
     base,
+    # Ours, shared; build.sh drops FDB's exact-1.89 + static-libs request.
     boost,
     cmake,
     git,
     mono,
+    msgpack-cxx,
     ninja,
     # OpenSSL 4. Upstream FDB 7.3 does not compile against it; the carried patch and a
     # Boost define in build.sh fix that (upstream apple/foundationdb#14348 pins 3.5
@@ -49,6 +72,7 @@ let version = "7.3.81" in
   ],
 
   runtime_deps = [
+    subsetOf boost ["libs"],
     glibc,
     openssl,
     subsetOf gcc ["libgcc", "libstdcpp"],
@@ -58,11 +82,6 @@ let version = "7.3.81" in
   cmd = "./build.sh",
   build_args = {
     include version,
-  },
-
-  needs = {
-    internet = {},
-    dns = {},
   },
 
   outputs = {
@@ -144,9 +163,9 @@ let version = "7.3.81" in
 
     # FDB's own unit tests for the libcrypto paths that OpenSSL 4 could change:
     # PEM/DER key round trips through EVP + OSSL_PARAM (JsonWebKeySet, keys from
-    # MkCert's generator) and ES256 JWT sign/verify (TokenSign). The unittests
-    # role prints "Found N tests" and counts a pattern that matches nothing as a
-    # failure, so neither can pass vacuously.
+    # MkCert's generator). 8.0 removed authz, and with it TokenSign's JWT tests.
+    # The unittests role prints "Found N tests" and counts a pattern that matches
+    # nothing as a failure, so this cannot pass vacuously.
     crypto_unittests =
       {
         class = 'Standalone,
@@ -158,7 +177,7 @@ let version = "7.3.81" in
             m%"
             set -euo pipefail
             mkdir -p ut && cd ut
-            for pattern in /fdbrpc/JsonWebKeySet /fdbrpc/TokenSign/JWT; do
+            for pattern in /fdbrpc/JsonWebKeySet; do
               out=$(/bin/fdbserver -r unittests -f "$pattern" 2>&1) || { echo "$out"; exit 1; }
               echo "$out"
               echo "$out" | grep -qE '^Found [1-9][0-9]* tests$'
@@ -171,7 +190,7 @@ let version = "7.3.81" in
       } | Test,
 
     # TLS end to end on loopback against OpenSSL 4, through the code the OpenSSL 4
-    # patch touches: the server's peer-rule matcher (check_verify / match_*), which
+    # patch touches: the server's peer-rule matcher (PeerVerifier), which
     # must accept a client cert whose CN matches the rule, refuse one from the same
     # CA whose CN does not (rule mismatch), and refuse one from an untrusted CA
     # (chain verification). The refusals are checked in the server's trace log by
@@ -250,25 +269,28 @@ let version = "7.3.81" in
             echo "$got" | grep -q "tlsvalue"
 
             # policy: refused AND the server logged why. Trace files are flushed
-            # asynchronously, so poll for the event.
-            refused() { # cert name, expected Reason
+            # asynchronously, so poll for the event. 8.0 logs a chain failure as
+            # TLSPolicyFailure (Reason "preverification failed") and a rule miss as
+            # TLSPolicyFailure<NN>, one per rule, Reason = the PeerVerifier path that
+            # failed (flow/TLSConfig.cpp), e.g. "Rule.Cert.Subject.Name.NameMismatch[Name=...]".
+            refused() { # cert name, event type, expected Reason prefix
               out=$(cli "$1" "status minimal")
               echo "$out"
               if echo "$out" | grep -q '^The database is available'; then
                 echo "FAIL: $1 cert was accepted" >&2; exit 1
               fi
               for _ in $(seq 1 30); do
-                if grep -h 'Type="TLSPolicyFailure"' logs/*.xml 2>/dev/null | grep -qF "Reason=\"$2\""; then
-                  echo "refused $1: $2"; return 0
+                if grep -h "Type=\"$2\"" logs/*.xml 2>/dev/null | grep -qF "Reason=\"$3"; then
+                  echo "refused $1: $2 $3"; return 0
                 fi
                 sleep 1
               done
-              echo "FAIL: no TLSPolicyFailure Reason=\"$2\" for $1" >&2
+              echo "FAIL: no $2 Reason=\"$3...\" for $1" >&2
               grep -h 'TLSPolicyFailure' logs/*.xml >&2 || true
               exit 1
             }
-            refused intruder "Cert subject match failure"
-            refused rogue "preverification failed"
+            refused intruder TLSPolicyFailure00 "Rule.Cert.Subject.Name.NameMismatch"
+            refused rogue TLSPolicyFailure "preverification failed\""
 
             echo "FoundationDB TLS loopback test passed"
           "%
