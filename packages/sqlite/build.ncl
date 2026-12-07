@@ -3,7 +3,6 @@ let base-bootstrap = import "../base-bootstrap/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let make = import "../make/build.ncl" in
-let patch = import "../patch/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
 let glibc = import "../glibc/build.ncl" in
@@ -14,9 +13,6 @@ let version = "3.55.0" in
   name = "sqlite",
   build_deps = [
     { file = "build.sh" } | Local,
-    # CVE-2026-119586: upstream check-in d684ccc9ec4e41d8 re-targeted at the
-    # amalgamated shell.c (provenance + adaptation in the patch header).
-    { file = "CVE-2026-119586-recover-tail.patch" } | Local,
     {
       # ⚠ Nothing below derives from `version` above: the mirrored archive name
       # carries the zero-padded release number (major, then two digits per
@@ -29,7 +25,6 @@ let version = "3.55.0" in
     } | Source,
     base-bootstrap,
     make,
-    patch,
     toolchain,
   ],
   runtime_deps = [
