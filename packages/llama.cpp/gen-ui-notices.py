@@ -145,10 +145,22 @@ WORKBOX_RE = re.compile(rb"workbox:([a-z-]+):")
 APP = "apps/chat/"
 # lib/harness (Llama Harness, the agent loop + OpenAI client) joined at b12774;
 # like voice, the app compiles it from source.
-SRC_TREES = (APP + "src/", "lib/ui/src/lib/", "lib/voice/src/", "lib/harness/src/")
+SRC_TREES = (
+    APP + "src/",
+    "lib/ui/src/lib/",
+    "lib/voice/src/",
+    "lib/harness/src/",
+    "lib/huggingface/src/",
+)
 VENDORS = APP + "src/lib/vendors/"
 # The workspace's own libraries, compiled from SRC_TREES (vite aliases).
-WORKSPACE = {"@ggml-org/llama-ui", "@ggml-org/llama-voice", "@ggml-org/llama-harness"}
+WORKSPACE = {
+    "@ggml-org/llama-ui",
+    "@ggml-org/llama-voice",
+    "@ggml-org/llama-harness",
+    # b12977 (1.1.1): ui/lib/huggingface, compiled from source like the others.
+    "@ggml-org/llama-huggingface",
+}
 # Bare-specifier aliases in ui/apps/chat/vite.config.ts, to the package they name.
 ALIASES = {"katex-fonts": "katex"}
 SEP = "=" * 79
