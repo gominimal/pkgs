@@ -5,7 +5,7 @@ let toolchain = import "../toolchain/build.ncl" in
 let linux_headers = import "../linux_headers/build.ncl" in
 
 let ca-certificates = import "../ca-certificates/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let libxcrypt = import "../libxcrypt/build.ncl" in
 let lua54 = import "../lua54/build.ncl" in
@@ -42,7 +42,7 @@ let branch = "3.4" in
   runtime_deps = [
     glibc,
     # haproxy preloads libgcc_s at startup (pthread_exit/backtrace) and traps without it.
-    subsetOf gcc ["libgcc"],
+    subsetOf gcc-runtime ["libgcc"],
     subsetOf libxcrypt ["libs"],
     subsetOf lua54 ["libs"],
     subsetOf openssl ["libssl", "libcrypto"],

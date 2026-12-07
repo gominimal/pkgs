@@ -10,8 +10,11 @@ let ninja = import "../ninja/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
 let patch = import "../patch/build.ncl" in
 let gmp = import "../gmp/build.ncl" in
+# gmpxx.h and libgmpxx: on this branch gmp is built --disable-cxx (it is in
+# gcc's build graph) and its C++ interface is the gmpxx package.
+let gmpxx = import "../gmpxx/build.ncl" in
 let mpfr = import "../mpfr/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
 let version = "0.11.1" in
@@ -66,13 +69,15 @@ let mimalloc = "2.5.2" in
     pkgconf,
     patch,
     gmp,
+    gmpxx,
     mpfr,
   ],
 
   runtime_deps = [
     glibc,
-    subsetOf gcc ["libgcc", "libstdcpp"],
+    subsetOf gcc-runtime ["libgcc", "libstdcpp"],
     gmp,
+    gmpxx,
     mpfr,
   ],
 

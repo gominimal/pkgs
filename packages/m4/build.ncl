@@ -56,6 +56,9 @@ let version = "1.4.21" in
             } | Source,
         } target,
       ],
+      runtime_deps = [
+        glibc,
+      ],
       outputs = {
         bins = { glob = "usr/bin/**/*" } | OutputBin,
         mans = { glob = "usr/share/man/**" } | OutputData,

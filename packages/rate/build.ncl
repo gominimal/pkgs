@@ -5,7 +5,7 @@ let grep = import "../grep/build.ncl" in
 let cadical = import "../cadical/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
 # rate: a DRAT/DPR proof checker that can write the verified core as LRAT.
@@ -32,7 +32,7 @@ let commit = "93bf524435455ddc0b370669c17b1eb8741a026c" in
 
   runtime_deps = [
     glibc,
-    subsetOf gcc ["libgcc"],
+    subsetOf gcc-runtime ["libgcc"],
   ],
 
   cmd = "./build.sh",

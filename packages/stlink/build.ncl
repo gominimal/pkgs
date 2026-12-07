@@ -1,7 +1,7 @@
 let { standaloneTest, subsetOf, BuildSpec, Local, OutputBin, OutputLib, Source, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let libusb = import "../libusb/build.ncl" in
 let make = import "../make/build.ncl" in
@@ -31,7 +31,11 @@ let version = "1.9.0" in
   runtime_deps = [
     glibc,
     libusb,
-    subsetOf gcc ["libs"],
+    # Every binary and libstlink NEED libssp.so.0 (the missing-runtime_deps
+    # check). Nothing shows a need for libgcc_s: no NEEDED entry is known, and
+    # stlink is not in .github/scripts/libgcc_dlopen_importers.toml. It stays
+    # listed until a build's NEEDED list confirms it can go.
+    subsetOf gcc-runtime ["libgcc", "libssp"],
   ],
 
   cmd = "./build.sh",

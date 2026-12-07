@@ -95,6 +95,11 @@ let version = "1.4.1" in
             } | Source,
         } target,
       ],
+      runtime_deps = [
+        glibc,
+        gmp,
+        mpfr,
+      ],
       outputs = {
         usr = { glob = "usr/**/*" } | OutputLib,
       },
