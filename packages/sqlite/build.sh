@@ -4,8 +4,8 @@ set -e
 # Both names must match the archive in build.ncl. The 3.53.3 bump updated the
 # `cd` but not the `tar`, so this extracted 3.50.4 and then changed into a
 # directory that did not exist.
-tar -xof sqlite-autoconf-3540100.tar.gz
-cd sqlite-autoconf-3540100
+tar -xof sqlite-autoconf-3550000.tar.gz
+cd sqlite-autoconf-3550000
 
 # CVE-2026-119586 (.recover smuggles dot-commands from sqlite_schema.sql into
 # its output). Upstream check-in d684ccc9ec4e41d8, re-targeted at the
