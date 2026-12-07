@@ -1,6 +1,7 @@
 let { Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
+let ca-certificates = import "../ca-certificates/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
@@ -60,6 +61,11 @@ let commit = "e082e00958a4ed09ed98e5fd9b127e90d5273a01" in
   # fails on anything else). libc++ and every contrib library are static.
   runtime_deps = [
     glibc,
+    # The client's TLS (clickhouse-client, and the server's outbound
+    # connections: S3, URL, remote tables) is the bundled OpenSSL, built with
+    # OPENSSLDIR=/etc/ssl (contrib/openssl-cmake), so its default verify paths
+    # are /etc/ssl/cert.pem and /etc/ssl/certs: this package's store.
+    ca-certificates,
   ],
 
   cmd = "./build.sh",
@@ -74,6 +80,14 @@ let commit = "e082e00958a4ed09ed98e5fd9b127e90d5273a01" in
     # (a multi-call binary that dispatches on argv[0]).
     clickhouse = { glob = "usr/bin/clickhouse*" } | OutputBin,
     # chdig, the ClickHouse TUI, is another argv[0] alias of the same binary.
+    # Trust-store exception: chdig's TLS is clickhouse-rs's tls-rustls backend
+    # (azat-rust/clickhouse-rs 50f683f, src/connecting_stream.rs), which builds
+    # its root store from the compiled-in webpki-roots (1.0.12 in chdig's
+    # Cargo.lock) and never reads /etc/ssl. Upstream offers no system-store
+    # switch. A CA can only be ADDED, with chdig's `ca_certificate` (--url
+    # parameter, or caConfig / ca_certificate in the clickhouse-client config),
+    # e.g. ca_certificate=/etc/ssl/cert.pem; a root removed from the system
+    # store stays trusted by chdig until webpki-roots drops it.
     chdig = { glob = "usr/bin/chdig" } | OutputBin,
     licenses = { glob = "usr/share/licenses/clickhouse/**" } | OutputData,
   },
