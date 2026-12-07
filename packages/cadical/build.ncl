@@ -77,9 +77,10 @@ let version = "3.1.0" in
           ["/bin/bash", "-c", "cadical --version"],
           # A two-clause satisfiable formula: exit code 10 is SAT by DIMACS convention.
           ["/bin/bash", "-c", "printf 'p cnf 2 2\\n1 2 0\\n-1 0\\n' > /tmp/f.cnf; cadical -q /tmp/f.cnf; test $? -eq 10"],
-          # An unsatisfiable one: exit code 20, and a text LRAT proof ending in
-          # the empty clause (lrat-trim, drat-trim and rate check these proofs).
-          ["/bin/bash", "-c", "printf 'p cnf 2 4\\n1 2 0\\n-1 2 0\\n1 -2 0\\n-1 -2 0\\n' > /tmp/u.cnf; cadical -q --lrat --no-binary /tmp/u.cnf /tmp/u.lrat; test $? -eq 20 && grep -qE '^[0-9]+ 0( -?[0-9]+)* 0$' /tmp/u.lrat"],
+          # An unsatisfiable one: exit code 20, and a text LRAT proof whose LAST
+          # line is the empty clause (lrat-trim, drat-trim and rate check these
+          # proofs).
+          ["/bin/bash", "-c", "printf 'p cnf 2 4\\n1 2 0\\n-1 2 0\\n1 -2 0\\n-1 -2 0\\n' > /tmp/u.cnf; cadical -q --lrat --no-binary /tmp/u.cnf /tmp/u.lrat; test $? -eq 20 || exit 1; mapfile -t L < /tmp/u.lrat; printf '%s\\n' \"${L[-1]}\" | grep -qE '^[0-9]+ 0( -?[0-9]+)* 0$'"],
         ],
       } | Test,
   },
