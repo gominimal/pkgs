@@ -53,7 +53,7 @@ let commit = "2e3b2dc0ecf938addbd779d42877b6ed69d9a985" in
         test_deps = [bash-bootstrap, grep, cadical],
         cmds = [
           ["/bin/bash", "-c", "printf 'p cnf 2 4\\n1 2 0\\n-1 2 0\\n1 -2 0\\n-1 -2 0\\n' > /tmp/f.cnf; cadical -q --no-binary /tmp/f.cnf /tmp/p.drat; test $? -eq 20 || exit 1; drat-trim /tmp/f.cnf /tmp/p.drat > /tmp/out 2>&1; grep -q 's VERIFIED$' /tmp/out && ! grep -q 'NOT VERIFIED' /tmp/out"],
-          ["/bin/bash", "-c", "printf 'p cnf 2 4\\n1 2 0\\n-1 2 0\\n1 -2 0\\n-1 -2 0\\n' > /tmp/f.cnf; cadical -q --no-binary /tmp/f.cnf /tmp/p.drat; printf 'p cnf 2 3\\n1 2 0\\n-1 2 0\\n1 -2 0\\n' > /tmp/g.cnf; drat-trim /tmp/g.cnf /tmp/p.drat > /tmp/out 2>&1; grep -q 'NOT VERIFIED' /tmp/out"],
+          ["/bin/bash", "-c", "printf 'p cnf 2 4\\n1 2 0\\n-1 2 0\\n1 -2 0\\n-1 -2 0\\n' > /tmp/f.cnf; cadical -q --no-binary /tmp/f.cnf /tmp/p.drat; test $? -eq 20 || exit 1; printf 'p cnf 2 3\\n1 2 0\\n-1 2 0\\n1 -2 0\\n' > /tmp/g.cnf; drat-trim /tmp/g.cnf /tmp/p.drat > /tmp/out 2>&1; grep -q 'NOT VERIFIED' /tmp/out"],
         ],
       } | Test,
   },
