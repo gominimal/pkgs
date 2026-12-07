@@ -13,14 +13,14 @@ let libxml2 = import "../libxml2/build.ncl" in
 let xorgproto = import "../xorgproto/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "1.13.2" in
+let version = "1.13.3" in
 {
   name = "libxkbcommon",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/xkbcommon/libxkbcommon/xkbcommon-%{version}.tar.gz",
-      sha256 = "acc4d5f7c3cbba5f9f8d08d8bdbeede84ecede46792f47929aa9321873385528",
+      sha256 = "b50339154ec5351fe985cfa874cd3367e1e656b2688a1f23f3ed856fbb94d6f2",
       extract = true,
       strip_prefix = "libxkbcommon-xkbcommon-%{version}",
     } | Source,
