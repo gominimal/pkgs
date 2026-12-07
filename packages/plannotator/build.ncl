@@ -27,7 +27,7 @@ let toolchain = import "../toolchain/build.ncl" in
 # one, no release telemetry mark) are each explained in build.sh.
 #
 # `needs` is set because `bun install` fetches from the npm registry.
-let version = "0.29.21" in
+let version = "0.29.22" in
 
 {
   name = "plannotator",
@@ -35,7 +35,7 @@ let version = "0.29.21" in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/backnotprop/plannotator/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "35fc6a893fd95f4191755c925683e26166784e7686ebd8fe17202fb7ad496a27",
+      sha256 = "633c936954b5be1d4949d7799721385887634e1802fb76323fc81db69a6fe9c3",
       extract = true,
       strip_prefix = "plannotator-%{version}",
     } | Source,
