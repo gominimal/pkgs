@@ -7,14 +7,14 @@ let make = import "../make/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let version = "3.3.0" in
+let version = "3.3.1" in
 {
   name = "eudev",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/eudev-project/eudev/releases/download/v%{version}/eudev-%{version}.tar.gz",
-      sha256 = "8fba6e4f49ea4b1938828a3c2e7cc48874816c68621386e527076b6477f5d6ef",
+      sha256 = "4d43e291ae0bd4dae220742425f05726a374f4db105875160ae07fc8784d61c9",
       extract = true,
       strip_prefix = "eudev-%{version}",
     } | Source,

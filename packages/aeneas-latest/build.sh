@@ -21,7 +21,7 @@ export HOME="$(pwd)/home"; mkdir -p "$HOME"
 
 ROOT="$(pwd)"
 MATHLIB_SHARE=/usr/share/mathlib
-cd AeneasVerif-aeneas-ab34bd2/backends/lean
+cd AeneasVerif-aeneas-b434e6e/backends/lean
 
 # 1. The lean we ship must be the one upstream targets. Refuse otherwise,
 #    rather than produce oleans that fail at import time.

@@ -1,6 +1,7 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputBin, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
+let grep = import "../grep/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let make = import "../make/build.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
@@ -71,11 +72,14 @@ let version = "3.1.0" in
     smoke =
       {
         class = 'Standalone,
-        test_deps = [bash-bootstrap],
+        test_deps = [bash-bootstrap, grep],
         cmds = [
           ["/bin/bash", "-c", "cadical --version"],
           # A two-clause satisfiable formula: exit code 10 is SAT by DIMACS convention.
           ["/bin/bash", "-c", "printf 'p cnf 2 2\\n1 2 0\\n-1 0\\n' > /tmp/f.cnf; cadical -q /tmp/f.cnf; test $? -eq 10"],
+          # An unsatisfiable one: exit code 20, and a text LRAT proof ending in
+          # the empty clause (lrat-trim, drat-trim and rate check these proofs).
+          ["/bin/bash", "-c", "printf 'p cnf 2 4\\n1 2 0\\n-1 2 0\\n1 -2 0\\n-1 -2 0\\n' > /tmp/u.cnf; cadical -q --lrat --no-binary /tmp/u.cnf /tmp/u.lrat; test $? -eq 20 && grep -qE '^[0-9]+ 0( -?[0-9]+)* 0$' /tmp/u.lrat"],
         ],
       } | Test,
   },

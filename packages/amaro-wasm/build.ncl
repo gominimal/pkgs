@@ -6,8 +6,9 @@ let toolchain = import "../toolchain/build.ncl" in
 let wasm-bindgen-cli = import "../wasm-bindgen-cli/build.ncl" in
 
 # The amaro versions node and node-lts bundle, read from versions.ncl (the one place they are
-# recorded): each distinct one, in versions.ncl's field order. Each tag vendors the swc tree the
-# TypeScript stripper is built from (deps/swc, with Cargo.lock); build.sh builds every one.
+# recorded): each distinct one, in versions.ncl's field order. Each tag carries the Rust tree the
+# TypeScript stripper is built from, with its Cargo.lock: the vendored swc in deps/swc up to 1.2,
+# amaro's own crates/amaro from 1.3. build.sh builds every one.
 let versions = import "versions.ncl" in
 let amaro_versions =
   std.array.fold_left
@@ -17,15 +18,16 @@ let amaro_versions =
 in
 let amaro = std.string.join " " amaro_versions in
 # the rust package's version; build.sh fails if rustc is not this version
-let rustc = "1.100.0" in
+let rustc = "1.100.1" in
 {
   name = "amaro-wasm",
-  # amaro is node's built-in TypeScript type stripper (`node x.ts`): swc's
-  # binding_typescript_wasm, compiled to wasm32-unknown-unknown and run through wasm-bindgen,
-  # base64-inlined into amaro's dist/index.js. This rebuilds that module from the vendored swc
-  # source, the way amaro's tools/build-wasm.js does in its container (cargo --release with fat LTO
-  # and opt-level z, wasm-bindgen --target nodejs, no wasm-opt), so node and node-lts can splice it
-  # over the shipped blob.
+  # amaro is node's built-in TypeScript type stripper (`node x.ts`): an swc-based Rust crate
+  # compiled to wasm32-unknown-unknown and run through wasm-bindgen, base64-inlined into amaro's
+  # bundle (dist/index.js up to 1.2; lib/wasm.js and dist/internal.js from 1.3). Up to 1.2 the
+  # crate is swc's binding_typescript_wasm in the vendored deps/swc; from 1.3 it is amaro's own
+  # crates/amaro. This rebuilds that module from the tag, the way amaro's tools/build-wasm.js does
+  # in its container (cargo --release with fat LTO and opt-level z, wasm-bindgen --target nodejs,
+  # no wasm-opt), so node and node-lts can splice it over the shipped blob.
   #
   # The rust package ships no wasm32 std and no rust-lld: std is built with -Zbuild-std from the
   # rustc source tarball of the same version, and llvm's wasm-ld links.
@@ -44,7 +46,7 @@ let rustc = "1.100.0" in
       {
         # the rust package's own source
         url = "gs://minimal-staging-archives/rustc-%{rustc}-src.tar.xz",
-        sha256 = "90dab90b8084eb57c35ae2b1d0b70c8e5138ace6023b22c60a5a400f586f63b2",
+        sha256 = "0478d9d8c0e462dfc51bc277c77dab80de8f93d83a39ad8f258bf92e6678a5ad",
         extract = false,
       } | Source,
       base,
@@ -54,7 +56,8 @@ let rustc = "1.100.0" in
       wasm-bindgen-cli,
     ],
 
-  # cargo fetches the crates in swc's Cargo.lock and std's library/Cargo.lock (--locked).
+  # cargo fetches the crates in each tag's Cargo.lock (deps/swc's up to 1.2, crates/amaro's from
+  # 1.3) and std's library/Cargo.lock (--locked).
   needs =
     {
       dns = {},

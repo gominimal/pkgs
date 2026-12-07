@@ -4,14 +4,14 @@ let base = import "../base/build.ncl" in
 let make = import "../make/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let version = "0.413" in
+let version = "0.414" in
 {
   name = "hwdata",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/vcrhonek/hwdata/v%{version}.tar.gz",
-      sha256 = "5a71ab7a48c668ef912fcfdbec046949087019f8dd7fb967445d36fbeb778350",
+      sha256 = "553944a95d4ffedab13745a16a9fa552394f05b273b4a8318b11b0d456b23159",
       extract = true,
       strip_prefix = "hwdata-%{version}",
     } | Source,

@@ -21,7 +21,7 @@ let libwebp = import "../libwebp/build.ncl" in
 let pango = import "../pango/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
 
-let version = "16.1.2" in
+let version = "16.1.3" in
 {
   name = "graphviz",
   build_deps = [
@@ -30,7 +30,7 @@ let version = "16.1.2" in
       # The GitLab REPO archive, not the release-registry tarball.
       #
       # graphviz 15.x stopped shipping CMake build files in its release
-      # tarball: `graphviz-16.1.2.tar.xz` is an autotools `make dist` output
+      # tarball: `graphviz-16.1.3.tar.xz` is an autotools `make dist` output
       # with ZERO CMakeLists.txt in it, while this recipe is CMake-based
       # (`sed -i lib/CMakeLists.txt`, `cmake ...`). 14.1.1's tarball DID
       # include them, so this is an upstream packaging change.
@@ -39,7 +39,7 @@ let version = "16.1.2" in
       # none of the hardlink the dist tarball added, which the prefix-strip
       # extraction path can't place. One artifact fixes both.
       url = "https://gitlab.com/graphviz/graphviz/-/archive/%{version}/graphviz-%{version}.tar.gz",
-      sha256 = "807e2ce60392e98c5cc3af160fa2946ac686d399a5baa3b6595137e9207f65ab",
+      sha256 = "4e80e21cd5e7a5169b83bfcd27fe1ee6c3967e13faa24735ccbf8131bdd4a07b",
       extract = true,
       strip_prefix = "graphviz-%{version}",
     } | Source,

@@ -138,6 +138,9 @@ OVERRIDE_BASE=(
   "zlib 1.3.2-r1"
   "libcrypto3 3.5.9-r0"
   "libssl3 3.5.9-r0"
+  "busybox 1.37.0-r31"
+  "busybox-binsh 1.37.0-r31"
+  "ssl_client 1.37.0-r31"
 )
 base_version() {
   awk -v p="$1" '$0 == "P:" p { found = 1; next } found && /^V:/ { print substr($0, 3); exit }' "$DB"

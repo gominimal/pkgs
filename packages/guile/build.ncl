@@ -19,14 +19,14 @@ let bash = import "../bash/build.ncl" in # guild, guile-config, guile-snarf and 
 # GNU Guile, built from its C sources: build.sh deletes the tarball's prebuilt .go bytecode, so every
 # compiled module comes from the C interpreter bootstrapping the compiler. The one pre-generated input
 # kept is module/ice-9/psyntax-pp.scm, the macro expander expanded by itself (Scheme source).
-let version = "3.0.11" in
+let version = "3.0.12" in
 {
   name = "guile",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/guile-%{version}.tar.xz",
-      sha256 = "818c79d236657a7fa96fb364137cc7b41b3bdee0d65c6174ca03769559579460",
+      sha256 = "3054cf7d383eb94c3e197e0cfb1389c3da07d2259a918a4166eb257badba5359",
       # untarred by build.sh: prebuilt/<triple>/Makefile.in are hard links, which extraction drops
       extract = false,
     } | Source,

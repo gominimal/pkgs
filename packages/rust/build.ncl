@@ -14,7 +14,7 @@ let libssh2 = import "../libssh2/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let rustc-1-99-1 = import "../rustc-1.99.1/build.ncl" in # the stage0
-let version = "1.100.0" in
+let version = "1.100.1" in
 {
   name = "rust",
   build_deps =
@@ -23,7 +23,7 @@ let version = "1.100.0" in
       { file = "build.sh" } | Local,
       {
         url = "gs://minimal-staging-archives/rustc-%{version}-src.tar.xz",
-        sha256 = "90dab90b8084eb57c35ae2b1d0b70c8e5138ace6023b22c60a5a400f586f63b2",
+        sha256 = "0478d9d8c0e462dfc51bc277c77dab80de8f93d83a39ad8f258bf92e6678a5ad",
         extract = true,
         strip_prefix = "rustc-%{version}-src",
       } | Source,

@@ -5,22 +5,19 @@ let base = import "../base/build.ncl" in
 let base-bootstrap = import "../base-bootstrap/build.ncl" in
 let perl = import "../perl/build.ncl" in
 let make = import "../make/build.ncl" in
-let patch = import "../patch/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
 # OpenSSL 3.5 LTS (supported to 2030-04-08) as a COMPAT library beside packages/openssl
 # (4.x). It is for code that cannot use 4.x and needs the libssl.so.3 / libcrypto.so.3
-# sonames:
+# sonames. Its one consumer today:
 #   - rustc-1.99.1 (rust's stage0): bootstrap's sealed rustc objects ship a cargo with
 #     DT_NEEDED libssl.so.3 + libcrypto.so.3 (rustc-1.98.1, the previous rung, was removed
-#     once rust 1.100 moved to 1.99.1).
-#   - actions-runner: its bundled .NET 8 runtime dlopens libssl.so.3. Only .NET 10 got the
-#     OpenSSL 4 loader (dotnet/runtime#135534, merged 2026-10-10).
-#   - foundationdb 7.3: its certificate code does not build against OpenSSL 4 (nor does
-#     8.0.1's; apple/foundationdb#14348).
-#   - sources that do not build against 4.x: foundationdb 7.3 (C++ X509 const errors;
-#     upstream is itself moving to a pinned 3.5, apple/foundationdb#14348).
+#     once rust 1.100 moved to 1.99.1). When the stage0 rung moves on, check whether its
+#     cargo still needs libssl.so.3; if not, this package can go.
+# Former consumers, now on OpenSSL 4: actions-runner (.NET 10's OpenSSL 4 loader,
+# dotnet/runtime#135534; its dotnet_tls_via_openssl4 test runs with no openssl-3.5 in the
+# closure) and foundationdb 7.3 (a carried OpenSSL 4 port patch).
 #
 # Layout, chosen so nothing collides with packages/openssl in one sandbox (two packages
 # installing one path is decided silently by spec hash):
@@ -45,36 +42,21 @@ let glibc = import "../glibc/build.ncl" in
 # merged 2026-10-28, deployed in the runner/service images since 95e00f8). It is
 # load-bearing: Repology's `openssl` project has a single newest (4.x) and marks
 # every 3.5.x as legacy/outdated, so without the pin 3.5.9 would read as behind.
-let version = "3.5.9" in
+let version = "3.5.10" in
 {
   name = "openssl-3.5",
   build_deps = [
     { file = "build.sh" } | Local,
-    # OpenSSL's November 2026 security fixes, upstream's commits as patches until 3.5.10
-    # is released. See build.sh; drop with them when version >= 3.5.10.
-    { file = "cve-2026-88823.patch" } | Local,
-    { file = "cve-2026-107496.patch" } | Local,
-    { file = "cve-2026-88822.patch" } | Local,
-    { file = "cve-2026-95692.patch" } | Local,
-    { file = "cve-2026-95691.patch" } | Local,
-    { file = "cve-2026-107493.patch" } | Local,
-    { file = "cve-2026-35190.patch" } | Local,
-    { file = "cve-2026-124709.patch" } | Local,
-    { file = "cve-2026-121482.patch" } | Local,
-    { file = "cve-2026-107494.patch" } | Local,
-    { file = "cve-2026-84785.patch" } | Local,
-    { file = "cve-2026-84786.patch" } | Local,
     {
       url = "gs://minimal-staging-archives/openssl/openssl/openssl-%{version}.tar.gz",
-      # = openssl-3.5.9.tar.gz.sha256 on the GitHub release (release tarball, top dir openssl-3.5.9/).
-      sha256 = "603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a",
+      # = openssl-3.5.10.tar.gz.sha256 on the GitHub release (release tarball, top dir openssl-3.5.10/).
+      sha256 = "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03",
       extract = true,
       strip_prefix = "openssl-%{version}",
     } | Source,
     base-bootstrap,
     perl,
     make,
-    patch,
     toolchain,
   ],
   runtime_deps = [
