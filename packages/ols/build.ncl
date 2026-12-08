@@ -4,7 +4,6 @@ let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let odin = import "../odin/build.ncl" in
-let patch = import "../patch/build.ncl" in
 let util-linux = import "../util-linux/build.ncl" in
 
 let version = "dev-2026-12" in
@@ -13,16 +12,12 @@ let version = "dev-2026-12" in
 
   build_deps = [
     { file = "build.sh" } | Local,
-    # Upstream ba761cd3 (after dev-2026-12): builds against odin dev-2026-12's
-    # strconv.unquote_* returning an error. build.sh fails once it is no longer needed.
-    { file = "ols-unquote-err.patch" } | Local,
     {
       url = "https://github.com/DanielGavin/ols/archive/refs/tags/%{version}.tar.gz",
       sha256 = "c7f41c95bdd9ffe6b03391a785d49280352ef726285c94bc460ca68d58840850",
       extract = true,
     } | Source,
     base,
-    patch,
     util-linux,
   ],
 
