@@ -8,7 +8,9 @@ let version = "2.28.2" in
 {
   name = "cloud-sql-proxy",
   build_deps = [
-    { file = "build.sh" } | Local,
+    # Not "build.sh": the upstream tarball ships its own build.sh at the top level,
+    # and the two collide when the sandbox links the build inputs together.
+    { file = "minimal-build.sh" } | Local,
     {
       url = "https://github.com/GoogleCloudPlatform/cloud-sql-proxy/archive/refs/tags/v%{version}.tar.gz",
       sha256 = "d524434b5e8f820681d263f865779fcff29e80754fd22de7e20cffb6d182acab",
@@ -30,7 +32,7 @@ let version = "2.28.2" in
     glibc,
   ],
 
-  cmd = "./build.sh",
+  cmd = "./minimal-build.sh",
   build_args = {
     include version,
   },

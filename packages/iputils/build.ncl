@@ -15,7 +15,9 @@ let version = "20250605" in
 {
   name = "iputils",
   build_deps = [
-    { file = "build.sh" } | Local,
+    # Not "build.sh": the upstream tarball ships its own build.sh at the top level,
+    # and the two collide when the sandbox links the build inputs together.
+    { file = "minimal-build.sh" } | Local,
     base,
     libxslt,
     meson,
@@ -30,7 +32,7 @@ let version = "20250605" in
       strip_prefix = "iputils-%{version}",
     } | Source,
   ],
-  cmd = "./build.sh",
+  cmd = "./minimal-build.sh",
   outputs = {
     # Discovery catch-all — rerun with `--from-build <artifact>` to refine
     # into precise, typed outputs (bins/libs/includes/…).
