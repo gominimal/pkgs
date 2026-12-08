@@ -25,4 +25,17 @@ cp -a .lake/build/lib/lean/. "$OUT/"
 find "$OUT" \( -name '*.trace' -o -name '*.hash' -o -name '*.log.json' \) -delete
 printf '/usr/lib/lean/lrat-catcher/lib\n' > "$OUTPUT_DIR/usr/share/lrat-catcher/LEAN_PATH"
 test -f "$OUT/LRATCatcher.olean"
-echo "installed $(find "$OUT" -name '*.olean' | wc -l) oleans"
+# Fail closed on an incomplete install: every module has its .olean, the two
+# sidecars lean refuses to load without, and its .ir (as aeneas-latest).
+n=0
+for f in $(cd "$OUT" && find . -name '*.olean' | sed 's|^\./||'); do
+  m="$OUT/${f%.olean}"
+  for ext in olean.server olean.private ir; do
+    if [ ! -f "$m.$ext" ]; then
+      echo "lrat-catcher: missing $m.$ext" >&2
+      exit 1
+    fi
+  done
+  n=$((n + 1))
+done
+echo "installed $n modules"

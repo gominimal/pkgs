@@ -38,8 +38,17 @@ let commit = "ae17e8a3475345e87cb0f2e183cb3ce65fb263ab" in
   },
 
   outputs = {
-    oleans = { glob = "usr/lib/lean/lrat-catcher/lib/**/*.olean" } | OutputData,
-    ileans = { glob = "usr/lib/lean/lrat-catcher/lib/**/*.ilean" } | OutputData,
+    # Globbed from lrat-catcher/, not lib/: `**/` needs at least one
+    # directory level, and the root module (lib/LRATCatcher.olean) sits
+    # directly in lib/. `*.olean*` keeps the .olean.server and .olean.private
+    # sidecars lean will not load a module without (packages/lean).
+    oleans = { glob = "usr/lib/lean/lrat-catcher/**/*.olean*" } | OutputData,
+    ileans = { glob = "usr/lib/lean/lrat-catcher/**/*.ilean" } | OutputData,
+    # Compiled IR per module. The shared libraries precompileModules builds
+    # are not shipped, so lean interprets lrat_reflect from its .ir; without
+    # it, an imported module's code cannot run (as in aeneas-latest).
+    ir = { glob = "usr/lib/lean/lrat-catcher/**/*.ir" } | OutputData,
+    ir_sig = { glob = "usr/lib/lean/lrat-catcher/**/*.ir.sig" } | OutputData,
     lean_path = { glob = "usr/share/lrat-catcher/LEAN_PATH" } | OutputData,
   },
 
