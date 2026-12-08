@@ -114,13 +114,15 @@ let commit = "e082e00958a4ed09ed98e5fd9b127e90d5273a01" in
         repo = "ClickHouse",
       },
       # ~6,000 C++ translation units at up to 3.5 GB each, then a single link
-      # of a ~500 MB binary: hours of builder time, well above llvm (6).
+      # of a 1.2 GB binary (849 MB after the strip): hours of builder time,
+      # well above llvm (6).
       build_cost_multiple = 12,
     } | Attrs,
 
   tests = {
-    # Every entry point reports the packaged version: `clickhouse` itself and
-    # each argv[0] symlink, so a dropped or mis-pointed symlink fails here.
+    # `clickhouse` and its server/client/local argv[0] symlinks report the
+    # packaged version, so a dropped or mis-pointed one fails here. The chdig
+    # aliases are run by rust_features.
     version_check =
       {
         class = 'Standalone,
@@ -194,9 +196,11 @@ let commit = "e082e00958a4ed09ed98e5fd9b127e90d5273a01" in
               out=$($ch local --config-file config.xml --path "$d/data" -q "INSERT INTO system.webassembly_modules (name, code) SELECT 'm', base64Decode('$wasm'); CREATE FUNCTION is_prime LANGUAGE WASM ABI ROW_DIRECT FROM 'm' ARGUMENTS (num UInt32) RETURNS UInt32; SELECT groupArray(number) FROM numbers(12) WHERE is_prime(number::UInt32)")
               echo "wasm: $out"
               test "$out" = "[2,3,5,7,11]"
-              /usr/bin/chdig --help > chdig.txt 2>&1
-              head -5 chdig.txt
-              grep -qi 'usage' chdig.txt
+              for b in chdig clickhouse-chdig; do
+                /usr/bin/$b --help > chdig.txt 2>&1
+                head -5 chdig.txt
+                grep -qi 'usage' chdig.txt
+              done
             "%,
           ],
         ],

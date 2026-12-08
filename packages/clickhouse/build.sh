@@ -40,6 +40,18 @@ test -n "$(ls -A contrib/rust_vendor)"
 test -f contrib/wasmtime/crates/c-api/Cargo.toml
 test -f contrib/chdig/Cargo.toml
 
+# Security floor (CVE-2026-111943, RUSTSEC-2026-0382/0383): no lock that is
+# built may hold rustls-webpki 0.103.x < 0.103.16, or webpki-roots /
+# webpki-root-certs 1.0.x < 1.0.10.
+for lock in contrib/chdig-cmake/Cargo.lock rust/workspace/Cargo.lock; do
+  test -f "$lock"
+  if grep -A1 -E '^name = "(rustls-webpki|webpki-roots|webpki-root-certs)"$' "$lock" |
+    grep -qE '^version = "(0[.]103[.]([0-9]|1[0-5])|1[.]0[.][0-9])"$'; then
+    echo "ERROR: a pre-CVE-2026-111943 rustls-webpki / webpki-roots is in $lock" >&2
+    exit 1
+  fi
+done
+
 # chdig's TLS (clickhouse-rs, tls-rustls) builds its root store from the roots
 # webpki-roots compiles in, which ca-certificates' distrust list never reaches
 # (AGENTS.md, "Do not embed a trust store"). The patch reads the system store
@@ -172,8 +184,8 @@ ninja -C build -j "$jobs" clickhouse
 # --- install -----------------------------------------------------------------
 install -Dm755 build/programs/clickhouse "$OUTPUT_DIR/usr/bin/clickhouse"
 # DISABLE_ALL_DEBUG_SYMBOLS covers ClickHouse's own flags but not every contrib
-# and assembler object: the first green build still carried ~440 MB of DWARF
-# (.debug_info/.debug_line/...) in a 1.2 GB binary. Upstream's release strips it
+# and assembler object, so the binary keeps DWARF (.debug_info/.debug_line/...)
+# until it is stripped. Upstream's release strips it
 # into a separate package; drop it here. The symbol table, xray_instr_map and
 # .clickhouse.hash stay. The server's integrity check hashes machine code only,
 # so it still passes.
@@ -186,7 +198,7 @@ for _tool in clickhouse-server clickhouse-client clickhouse-local chdig clickhou
 done
 install -Dm644 LICENSE "$OUTPUT_DIR/usr/share/licenses/clickhouse/LICENSE"
 
-# Fail closed on what the binary links: glibc only (runtime_deps = [glibc]).
+# Fail closed on what the binary links: glibc's libraries only.
 needed=$("$LLVM/llvm-readelf" -d "$OUTPUT_DIR/usr/bin/clickhouse" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' | sort | tr '\n' ' ')
 echo "clickhouse NEEDs: $needed"
 for lib in $needed; do
