@@ -7,18 +7,18 @@ let odin = import "../odin/build.ncl" in
 let patch = import "../patch/build.ncl" in
 let util-linux = import "../util-linux/build.ncl" in
 
-let version = "dev-2026-11" in
+let version = "dev-2026-12" in
 {
   name = "ols",
 
   build_deps = [
     { file = "build.sh" } | Local,
-    # Upstream ba761cd3 (after dev-2026-11): builds against odin dev-2026-12's
+    # Upstream ba761cd3 (after dev-2026-12): builds against odin dev-2026-12's
     # strconv.unquote_* returning an error. build.sh fails once it is no longer needed.
     { file = "ols-unquote-err.patch" } | Local,
     {
       url = "https://github.com/DanielGavin/ols/archive/refs/tags/%{version}.tar.gz",
-      sha256 = "9cbcb116d666075c51cf7c005faf7392a398c75e8adbea476d6a01f779793565",
+      sha256 = "c7f41c95bdd9ffe6b03391a785d49280352ef726285c94bc460ca68d58840850",
       extract = true,
     } | Source,
     base,

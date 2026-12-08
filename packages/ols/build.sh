@@ -6,7 +6,7 @@ set -ex
 cd "ols-$MINIMAL_ARG_VERSION"
 
 # odin dev-2026-12 changed strconv.unquote_char / unquote_string to return an
-# error value instead of a bool; upstream ols ba761cd3 (after dev-2026-11)
+# error value instead of a bool; upstream ols ba761cd3 (after dev-2026-12)
 # adapts to it. Once the release we build already contains that fix, the patch
 # is redundant: fail here with a clear message so the bump drops it, rather
 # than at a confusing reject.
