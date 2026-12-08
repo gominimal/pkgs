@@ -22,7 +22,10 @@ OUT="$OUTPUT_DIR/usr/lib/lean/lrat-catcher/lib"
 mkdir -p "$OUT" "$OUTPUT_DIR/usr/share/lrat-catcher"
 cp -a .lake/build/lib/lean/. "$OUT/"
 # Lake's per-module traces and hashes are build bookkeeping, not library.
-find "$OUT" \( -name '*.trace' -o -name '*.hash' -o -name '*.log.json' \) -delete
+# The .so files are precompileModules' per-module shared libraries: lake loads
+# them for its own build, but a plain `lean` (how this package is used) never
+# does, so they are not shipped.
+find "$OUT" \( -name '*.trace' -o -name '*.hash' -o -name '*.log.json' -o -name '*.so' \) -delete
 printf '/usr/lib/lean/lrat-catcher/lib\n' > "$OUTPUT_DIR/usr/share/lrat-catcher/LEAN_PATH"
 test -f "$OUT/LRATCatcher.olean"
 # Fail closed on an incomplete install: every module has its .olean and .ilean.

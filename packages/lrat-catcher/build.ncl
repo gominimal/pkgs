@@ -39,7 +39,7 @@ let commit = "ae17e8a3475345e87cb0f2e183cb3ce65fb263ab" in
 
   outputs = {
     # Everything lake writes to .lake/build/lib/lean (build.sh drops its
-    # traces and hashes): .olean and .ilean per module, plus the .ir files
+    # traces, hashes and precompileModules' .so files): .olean and .ilean per module, plus the .ir files
     # lean interprets lrat_reflect from where the toolchain writes them.
     # Globbed from lrat-catcher/, not lib/: `**/` needs at least one
     # directory level, and the root module (lib/LRATCatcher.olean) sits
