@@ -25,17 +25,18 @@ cp -a .lake/build/lib/lean/. "$OUT/"
 find "$OUT" \( -name '*.trace' -o -name '*.hash' -o -name '*.log.json' \) -delete
 printf '/usr/lib/lean/lrat-catcher/lib\n' > "$OUTPUT_DIR/usr/share/lrat-catcher/LEAN_PATH"
 test -f "$OUT/LRATCatcher.olean"
-# Fail closed on an incomplete install: every module has its .olean, the two
-# sidecars lean refuses to load without, and its .ir (as aeneas-latest).
+# Fail closed on an incomplete install: every module has its .olean and .ilean.
+# Its sources have no `module` header, so lake writes no .olean.server /
+# .olean.private sidecars; a module that has one of them must have both.
 n=0
 for f in $(cd "$OUT" && find . -name '*.olean' | sed 's|^\./||'); do
   m="$OUT/${f%.olean}"
-  for ext in olean.server olean.private ir; do
-    if [ ! -f "$m.$ext" ]; then
-      echo "lrat-catcher: missing $m.$ext" >&2
-      exit 1
-    fi
-  done
+  test -f "$m.ilean" || { echo "lrat-catcher: missing $m.ilean" >&2; exit 1; }
+  if [ -f "$m.olean.server" ] || [ -f "$m.olean.private" ]; then
+    test -f "$m.olean.server" && test -f "$m.olean.private" ||
+      { echo "lrat-catcher: $m has one .olean sidecar without the other" >&2; exit 1; }
+  fi
   n=$((n + 1))
 done
-echo "installed $n modules"
+echo "installed $n modules:"
+(cd "$OUT" && find . -type f | sed 's|.*/[^.]*||' | sort | uniq -c)
