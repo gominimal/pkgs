@@ -188,9 +188,11 @@ let commit = "e082e00958a4ed09ed98e5fd9b127e90d5273a01" in
               set -eu
               d=$(mktemp -d); cd "$d"; export TMPDIR=$d HOME=$d
               ch=/usr/bin/clickhouse
-              out=$($ch local -q "SELECT groupArray(value) FROM (SELECT value FROM system.build_options WHERE name IN ('USE_DELTA_KERNEL_RS', 'USE_WASMTIME') ORDER BY name)")
+              # A feature that is off reads '' or '0' (or has no row), never '1'.
+              out=$($ch local -q "SELECT groupArray((name, value)) FROM (SELECT name, value FROM system.build_options WHERE name IN ('USE_DELTA_KERNEL_RS', 'USE_WASMTIME') ORDER BY name)")
               echo "build_options: $out"
-              case "$out" in "['1']"|"['0','1']") ;; *) exit 1 ;; esac
+              test "$($ch local -q "SELECT value FROM system.build_options WHERE name = 'USE_WASMTIME'")" = 1
+              test "$($ch local -q "SELECT count() FROM system.build_options WHERE name = 'USE_DELTA_KERNEL_RS' AND value = '1'")" = 0
               out=$($ch local -q "SET allow_experimental_prql_dialect = 1; SET dialect = 'prql'; from system.one | derive { a = 2, b = 3 } | select { s = a + b }")
               echo "prql: $out"
               test "$out" = 5
