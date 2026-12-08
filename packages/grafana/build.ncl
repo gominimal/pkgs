@@ -4,10 +4,10 @@ let base = import "../base/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "13.3.2" in
+let version = "13.4.0" in
 
-let amd64_sha256 = "e6f06cf4ad96a4809294c2e78d3ebe6bc42a79bff36ffe35eefbe502fc19aa87" in
-let arm64_sha256 = "366f33263bf92a615644b129cb1f465eb32d632e48c6157c1831ca0194385a56" in
+let amd64_sha256 = "536489fe267a1679697abd4b389223e0ed3a58a94837590ca4cf422ffe8c8d23" in
+let arm64_sha256 = "83c3437a4033011f69aeee0400c482bf54bc7abcd14cd3535a3accb5fc4fbcf4" in
 
 {
   name = "grafana",
