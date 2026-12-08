@@ -40,6 +40,23 @@ test -n "$(ls -A contrib/rust_vendor)"
 test -f contrib/wasmtime/crates/c-api/Cargo.toml
 test -f contrib/chdig/Cargo.toml
 
+# chdig's TLS (clickhouse-rs, tls-rustls) builds its root store from the roots
+# webpki-roots compiles in, which ca-certificates' distrust list never reaches
+# (AGENTS.md, "Do not embed a trust store"). The patch reads the system store
+# instead (/etc/ssl/cert.pem, or $SSL_CERT_FILE), keeps ca_certificate, and
+# fails when there is neither. The crate is vendored, so its
+# .cargo-checksum.json entry moves with the file. Both hashes are checked.
+chrs_src=$(grep -l 'webpki_roots::TLS_SERVER_ROOTS' contrib/rust_vendor/*/src/connecting_stream.rs)
+test "$(printf '%s\n' "$chrs_src" | wc -l)" -eq 1
+chrs_dir=${chrs_src%/src/connecting_stream.rs}
+echo "084b22eb11cb8bc08352dc8edea801f76d88ded28db6f32557918d450c14787c  $chrs_src" | sha256sum -c -
+grep -qF '"src/connecting_stream.rs":"084b22eb11cb8bc08352dc8edea801f76d88ded28db6f32557918d450c14787c"' "$chrs_dir/.cargo-checksum.json"
+patch -Np1 -d "$chrs_dir" -i "$PWD/chdig-system-trust-store.patch"
+echo "bcdf48724b592f943ca9ed0af40fb335f02ed3ff5162c961843a888522c090ca  $chrs_src" | sha256sum -c -
+sed -i 's|"src/connecting_stream.rs":"084b22eb11cb8bc08352dc8edea801f76d88ded28db6f32557918d450c14787c"|"src/connecting_stream.rs":"bcdf48724b592f943ca9ed0af40fb335f02ed3ff5162c961843a888522c090ca"|' "$chrs_dir/.cargo-checksum.json"
+grep -qF '"src/connecting_stream.rs":"bcdf48724b592f943ca9ed0af40fb335f02ed3ff5162c961843a888522c090ca"' "$chrs_dir/.cargo-checksum.json"
+if grep -rqF 'webpki_roots::' "$chrs_dir/src"; then exit 1; fi
+
 # --- toolchain ---------------------------------------------------------------
 # Upstream's release toolchain is clang-22 + lld (ci/defs/defs.py). PreLoad.cmake
 # then selects the hermetic toolchain file, which compiles against the glibc

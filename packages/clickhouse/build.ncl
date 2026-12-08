@@ -27,6 +27,7 @@ let commit = "e082e00958a4ed09ed98e5fd9b127e90d5273a01" in
   name = "clickhouse",
   build_deps = [
     { file = "build.sh" } | Local,
+    { file = "chdig-system-trust-store.patch" } | Local,
     {
       # `git archive`-equivalent tarball of the tag plus all 140 of its contrib/
       # submodules (one level, at the commits the tag pins), mirrored to our
@@ -80,14 +81,13 @@ let commit = "e082e00958a4ed09ed98e5fd9b127e90d5273a01" in
     # (a multi-call binary that dispatches on argv[0]).
     clickhouse = { glob = "usr/bin/clickhouse*" } | OutputBin,
     # chdig, the ClickHouse TUI, is another argv[0] alias of the same binary.
-    # Trust-store exception: chdig's TLS is clickhouse-rs's tls-rustls backend
-    # (azat-rust/clickhouse-rs 50f683f, src/connecting_stream.rs), which builds
-    # its root store from the compiled-in webpki-roots (1.0.12 in chdig's
-    # Cargo.lock) and never reads /etc/ssl. Upstream offers no system-store
-    # switch. A CA can only be ADDED, with chdig's `ca_certificate` (--url
-    # parameter, or caConfig / ca_certificate in the clickhouse-client config),
-    # e.g. ca_certificate=/etc/ssl/cert.pem; a root removed from the system
-    # store stays trusted by chdig until webpki-roots drops it.
+    # chdig's TLS is clickhouse-rs's tls-rustls backend (azat-rust/clickhouse-rs
+    # 50f683f, src/connecting_stream.rs). Upstream builds its root store from
+    # the compiled-in webpki-roots and has no system-store switch, so
+    # chdig-system-trust-store.patch (applied by build.sh) makes it read the
+    # system store, /etc/ssl/cert.pem from ca-certificates (or $SSL_CERT_FILE),
+    # and a root distrusted there is distrusted by chdig too. `ca_certificate`
+    # (--url parameter, or caConfig in the client config) still adds a CA.
     chdig = { glob = "usr/bin/chdig" } | OutputBin,
     licenses = { glob = "usr/share/licenses/clickhouse/**" } | OutputData,
   },
