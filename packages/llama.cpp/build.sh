@@ -91,9 +91,9 @@ fi
 # did this. The patch makes an installed build (GGML_BACKEND_DIR set) search only
 # /usr/lib/ggml; GGML_BACKEND_PATH, an explicit opt-in, still works. Both hashes are
 # checked: a changed loader fails here instead of patching blind.
-echo "0a23a627cec97926fb1fbb2b1bf4fa7fed4900aa21b0215302eced797231578b  ggml/src/ggml-backend-reg.cpp" | sha256sum -c -
+echo "178dda1c2ba2e951e9d5dc2744a6e7df78150be0121627473c98c65e9694b7e2  ggml/src/ggml-backend-reg.cpp" | sha256sum -c -
 patch -Np1 -i ./ggml-backend-dir-only.patch
-echo "607514a82eb47dbf21994914ea3c6abe7c8c5aca1a48d5d620f74f6c7d1f7815  ggml/src/ggml-backend-reg.cpp" | sha256sum -c -
+echo "9743243a5289949f00a9705007828c756aeada0c23aa5a55463188fc6e5173c9  ggml/src/ggml-backend-reg.cpp" | sha256sum -c -
 
 # The x86 variant scorer (ggml_backend_cpu_x86_score) reads CPUID feature bits only;
 # upstream marks it "FIXME: this does not check for OS support"
