@@ -9,6 +9,7 @@ let grep = import "../grep/build.ncl" in
 let llvm-22 = import "../llvm-22/build.ncl" in
 let nasm = import "../nasm/build.ncl" in
 let ninja = import "../ninja/build.ncl" in
+let patch = import "../patch/build.ncl" in
 let perl = import "../perl/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -52,6 +53,7 @@ let commit = "e082e00958a4ed09ed98e5fd9b127e90d5273a01" in
     llvm-22,
     nasm,
     ninja,
+    patch, # applies chdig-system-trust-store.patch (build.sh)
     perl, # krb5's compile_et generates its error tables
     rust, # stable; see build.sh for why upstream's nightly pin is not needed
     toolchain, # gcc as the linker for Rust build scripts and proc-macros
