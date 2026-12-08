@@ -145,8 +145,13 @@ echo "clickhouse: $cpus CPUs, ${mem_mib} MiB available -> $jobs compile jobs, 1 
 #    still links against, so the link fails with an undefined
 #    llvm::xray::loadInstrumentationMap.
 #  * Rust on, offline (see above): PRQL dialect, skim (client history search),
-#    polyglot, Delta Lake (delta-kernel-rs), WebAssembly UDFs (wasmtime) and
-#    chdig. build.sh fails after configure if any of them is off.
+#    polyglot, WebAssembly UDFs (wasmtime) and chdig. build.sh fails after
+#    configure if any of them is off.
+#  * ENABLE_DELTA_KERNEL_RS=0: delta-kernel-rs's own Cargo.lock pins
+#    rustls-webpki 0.103.13, below the CVE-2026-111943 fix, and its S3 client
+#    links rustls. The fixed 0.103.17 is vendored but needs aws-lc-rs >= 1.18,
+#    which is not, so the lock cannot be moved offline. Delta Lake table
+#    functions and engines are unavailable until the tarball carries it.
 #  * DISABLE_ALL_DEBUG_SYMBOLS=1: no DWARF (upstream ships it split out); the
 #    symbol table stays, so stack traces still name functions.
 #  * ENABLE_HDFS=0: libhdfs3 needs the yasm assembler on amd64, which pkgs
@@ -164,7 +169,7 @@ cmake -S . -B build -G Ninja \
   -DCOMPILER_CACHE=disabled \
   -DPARALLEL_COMPILE_JOBS="$jobs" -DPARALLEL_LINK_JOBS=1 \
   -DENABLE_THINLTO=0 \
-  -DENABLE_RUST=1 -DENABLE_CHDIG=1 -DENABLE_DELTA_KERNEL_RS=1 \
+  -DENABLE_RUST=1 -DENABLE_CHDIG=1 -DENABLE_DELTA_KERNEL_RS=0 \
   -DENABLE_HDFS=0 \
   -DDISABLE_ALL_DEBUG_SYMBOLS=1 \
   -DWERROR=0 \
@@ -175,9 +180,12 @@ cmake -S . -B build -G Ninja \
 
 # Fail closed if a Rust feature was dropped at configure time (a missing
 # submodule or toolchain makes cmake skip it with only a STATUS message).
-for f in USE_PRQL USE_SKIM USE_POLYGLOT USE_DELTA_KERNEL_RS USE_CHDIG USE_WASMTIME; do
+for f in USE_PRQL USE_SKIM USE_POLYGLOT USE_CHDIG USE_WASMTIME; do
   grep -q "^#define $f 1$" build/includes/configs/config.h || { echo "$f is not enabled" >&2; exit 1; }
 done
+if grep -q "^#define USE_DELTA_KERNEL_RS 1$" build/includes/configs/config.h; then
+  echo "USE_DELTA_KERNEL_RS is enabled (see ENABLE_DELTA_KERNEL_RS above)" >&2; exit 1
+fi
 
 ninja -C build -j "$jobs" clickhouse
 

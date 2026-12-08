@@ -167,7 +167,8 @@ let commit = "e082e00958a4ed09ed98e5fd9b127e90d5273a01" in
         ],
       } | Test,
     # The Rust features actually run, not just link.
-    #  * build_options: Delta Lake and wasmtime were compiled in.
+    #  * build_options: wasmtime was compiled in, and Delta Lake was not
+    #    (build.sh says why).
     #  * PRQL: a PRQL query compiles to SQL and returns computed rows.
     #  * wasmtime: a WebAssembly UDF (upstream's own is_prime test module,
     #    tests/queries/0_stateless/03206_wasm_module_manage.sql) is loaded and
@@ -187,7 +188,7 @@ let commit = "e082e00958a4ed09ed98e5fd9b127e90d5273a01" in
               ch=/usr/bin/clickhouse
               out=$($ch local -q "SELECT groupArray(value) FROM (SELECT value FROM system.build_options WHERE name IN ('USE_DELTA_KERNEL_RS', 'USE_WASMTIME') ORDER BY name)")
               echo "build_options: $out"
-              test "$out" = "['1','1']"
+              case "$out" in "['1']"|"['0','1']") ;; *) exit 1 ;; esac
               out=$($ch local -q "SET allow_experimental_prql_dialect = 1; SET dialect = 'prql'; from system.one | derive { a = 2, b = 3 } | select { s = a + b }")
               echo "prql: $out"
               test "$out" = 5
