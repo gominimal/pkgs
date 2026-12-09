@@ -8,7 +8,7 @@ let ca-certificates = import "../ca-certificates/build.ncl" in
 let git = import "../git/build.ncl" in
 let node-lts = import "../node-lts/build.ncl" in
 
-let version = "0.9.21" in
+let version = "0.9.22" in
 {
   name = "capy",
   build_deps = [
@@ -18,7 +18,7 @@ let version = "0.9.21" in
     # into this registry.
     {
       url = "https://github.com/capysc/capy-cli/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "4731a92fa18e76ec4e2b1636d0fbbeca9ada0d37781a3d02f1e860c666759f34",
+      sha256 = "7f752030528a0c98d8ceb8be7a0e24a3a0a5d7e54561c602a99e8dbc460af340",
       extract = true,
       strip_prefix = "capy-cli-%{version}",
     } | Source,
