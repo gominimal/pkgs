@@ -19,8 +19,8 @@ let gcc = import "../gcc/build.ncl" in
 # under it, and it is the package's upstream_version, because llama.cpp's
 # advisories are written in builds. For a build with no stable release name, the
 # two are the same. pkgmgr moves both.
-let version = "1.1.0" in
-let build_num = "b12774" in
+let version = "1.1.1" in
+let build_num = "b12977" in
 {
   name = "llama.cpp",
   build_deps = [
@@ -38,7 +38,7 @@ let build_num = "b12774" in
     { file = "ui-THIRD-PARTY-NOTICES" } | Local,
     {
       url = "gs://minimal-staging-archives/ggml-org/llama.cpp/%{version}.tar.gz",
-      sha256 = "370603b8d973f4c02cd68ff2b815859c0f71878a57075cf2758015ceb7fc7990",
+      sha256 = "fc070bab744397dba8bff7caf1b14346ff6305418da6a456ac5b74e293e4ed7b",
       extract = true,
       strip_prefix = "llama.cpp-%{version}",
     } | Source,
@@ -49,7 +49,7 @@ let build_num = "b12774" in
       # ui/apps/chat/dist so the build doesn't fetch the moving `latest` UI.
       # Bump with `build_num`.
       url = "gs://minimal-staging-archives/ggml-org/llama-ui/%{build_num}-dist.tar.gz",
-      sha256 = "86deb1840ffa60e1b0d43d1e2efddbd08a0993693b9c9a0d80254bfc8ab6fad0",
+      sha256 = "854a2ba30cb0f650c493ba1bac2e326047a5a3beeef8e1b2580f0a32ce5d2b1a",
       extract = false,
     } | Source,
     base,

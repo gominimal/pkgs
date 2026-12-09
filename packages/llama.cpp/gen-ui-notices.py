@@ -32,8 +32,10 @@ are read.
 
 Where the UI lives. Between b12359 and b12640 it moved to ui/: the app (Llama
 Chat) in ui/apps/chat, and two libraries it compiles from source rather than
-installing, Llama UI (ui/lib/ui, its src/lib) and Llama Voice (ui/lib/voice,
-its src). The app's vite config resolves every bare import of those library
+installing: every ui/lib/* library (Llama UI's src/lib, and the src of the
+others: voice, harness, huggingface). Each such library goes in both
+SRC_TREES and WORKSPACE below; a bump that adds one under ui/lib/ must add it
+to both. The app's vite config resolves every bare import of those library
 sources from the APP's node_modules (ui/apps/chat/scripts/llama-ui.js), so
 ui/apps/chat/package-lock.json is the one lock that says what is bundled; the
 libraries' own locks are for their standalone dev builds and are not read.
@@ -42,10 +44,10 @@ Before that the app was tools/ui; this script handles only the ui/ layout.
 Which packages count as bundled. The app lists every dependency, runtime or
 not, under devDependencies (the SvelteKit convention: the app is bundled, never
 installed), so the lock's `dev` flag says nothing. Instead the roots are the
-bare specifiers that the app's src, Llama UI's src/lib and Llama Voice's src
+bare specifiers that the app's src and each ui/lib/* library's src
 import for their value (`import type`, *.d.ts, tests and stories are skipped;
-CSS @import/@plugin/@use count; the workspace's own @ggml-org/llama-ui and
-@ggml-org/llama-voice, which vite aliases to those sources, are not packages),
+CSS @import/@plugin/@use count; the workspace's own @ggml-org/llama-*
+libraries, which vite aliases to those sources, are not packages),
 plus the workbox modules the dist's service worker reports
 (`workbox:<module>:`), if it is a workbox one.
 From the roots the closure follows dependencies, optionalDependencies and
@@ -143,12 +145,23 @@ IMPORT_RE = re.compile(
 WORKBOX_RE = re.compile(rb"workbox:([a-z-]+):")
 # Paths under ui/ in the llama.cpp source.
 APP = "apps/chat/"
-# lib/harness (Llama Harness, the agent loop + OpenAI client) joined at b12774;
-# like voice, the app compiles it from source.
-SRC_TREES = (APP + "src/", "lib/ui/src/lib/", "lib/voice/src/", "lib/harness/src/")
+# Every ui/lib/* library the app compiles from source goes in both SRC_TREES
+# (its sources are scanned for imports) and WORKSPACE (its package name is not
+# an npm dependency).
+SRC_TREES = (
+    APP + "src/",
+    "lib/ui/src/lib/",
+    "lib/voice/src/",
+    "lib/harness/src/",
+    "lib/huggingface/src/",
+)
 VENDORS = APP + "src/lib/vendors/"
-# The workspace's own libraries, compiled from SRC_TREES (vite aliases).
-WORKSPACE = {"@ggml-org/llama-ui", "@ggml-org/llama-voice", "@ggml-org/llama-harness"}
+WORKSPACE = {
+    "@ggml-org/llama-ui",
+    "@ggml-org/llama-voice",
+    "@ggml-org/llama-harness",
+    "@ggml-org/llama-huggingface",
+}
 # Bare-specifier aliases in ui/apps/chat/vite.config.ts, to the package they name.
 ALIASES = {"katex-fonts": "katex"}
 SEP = "=" * 79
