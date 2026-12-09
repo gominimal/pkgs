@@ -53,7 +53,8 @@ let version = "6.12.1" in
       # peels to 5af1a37e31a869cd6eb8a73d82e2c71a450e6634, Wolfi's expected-commit,
       # and the tree equals download.qt.io's qtbase-everywhere-src-6.12.1.tar.xz
       # except for that tarball's .release-timestamp.
-      url = "https://github.com/qt/qtbase/archive/refs/tags/v%{version}.tar.gz",
+      # Mirror of https://github.com/qt/qtbase/archive/refs/tags/v6.12.1.tar.gz (same sha256).
+      url = "gs://minimal-staging-archives/qt/qtbase/v%{version}.tar.gz",
       sha256 = "70407e008298e9c5f2be993bc380ee7753774ed206aab31cf727d0e3c6dbe380",
       extract = true,
       strip_prefix = "qtbase-%{version}",
@@ -251,7 +252,10 @@ let version = "6.12.1" in
       # The importer emitted source_provenance 'GithubRepo qt/qtbase. github.com/qt
       # is Qt's own mirror of code.qt.io, but AGENTS.md's mirror exception is a
       # closed list (glib, libxml2, libxslt), so it is left out here.
-      # TODO: REVIEWER: add qt6-* to that exception (same tags/SHAs; verified for
-      # v6.12.1) if pkgmgr's version check or advisory matching needs it.
+      # Version checks go through repology's "qt" project (all Qt modules share
+      # one version). pkgmgr's custom URL+regex tier (version_check_url /
+      # version_check_regex) would read download.qt.io/official_releases/qt/, but
+      # minimal's Attrs contract is closed and has no such attrs.
+      repology_project = "qt",
     } | Attrs,
 } | BuildSpec

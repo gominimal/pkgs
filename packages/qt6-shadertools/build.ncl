@@ -20,9 +20,9 @@ let version = "6.12.1" in
   build_deps = [
     { file = "build.sh" } | Local,
     {
-      # TODO: REVIEWER: upstream URL, not yet mirrored to gs://minimal-staging-archives.
-      # sha256 matches download.qt.io's published .sha256 for this file.
-      url = "https://download.qt.io/official_releases/qt/6.12/%{version}/submodules/qtshadertools-everywhere-src-%{version}.tar.xz",
+      # Mirror of https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtshadertools-everywhere-src-6.12.1.tar.xz
+      # (same sha256, which matches download.qt.io's published .sha256).
+      url = "gs://minimal-staging-archives/qtshadertools-everywhere-src-%{version}.tar.xz",
       sha256 = "f8c5b9c91eca0927198918c537d1b4d515f96dc9a3b178a88a1ff1d2f85c7877",
       extract = true,
       strip_prefix = "qtshadertools-everywhere-src-%{version}",
@@ -90,10 +90,12 @@ let version = "6.12.1" in
       # REUSE headers: QtShaderTools "... LGPL-3.0-only OR GPL-2.0-only OR
       # GPL-3.0-only", qsb "GPL-3.0-only WITH Qt-GPL-exception-1.0" (commercial
       # alternative dropped). Bundled, per src/3rdparty/*/qt_attribution.json:
-      # glslang "BSD-3-Clause AND LicenseRef-MIT-Khronos-old AND Apache-2.0 AND
+      # glslang "BSD-3-Clause AND LicenseRef-MIT-Khronos-old (= SPDX MIT-Khronos-old) AND Apache-2.0 AND
       # GPL-3.0-or-later WITH Bison-exception-2.2 AND AML-glslang", SPIRV-Cross
       # "Apache-2.0 AND LicenseRef-MIT-Khronos-old".
-      # TODO: REVIEWER: the LicenseRef/AML parts are not in this expression.
-      license_spdx = "(LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND GPL-3.0-only WITH Qt-GPL-exception-1.0 AND BSD-3-Clause AND Apache-2.0 AND GPL-3.0-or-later WITH Bison-exception-2.2",
+      license_spdx = "(LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND GPL-3.0-only WITH Qt-GPL-exception-1.0 AND BSD-3-Clause AND Apache-2.0 AND MIT-Khronos-old AND GPL-3.0-or-later WITH Bison-exception-2.2 AND AML-glslang",
+      # Version checks: repology's "qt" project (all Qt modules share one version);
+      # version_check_url/_regex are not attrs minimal's closed Attrs contract has.
+      repology_project = "qt",
     } | Attrs,
 } | BuildSpec

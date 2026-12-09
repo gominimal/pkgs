@@ -7,6 +7,8 @@ let ninja = import "../ninja/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
 let python = import "../python/build.ncl" in
 let qt6-shadertools = import "../qt6-shadertools/build.ncl" in
+let fontconfig = import "../fontconfig/build.ncl" in
+let liberation-fonts = import "../liberation-fonts/build.ncl" in
 let xorgproto = import "../xorgproto/build.ncl" in
 
 let gcc = import "../gcc/build.ncl" in
@@ -25,9 +27,9 @@ let version = "6.12.1" in
   build_deps = [
     { file = "build.sh" } | Local,
     {
-      # TODO: REVIEWER: upstream URL, not yet mirrored to gs://minimal-staging-archives.
-      # sha256 matches download.qt.io's published .sha256 for this file.
-      url = "https://download.qt.io/official_releases/qt/6.12/%{version}/submodules/qtdeclarative-everywhere-src-%{version}.tar.xz",
+      # Mirror of https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtdeclarative-everywhere-src-6.12.1.tar.xz
+      # (same sha256, which matches download.qt.io's published .sha256).
+      url = "gs://minimal-staging-archives/qtdeclarative-everywhere-src-%{version}.tar.xz",
       sha256 = "91853e52d7ba958bfd85ea46b5efcf4a3b28b02e7bcd0e7c97a7b797ed6d1ecc",
       extract = true,
       strip_prefix = "qtdeclarative-everywhere-src-%{version}",
@@ -82,18 +84,21 @@ let version = "6.12.1" in
     # and Qt.labs.settings (a Settings element), lays out a Basic Button, and
     # quits itself from a Timer after printing a marker. Headless: offscreen
     # platform + QtQuick's software scene graph. A missing module, plugin or
-    # library fails the import, so the marker never prints.
+    # library fails the import, so the marker never prints. The fonts line
+    # requires fontconfig to resolve a real font (Liberation Sans) for Qt; the
+    # fonts are test_deps only: a desktop box picks its own, so none is a
+    # runtime_dep.
     qml_offscreen =
       {
         class = 'Standalone,
-        test_deps = [bash-bootstrap],
+        test_deps = [bash-bootstrap, fontconfig, liberation-fonts],
         cmds = [
           [
             "/usr/bin/bash",
             "-c",
             m%%"
               set -e
-              export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software XDG_CONFIG_HOME="$PWD" HOME="$PWD"
+              export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software XDG_CONFIG_HOME="$PWD" XDG_CACHE_HOME="$PWD" HOME="$PWD"
               printf '%s\n' \
                 'import QtQuick' \
                 'import QtQuick.Controls.Basic' \
@@ -113,6 +118,8 @@ let version = "6.12.1" in
                 '        interval: 100; running: true' \
                 '        onTriggered: {' \
                 '            console.log("qml-marker-ok " + settings.runs + " " + (button.width > 0));' \
+                '            const fams = Qt.fontFamilies();' \
+                '            console.log("qml-fonts " + fams.length + " liberation=" + (fams.indexOf("Liberation Sans") >= 0));' \
                 '            Qt.quit();' \
                 '        }' \
                 '    }' \
@@ -121,6 +128,8 @@ let version = "6.12.1" in
               out=$(/usr/lib/qt6/bin/qml main.qml 2>&1) || { echo "$out"; exit 3; }
               echo "$out"
               [[ $out == *"qml-marker-ok 7 true"* ]]
+              [[ $out == *"liberation=true"* ]]
+              n=${out#*qml-fonts }; n=${n%% *}; (( n > 0 ))
             "%%
           ],
         ],
@@ -182,5 +191,8 @@ let version = "6.12.1" in
       # tools), the tools "... OR GPL-3.0-only WITH Qt-GPL-exception-1.0" (110),
       # build system BSD-3-Clause; the commercial alternative is dropped.
       license_spdx = "(LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND GPL-3.0-only WITH Qt-GPL-exception-1.0 AND BSD-3-Clause",
+      # Version checks: repology's "qt" project (all Qt modules share one version);
+      # version_check_url/_regex are not attrs minimal's closed Attrs contract has.
+      repology_project = "qt",
     } | Attrs,
 } | BuildSpec
