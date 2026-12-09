@@ -398,10 +398,12 @@ hold:
 This covers `source_provenance` only. Where the build fetches its `Source` from is a separate choice: libxml2
 and libxslt fetch the mirror's tag archives, glib a staging copy of GNOME's release tarball.
 
-Say so in a comment beside the provenance block. The packages using this exception are `glib`, `libxml2` and
-`libxslt`; adding a fourth means adding it to this list in the same PR. The exception ends when
+Say so in a comment beside the provenance block. The packages using this exception are `glib`, `libxml2`,
+`libxslt`, and Qt's `qt6-base`, `qt6-shadertools` and `qt6-declarative` (Qt develops on its own Gerrit,
+codereview.qt-project.org, which has no provenance category, and mirrors to `github.com/qt`); adding another
+means adding it to this list in the same PR. The exception ends when
 minimal-supply-chain's GitLab path also consults the curated CPE identity (gominimal/pkgmgr-rs#1029): then
-move all three to `'Gitlab` with `host = "gitlab.gnome.org"`.
+move the three GNOME packages to `'Gitlab` with `host = "gitlab.gnome.org"`.
 
 
 ### Other fields
