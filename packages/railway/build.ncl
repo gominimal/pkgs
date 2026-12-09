@@ -7,7 +7,7 @@ let toolchain = import "../toolchain/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "5.78.0" in
+let version = "5.79.0" in
 {
   name = "railway",
   build_deps = [
@@ -22,7 +22,7 @@ let version = "5.78.0" in
     { file = "cve-2026-111943-webpki-lock.patch" } | Local,
     {
       url = "gs://minimal-staging-archives/railwayapp/cli/v%{version}.tar.gz",
-      sha256 = "f5ba3246b174d4a8f0da62660762540d67201fc80cc5f28099fc44aa6bbba063",
+      sha256 = "5de17cb860d203dda47d5eb923ec74fe305382f8a61f26f4172f2973452a536b",
       extract = true,
       strip_prefix = "cli-%{version}",
     } | Source,
