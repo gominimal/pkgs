@@ -1,0 +1,182 @@
+let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
+let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
+let base = import "../base/build.ncl" in
+let toolchain = import "../toolchain/build.ncl" in
+let cmake = import "../cmake/build.ncl" in
+let ninja = import "../ninja/build.ncl" in
+let pkgconf = import "../pkgconf/build.ncl" in
+let python = import "../python/build.ncl" in
+let qt6-shadertools = import "../qt6-shadertools/build.ncl" in
+let xorgproto = import "../xorgproto/build.ncl" in
+
+let gcc = import "../gcc/build.ncl" in
+let glibc = import "../glibc/build.ncl" in
+let qt6-base = import "../qt6-base/build.ncl" in
+
+# qtdeclarative: QtQml, QmlModels, QmlWorkerScript, Quick, QuickTemplates2,
+# QuickControls2 (all styles, Basic included), QuickLayouts, QuickDialogs2,
+# Qt.labs.settings, QuickTest, and the tools CXX-Qt and QML apps build with
+# (qmlcachegen, qmltyperegistrar, qmlimportscanner) plus qml, qmllint,
+# qmlformat. qsb (qt6-shadertools) bakes QtQuick's shaders at build time;
+# python generates the bundled YARR regexp tables.
+let version = "6.12.1" in
+{
+  name = "qt6-declarative",
+  build_deps = [
+    { file = "build.sh" } | Local,
+    {
+      # TODO: REVIEWER: upstream URL, not yet mirrored to gs://minimal-staging-archives.
+      # sha256 matches download.qt.io's published .sha256 for this file.
+      url = "https://download.qt.io/official_releases/qt/6.12/%{version}/submodules/qtdeclarative-everywhere-src-%{version}.tar.xz",
+      sha256 = "91853e52d7ba958bfd85ea46b5efcf4a3b28b02e7bcd0e7c97a7b797ed6d1ecc",
+      extract = true,
+      strip_prefix = "qtdeclarative-everywhere-src-%{version}",
+    } | Source,
+    base,
+    toolchain,
+    cmake,
+    ninja,
+    pkgconf,
+    python,
+    qt6-shadertools,
+    xorgproto,
+  ],
+  runtime_deps = [
+    qt6-base,
+    glibc,
+    subsetOf gcc ["libgcc", "libstdcpp"],
+  ],
+
+  cmd = "./build.sh",
+  build_args = { include version },
+
+  outputs = {
+    # runtime
+    libs = { glob = "usr/lib/libQt6*.so*" } | OutputLib,
+    plugins = { glob = "usr/lib/qt6/plugins/**" } | OutputLib,
+    # QML modules: qmldir, .qml, .qmltypes and the module plugins (.so)
+    qml = { glob = "usr/lib/qt6/qml/**", allow_executable = true } | OutputData,
+    qml_plugins = { glob = "usr/lib/qt6/qml/**/*.so" } | OutputLib,
+    # development
+    staticlibs = { glob = "usr/lib/libQt6*.a" } | OutputLib,
+    # object library (resources) that the static QmlTypeRegistrar's CMake target links
+    objects = { glob = "usr/lib/objects-*/**" } | OutputLib,
+    prls = { glob = "usr/lib/libQt6*.prl" } | OutputData,
+    includes = { glob = "usr/include/qt6/**" } | OutputData,
+    cmake_data = { glob = "usr/lib/cmake/**" } | OutputData,
+    pkgconfigs = { glob = "usr/lib/pkgconfig/*.pc" } | OutputData,
+    mkspecs = { glob = "usr/lib/qt6/mkspecs/**" } | OutputData,
+    metatypes = { glob = "usr/lib/qt6/metatypes/**" } | OutputData,
+    modules = { glob = "usr/lib/qt6/modules/**" } | OutputData,
+    tools = { glob = "usr/lib/qt6/bin/*" } | OutputBin,
+    libexec = { glob = "usr/lib/qt6/libexec/*" } | OutputBin,
+    qml6 = { glob = "usr/bin/qml6" } | OutputBin,
+    qmleasing6 = { glob = "usr/bin/qmleasing6" } | OutputBin,
+    qmlpreview6 = { glob = "usr/bin/qmlpreview6" } | OutputBin,
+    qmlscene6 = { glob = "usr/bin/qmlscene6" } | OutputBin,
+  },
+
+  tests = {
+    # The "safe install check" shape: the qml runtime loads a Window that
+    # imports QtQuick, QtQuick.Controls.Basic, QtQuick.Layouts, QtQuick.Window
+    # and Qt.labs.settings (a Settings element), lays out a Basic Button, and
+    # quits itself from a Timer after printing a marker. Headless: offscreen
+    # platform + QtQuick's software scene graph. A missing module, plugin or
+    # library fails the import, so the marker never prints.
+    qml_offscreen =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap],
+        cmds = [
+          [
+            "/usr/bin/bash",
+            "-c",
+            m%%"
+              set -e
+              export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software XDG_CONFIG_HOME="$PWD" HOME="$PWD"
+              printf '%s\n' \
+                'import QtQuick' \
+                'import QtQuick.Controls.Basic' \
+                'import QtQuick.Layouts' \
+                'import QtQuick.Window' \
+                'import Qt.labs.settings' \
+                '' \
+                'Window {' \
+                '    width: 200; height: 100; visible: true' \
+                '    Settings { id: settings; property int runs: 7 }' \
+                '    ColumnLayout {' \
+                '        anchors.fill: parent' \
+                '        Button { id: button; text: "ok"; Layout.fillWidth: true }' \
+                '        Label { text: "runs " + settings.runs }' \
+                '    }' \
+                '    Timer {' \
+                '        interval: 100; running: true' \
+                '        onTriggered: {' \
+                '            console.log("qml-marker-ok " + settings.runs + " " + (button.width > 0));' \
+                '            Qt.quit();' \
+                '        }' \
+                '    }' \
+                '}' \
+                > main.qml
+              out=$(/usr/lib/qt6/bin/qml main.qml 2>&1) || { echo "$out"; exit 3; }
+              echo "$out"
+              [[ $out == *"qml-marker-ok 7 true"* ]]
+            "%%
+          ],
+        ],
+      } | Test,
+    # Negative control for the test above: a bogus import must fail to load
+    # and say which module is missing.
+    qml_bogus_import_fails =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap],
+        cmds = [
+          [
+            "/usr/bin/bash",
+            "-c",
+            m%%"
+              export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software HOME="$PWD"
+              printf '%s\n' 'import QtQuick' 'import QtQuick.DoesNotExist' 'Item { Component.onCompleted: { console.log("qml-marker-ok"); Qt.quit() } }' > bad.qml
+              if out=$(/usr/lib/qt6/bin/qml bad.qml 2>&1); then echo "$out"; exit 7; fi
+              echo "$out"
+              [[ $out != *"qml-marker-ok"* ]] && [[ $out == *"QtQuick.DoesNotExist"* ]]
+            "%%
+          ],
+        ],
+      } | Test,
+    # The build-time tools a CXX-Qt / qt_add_qml_module build runs: qmlcachegen
+    # compiles a QML file to C++, qmltyperegistrar and qmlimportscanner run,
+    # qmlformat parses, and qmake reports the QML import dir they all use.
+    qml_tools =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap],
+        cmds = [
+          [
+            "/usr/bin/bash",
+            "-c",
+            m%%"
+              set -e
+              [ "$(/usr/bin/qmake6 -query QT_INSTALL_QML)" = /usr/lib/qt6/qml ]
+              [ -f /usr/lib/qt6/qml/QtQuick/Controls/Basic/qmldir ]
+              [ -f /usr/lib/qt6/qml/Qt/labs/settings/qmldir ]
+              printf '%s\n' 'import QtQuick' 'Item { property int answer: 42 }' > T.qml
+              /usr/lib/qt6/libexec/qmlcachegen --resource-path /T.qml -o T_qml.cpp T.qml
+              [ -s T_qml.cpp ]
+              /usr/lib/qt6/libexec/qmltyperegistrar --help > /dev/null
+              /usr/lib/qt6/libexec/qmlimportscanner -qmlFiles T.qml -importPath /usr/lib/qt6/qml > imports.json
+              [ -s imports.json ]
+              /usr/lib/qt6/bin/qmlformat T.qml > /dev/null
+            "%%
+          ],
+        ],
+      } | Test,
+  },
+
+  attrs =
+    {
+      upstream_version = version,
+      license_spdx = "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+    } | Attrs,
+} | BuildSpec
