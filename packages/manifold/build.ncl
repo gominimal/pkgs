@@ -10,14 +10,14 @@ let glibc = import "../glibc/build.ncl" in
 let clipper2 = import "../clipper2/build.ncl" in
 let onetbb = import "../onetbb/build.ncl" in
 
-let version = "3.5.5" in
+let version = "4.0.0" in
 {
   name = "manifold",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/elalish/manifold/manifold-%{version}.tar.gz",
-      sha256 = "5b5bb677e819a73a7b4ac96bbf95d35120b2fc324bb22446a6b717a30bca82c0",
+      sha256 = "97d9086a644211ae4baca6e4e4fd48ad4aea0450c8e704f058a98b6350457da2",
       extract = true,
       strip_prefix = "manifold-%{version}",
     } | Source,
