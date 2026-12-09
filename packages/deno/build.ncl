@@ -10,7 +10,7 @@ let gcc = import "../gcc/build.ncl" in
 let python = import "../python/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
 
-let version = "2.9.8" in
+let version = "2.9.9" in
 {
   name = "deno",
   build_deps = [
@@ -19,12 +19,12 @@ let version = "2.9.8" in
       { arch = 'Amd64, .. } =>
         {
           url = "https://github.com/denoland/deno/releases/download/v%{version}/deno-x86_64-unknown-linux-gnu.zip",
-          sha256 = "e890975bc2549807bbcc0b584ffafda72cc7c93349dd99c80483dd784f6c4609",
+          sha256 = "96d071a7efe3104f3aab665ea4cfd7be8268a9b0e1ecdb4648b0108da91dd909",
         } | Source,
       { arch = 'Arm64, .. } =>
         {
           url = "https://github.com/denoland/deno/releases/download/v%{version}/deno-aarch64-unknown-linux-gnu.zip",
-          sha256 = "d49596c20b9788cf8f5d8ddf644103d4bde56ed239753f0bdb92ba9361d51905",
+          sha256 = "038787cef2029b4c8260abfea17bbfd7b7af2d62e023d4d629d0006848c36df1",
         } | Source,
     } target,
     base,
