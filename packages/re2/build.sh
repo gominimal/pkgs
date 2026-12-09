@@ -1,5 +1,5 @@
 #!/bin/sh
-# Imported from Wolfi `re2` (2025-11-05, cmake) by pkgmgr import-wolfi.
+# Imported from Wolfi `re2` (2026-12-08, cmake) by pkgmgr import-wolfi.
 # CMAKE_INSTALL_LIBDIR=lib so the installed .pc + cmake export reference usr/lib
 # (GNUInstallDirs defaults to lib64 on 64-bit → a find_package(re2) FATAL_ERROR).
 set -eu
