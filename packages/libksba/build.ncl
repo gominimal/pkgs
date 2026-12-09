@@ -22,7 +22,7 @@ let glibc = import "../glibc/build.ncl" in
 let gettext = import "../gettext/build.ncl" in
 let bison = import "../bison/build.ncl" in
 let libgpg-error = import "../libgpg-error/build.ncl" in
-let version = "1.9.1" in
+let version = "1.9.2" in
 {
   name = "libksba",
   build_deps = [
@@ -43,7 +43,7 @@ let version = "1.9.1" in
     libgpg-error,
     {
       url = "https://github.com/gpg/libksba/archive/refs/tags/libksba-%{version}.tar.gz",
-      sha256 = "2e5c47825b6d44f26bd0c97061a5cdd686c75bf5f820c7d989d9d40669d4c4ae",
+      sha256 = "614bab5b79e6a5aff815622685af206a8b91f870ab2823065fc25604c67bb780",
       extract = true,
       strip_prefix = "libksba-libksba-%{version}",
     } | Source,
