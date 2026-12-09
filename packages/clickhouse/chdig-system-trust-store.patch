@@ -1,0 +1,41 @@
+--- a/src/connecting_stream.rs
++++ b/src/connecting_stream.rs
+@@ -293,12 +293,33 @@
+                         .dangerous()
+                         .with_custom_certificate_verifier(Arc::new(DummyTlsVerifier))
+                 } else {
++                    // Minimal: trust the system store, not the roots compiled in
++                    // from webpki-roots, so a CA distrusted in ca-certificates is
++                    // distrusted here too. $SSL_CERT_FILE overrides the path, as
++                    // it does for OpenSSL. Without a store and without
++                    // ca_certificate there is nothing to verify against: fail.
+                     let mut cert_store = RootCertStore::empty();
+-                    cert_store.extend(
+-                        webpki_roots::TLS_SERVER_ROOTS
+-                            .iter()
+-                            .cloned()
+-                    );
++                    let system_store = std::env::var_os("SSL_CERT_FILE")
++                        .map(std::path::PathBuf::from)
++                        .unwrap_or_else(|| std::path::PathBuf::from("/etc/ssl/cert.pem"));
++                    let loaded = match std::fs::read(&system_store) {
++                        Ok(pem) => {
++                            let certs = <CertificateDer<'static> as rustls::pki_types::pem::PemObject>::pem_slice_iter(&pem)
++                                .filter_map(|certificate| certificate.ok());
++                            cert_store.add_parsable_certificates(certs).0
++                        }
++                        Err(_) => 0,
++                    };
++                    if loaded == 0 && options.ca_certificate.is_none() {
++                        let err = io::Error::new(
++                            io::ErrorKind::NotFound,
++                            format!(
++                                "No trusted certificates in {} (install ca-certificates, or set ca_certificate).",
++                                system_store.display()
++                            ),
++                        );
++                        return Self { state: State::tcp_err(err) };
++                    }
+                     if let Some(certificates) = options.ca_certificate.clone() {
+                         for certificate in
+                             Into::<Vec<rustls::pki_types::CertificateDer<'static>>>::into(
