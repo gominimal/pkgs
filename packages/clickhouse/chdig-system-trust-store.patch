@@ -30,7 +30,7 @@
 +                        let err = io::Error::new(
 +                            io::ErrorKind::NotFound,
 +                            format!(
-+                                "No trusted certificates in {} (install ca-certificates, or set ca_certificate).",
++                                "No CA certificates could be read from {}. Point SSL_CERT_FILE at a PEM bundle, or add ca_certificate=<file> to --url.",
 +                                system_store.display()
 +                            ),
 +                        );

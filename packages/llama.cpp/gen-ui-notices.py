@@ -31,11 +31,12 @@ only its top-level LICENSE*/LICENCE*/COPYING*/NOTICE* files and package.json
 are read.
 
 Where the UI lives. Between b12359 and b12640 it moved to ui/: the app (Llama
-Chat) in ui/apps/chat, and two libraries it compiles from source rather than
-installing: every ui/lib/* library (Llama UI's src/lib, and the src of the
-others: voice, harness, huggingface). Each such library goes in both
-SRC_TREES and WORKSPACE below; a bump that adds one under ui/lib/ must add it
-to both. The app's vite config resolves every bare import of those library
+Chat) in ui/apps/chat, and the ui/lib/* libraries it compiles from source
+rather than installing (Llama UI's src/lib, and the src of the others: voice,
+harness, huggingface). Each such library goes in both SRC_TREES and WORKSPACE
+below, or in NOT_BUNDLED with the reason it is not compiled in; load_src dies
+on a ui/lib/<name>/ in neither, on a package name WORKSPACE lacks, and on a
+bundled source that imports a NOT_BUNDLED package. The app's vite config resolves every bare import of those library
 sources from the APP's node_modules (ui/apps/chat/scripts/llama-ui.js), so
 ui/apps/chat/package-lock.json is the one lock that says what is bundled; the
 libraries' own locks are for their standalone dev builds and are not read.
@@ -155,6 +156,14 @@ SRC_TREES = (
     "lib/harness/src/",
     "lib/huggingface/src/",
 )
+# ui/lib/* libraries that are not compiled into the app, each with the reason.
+# load_src dies on any other ui/lib/<name>/ missing from SRC_TREES, and on a
+# bundled source that imports one of these packages after all.
+NOT_BUNDLED = {
+    # Playwright scripts that record demo videos for pull requests and docs;
+    # imported only by ui/apps/chat/demo/, which is outside the app's src.
+    "demo": "@ggml-org/llama-demo",
+}
 VENDORS = APP + "src/lib/vendors/"
 WORKSPACE = {
     "@ggml-org/llama-ui",
@@ -232,11 +241,17 @@ def load_src(path, version):
     lock = pkg = None
     src, vendors = {}, {}
     seen_trees = set()
+    libs = {}  # ui/lib/<name>/ -> its package.json name (None until read)
     with tarfile.open(path, "r:gz") as tf:
         for m in tf:
             if not m.isfile() or not m.name.startswith(prefix):
                 continue
             rel = m.name[len(prefix):]
+            parts = rel.split("/")
+            if parts[0] == "lib" and len(parts) > 2:
+                libs.setdefault(parts[1], None)
+                if len(parts) == 3 and parts[2] == "package.json":
+                    libs[parts[1]] = json.loads(tf.extractfile(m).read()).get("name")
             if rel == APP + "package-lock.json":
                 lock = tf.extractfile(m).read()
             elif rel == APP + "package.json":
@@ -257,6 +272,19 @@ def load_src(path, version):
     for tree in SRC_TREES:
         if tree not in seen_trees:
             die("ui/%s is missing from the source tarball: has the UI layout changed?" % tree)
+    for name, pkg_name in sorted(libs.items()):
+        if name in NOT_BUNDLED:
+            if pkg_name != NOT_BUNDLED[name]:
+                die("ui/lib/%s/package.json names %r, NOT_BUNDLED says %r" % (name, pkg_name, NOT_BUNDLED[name]))
+            continue
+        if not any(t.startswith("lib/%s/" % name) for t in SRC_TREES):
+            die("ui/lib/%s/ is not in SRC_TREES: add its source tree there and its package name to WORKSPACE, or list it in NOT_BUNDLED with the reason" % name)
+        if pkg_name not in WORKSPACE:
+            die("ui/lib/%s/package.json names %r, which is not in WORKSPACE" % (name, pkg_name))
+    for rel, data in sorted(src.items()):
+        for pkg_name in NOT_BUNDLED.values():
+            if pkg_name.encode() in data:
+                die("ui/%s refers to %s, which NOT_BUNDLED says the app does not compile in" % (rel, pkg_name))
     return lock, json.loads(pkg), src, vendors
 
 
