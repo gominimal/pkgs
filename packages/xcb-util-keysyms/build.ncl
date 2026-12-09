@@ -18,8 +18,9 @@ let version = "0.4.1" in
   build_deps = [
     { file = "build.sh" } | Local,
     {
-      # TODO: REVIEWER: upstream URL, not yet mirrored to gs://minimal-staging-archives.
-      url = "https://xorg.freedesktop.org/archive/individual/lib/xcb-util-keysyms-%{version}.tar.xz",
+      # Mirror of https://xorg.freedesktop.org/archive/individual/lib/xcb-util-keysyms-0.4.1.tar.xz
+      # (same sha256; its .sig verifies against Alan Coopersmith's key, see the PR).
+      url = "gs://minimal-staging-archives/xcb-util-keysyms-%{version}.tar.xz",
       sha256 = "7c260a5294412aed429df1da2f8afd3bd07b7cba3fec772fba15a613a6d5c638",
       extract = true,
       strip_prefix = "xcb-util-keysyms-%{version}",
@@ -46,7 +47,15 @@ let version = "0.4.1" in
   attrs =
     {
       upstream_version = version,
-      license_spdx = "MIT",
+      # COPYING, by text: X11 (MIT plus the "Except as contained in this notice"
+      # advertising clause), with "the names of the authors or their
+      # institutions" for X11's "the name of <holder>"; no SPDX text has that
+      # wording, X11 is the closest match. Not MIT: MIT lacks that clause.
+      license_spdx = "X11",
+      # version checks: pkgmgr's custom URL+regex tier reads version_check_url /
+      # version_check_regex, but minimal's Attrs contract is closed and has no such
+      # attrs, so a build.ncl cannot set them; repology tracks this project by name.
+      repology_project = "xcb-util-keysyms",
     } | Attrs,
 
   tests = {

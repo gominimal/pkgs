@@ -18,8 +18,9 @@ let version = "0.3.10" in
   build_deps = [
     { file = "build.sh" } | Local,
     {
-      # TODO: REVIEWER: upstream URL, not yet mirrored to gs://minimal-staging-archives.
-      url = "https://xorg.freedesktop.org/archive/individual/lib/xcb-util-renderutil-%{version}.tar.xz",
+      # Mirror of https://xorg.freedesktop.org/archive/individual/lib/xcb-util-renderutil-0.3.10.tar.xz
+      # (same sha256; its .sig verifies against Alan Coopersmith's key, see the PR).
+      url = "gs://minimal-staging-archives/xcb-util-renderutil-%{version}.tar.xz",
       sha256 = "3e15d4f0e22d8ddbfbb9f5d77db43eacd7a304029bf25a6166cc63caa96d04ba",
       extract = true,
       strip_prefix = "xcb-util-renderutil-%{version}",
@@ -46,7 +47,15 @@ let version = "0.3.10" in
   attrs =
     {
       upstream_version = version,
-      license_spdx = "MIT",
+      # COPYING, by text: Keith Packard's notice is HPND-sell-variant; the Jamey
+      # Sharp and Ian Osgood notices are X11 (with "the names of the authors or
+      # their institutions" for X11's "the name of <holder>"; no SPDX text has
+      # that wording, X11 is the closest match).
+      license_spdx = "HPND-sell-variant AND X11",
+      # version checks: pkgmgr's custom URL+regex tier reads version_check_url /
+      # version_check_regex, but minimal's Attrs contract is closed and has no such
+      # attrs, so a build.ncl cannot set them; repology tracks this project by name.
+      repology_project = "xcb-util-renderutil",
     } | Attrs,
 
   tests = {

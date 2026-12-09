@@ -19,8 +19,9 @@ let version = "0.4.1" in
   build_deps = [
     { file = "build.sh" } | Local,
     {
-      # TODO: REVIEWER: upstream URL, not yet mirrored to gs://minimal-staging-archives.
-      url = "https://xorg.freedesktop.org/archive/individual/lib/xcb-util-image-%{version}.tar.xz",
+      # Mirror of https://xorg.freedesktop.org/archive/individual/lib/xcb-util-image-0.4.1.tar.xz
+      # (same sha256; its .sig verifies against Alan Coopersmith's key, see the PR).
+      url = "gs://minimal-staging-archives/xcb-util-image-%{version}.tar.xz",
       sha256 = "ccad8ee5dadb1271fd4727ad14d9bd77a64e505608766c4e98267d9aede40d3d",
       extract = true,
       strip_prefix = "xcb-util-image-%{version}",
@@ -48,7 +49,15 @@ let version = "0.4.1" in
   attrs =
     {
       upstream_version = version,
-      license_spdx = "MIT",
+      # COPYING, by text: X11 (MIT plus the "Except as contained in this notice"
+      # advertising clause), with "the names of the authors or their
+      # institutions" for X11's "the name of <holder>"; no SPDX text has that
+      # wording, X11 is the closest match. Not MIT: MIT lacks that clause.
+      license_spdx = "X11",
+      # version checks: pkgmgr's custom URL+regex tier reads version_check_url /
+      # version_check_regex, but minimal's Attrs contract is closed and has no such
+      # attrs, so a build.ncl cannot set them; repology tracks this project by name.
+      repology_project = "xcb-util-image",
     } | Attrs,
 
   tests = {
