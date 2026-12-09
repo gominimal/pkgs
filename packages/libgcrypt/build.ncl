@@ -12,7 +12,7 @@ let pkgconf = import "../pkgconf/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let libgpg-error = import "../libgpg-error/build.ncl" in
-let version = "1.12.4" in
+let version = "1.12.5" in
 {
   name = "libgcrypt",
   build_deps = [
@@ -29,7 +29,7 @@ let version = "1.12.4" in
     libgpg-error,
     {
       url = "https://github.com/gpg/libgcrypt/archive/refs/tags/libgcrypt-%{version}.tar.gz",
-      sha256 = "236c50d0d07743cf57ceafe8e044dfd5d8ff38e4dc04a4313814a97d989dfcc3",
+      sha256 = "48abcf4de4ad53288daf0e032cd10d0a29043bd6c98985129cc998b4af1dd04e",
       extract = true,
       strip_prefix = "libgcrypt-libgcrypt-%{version}",
     } | Source,
