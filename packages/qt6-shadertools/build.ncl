@@ -87,9 +87,13 @@ let version = "6.12.1" in
   attrs =
     {
       upstream_version = version,
-      # Qt's own code; the bundled glslang (BSD-3-Clause and others) and
-      # SPIRV-Cross (Apache-2.0) are listed in src/3rdparty/*/qt_attribution.json.
-      # TODO: REVIEWER: decide whether to fold the bundled licenses into this expression.
-      license_spdx = "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      # REUSE headers: QtShaderTools "... LGPL-3.0-only OR GPL-2.0-only OR
+      # GPL-3.0-only", qsb "GPL-3.0-only WITH Qt-GPL-exception-1.0" (commercial
+      # alternative dropped). Bundled, per src/3rdparty/*/qt_attribution.json:
+      # glslang "BSD-3-Clause AND LicenseRef-MIT-Khronos-old AND Apache-2.0 AND
+      # GPL-3.0-or-later WITH Bison-exception-2.2 AND AML-glslang", SPIRV-Cross
+      # "Apache-2.0 AND LicenseRef-MIT-Khronos-old".
+      # TODO: REVIEWER: the LicenseRef/AML parts are not in this expression.
+      license_spdx = "(LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND GPL-3.0-only WITH Qt-GPL-exception-1.0 AND BSD-3-Clause AND Apache-2.0 AND GPL-3.0-or-later WITH Bison-exception-2.2",
     } | Attrs,
 } | BuildSpec

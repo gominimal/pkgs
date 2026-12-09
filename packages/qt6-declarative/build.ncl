@@ -177,6 +177,10 @@ let version = "6.12.1" in
   attrs =
     {
       upstream_version = version,
-      license_spdx = "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      # REUSE headers: modules "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR
+      # GPL-2.0-only OR GPL-3.0-only" (492 files in src/qml, src/qmlcompiler,
+      # tools), the tools "... OR GPL-3.0-only WITH Qt-GPL-exception-1.0" (110),
+      # build system BSD-3-Clause; the commercial alternative is dropped.
+      license_spdx = "(LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND GPL-3.0-only WITH Qt-GPL-exception-1.0 AND BSD-3-Clause",
     } | Attrs,
 } | BuildSpec
