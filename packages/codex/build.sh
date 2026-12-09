@@ -83,7 +83,7 @@ test -f "$RUSTY_V8_SRC_BINDING_PATH"
 
 # Upstream's release tags set the workspace version in Cargo.toml but leave the
 # workspace members at 0.0.0 in the committed Cargo.lock, so `--locked` refuses it
-# (rust-v0.174.0: 166 members). Let cargo sync the workspace members (and prune what
+# (rust-v0.175.0: 166 members). Let cargo sync the workspace members (and prune what
 # only the dropped members used), then fail closed if any registry or git crate was
 # added or its pinned version or source moved. (v8 loses its git source: it is a path
 # [patch] now.)
