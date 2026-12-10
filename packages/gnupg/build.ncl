@@ -42,10 +42,10 @@ let patch = import "../patch/build.ncl" in
 # the rule never fires and we keep the complete docs.
 #
 # It is also better provenance: gnupg.org publishes a detached PGP signature
-# (gnupg-2.5.24.tar.bz2.sig) alongside it, while GitHub's archive/refs/tags
+# (gnupg-2.5.25.tar.bz2.sig) alongside it, while GitHub's archive/refs/tags
 # tarballs are generated on demand, unsigned, and have changed compression in
 # the past — silently changing the sha256 for an unchanged tag.
-let version = "2.5.24" in
+let version = "2.5.25" in
 {
   name = "gnupg",
   build_deps = [
@@ -89,7 +89,7 @@ let version = "2.5.24" in
     patch,
     {
       url = "gs://minimal-staging-archives/gnupg-%{version}.tar.bz2",
-      sha256 = "bf149d01a2b9fcc0e4589b8ae8697d3d5c557ea48ed95a3fa55dd3b1187e6039",
+      sha256 = "cb92f9dd4815d2206682a0eb93e9dec884cf9bcead374ae6a7ca91df9f250091",
       extract = true,
       strip_prefix = "gnupg-%{version}",
     } | Source,
