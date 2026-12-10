@@ -7,6 +7,7 @@ let ninja = import "../ninja/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
 let xorgproto = import "../xorgproto/build.ncl" in
 
+let ca-certificates = import "../ca-certificates/build.ncl" in
 let dbus = import "../dbus/build.ncl" in
 let fontconfig = import "../fontconfig/build.ncl" in
 let freetype = import "../freetype/build.ncl" in
@@ -67,6 +68,9 @@ let version = "6.12.1" in
     xorgproto,
   ],
   runtime_deps = [
+    # System trust roots: QtNetwork reads /etc/ssl/certs at run time
+    # (QSslConfiguration::systemCaCertificates), as every TLS consumer in pkgs.
+    ca-certificates,
     dbus,
     fontconfig,
     freetype,
@@ -232,6 +236,51 @@ let version = "6.12.1" in
           ],
         ],
       } | Test,
+    # The system trust store loads: QSslConfiguration::systemCaCertificates()
+    # reads /etc/ssl/certs/*.crt (ca-certificates, a runtime dep as for every
+    # TLS consumer in pkgs), finds ISRG Root X1 and verifies it as a chain. The
+    # control: a fresh self-signed cert, absent from the store, must NOT verify.
+    tls_system_roots =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap, toolchain, pkgconf, openssl],
+        cmds = [
+          [
+            "/usr/bin/bash",
+            "-c",
+            m%%"
+              set -e
+              printf '[req]\ndistinguished_name=dn\n[dn]\n' > req.cnf
+              openssl req -config req.cnf -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout k.pem -out self.pem -days 1 -subj /CN=qt-selfsigned-test 2>/dev/null
+              g++ -x c++ - -o t $(pkg-config --cflags --libs Qt6Network) <<'EOF'
+              #include <QCoreApplication>
+              #include <QFile>
+              #include <QSslCertificate>
+              #include <QSslConfiguration>
+              #include <cstdio>
+              int main(int argc, char **argv) {
+                QCoreApplication app(argc, argv);
+                const QList<QSslCertificate> roots = QSslConfiguration::systemCaCertificates();
+                if (roots.size() < 100) return 2;
+                QSslCertificate isrg;
+                for (const QSslCertificate &c : roots)
+                  if (c.subjectInfo(QSslCertificate::CommonName).contains(QStringLiteral("ISRG Root X1"))) { isrg = c; break; }
+                if (isrg.isNull()) return 3;
+                if (!QSslCertificate::verify({isrg}).isEmpty()) return 4;
+                QFile f(QString::fromLocal8Bit(argv[1]));
+                if (!f.open(QIODevice::ReadOnly)) return 5;
+                const QList<QSslCertificate> self = QSslCertificate::fromData(f.readAll());
+                if (self.isEmpty() || QSslCertificate::verify(self).isEmpty()) return 6;
+                std::puts("qt-tls-roots-ok");
+                return 0;
+              }
+              EOF
+              out=$(./t self.pem)
+              [ "$out" = qt-tls-roots-ok ]
+            "%%
+          ],
+        ],
+      } | Test,
   },
 
   attrs =
@@ -246,9 +295,23 @@ let version = "6.12.1" in
       # is not ours to offer, so it is dropped. Not Wolfi's "LGPL-3.0-or-later"
       # (no file says or-later) and not the importer's "BSD-3-Clause" (that is
       # only the build-system files). The only GPL-3.0-only module code is the
-      # wasm platform plugin, which is not built. Bundled double-conversion
-      # (BSD-3-Clause), libb2 (CC0-1.0), md4c (MIT): see src/3rdparty/*/qt_attribution.json.
-      license_spdx = "(LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND GPL-3.0-only WITH Qt-GPL-exception-1.0 AND BSD-3-Clause",
+      # wasm platform plugin, which is not built. Bundled code compiled in or
+      # installed (each src/3rdparty qt_attribution.json): BSD-3-Clause
+      # double-conversion, easing, rfc6234, libpsl; BSD-2-Clause AND Imlib2
+      # (sha3 endian, image smooth-scaling); QtTest's valgrind.h (BSD-4-Clause),
+      # perf header (GPL-2.0-only WITH Linux-syscall-note) and the installed
+      # catch2 catch_p.h (BSL-1.0); MIT md4c, tinycbor, forkfd, cycle, GL headers
+      # and the installed wayland protocol XML (plus HPND text-input-v2 and
+      # LGPL-2.1-or-later appmenu); xcb-xinput (X11 by text: its LICENSE has the
+      # advertising clause, though Qt labels it MIT) and QRegion's X server code
+      # (X11 AND HPND); xsvg (HPND-sell-variant); libb2 (CC0-1.0 OR Apache-2.0);
+      # md4, md5, siphash, keccak, tl-expected (CC0-1.0); emoji-segmenter and the
+      # Tika MIME database (Apache-2.0); grayraster (FTL OR GPL-2.0-only); the
+      # public suffix list (MPL-2.0); UCD/CLDR data (Unicode-3.0); the sRGB ICC
+      # profile (LicenseRef-ICC-License). sha1 is public domain (no SPDX id).
+      # Not built: the bundled zlib, png, jpeg, freetype, harfbuzz, pcre2 and
+      # sqlite (system libraries) and the android/wasm/Windows/macOS/vulkan parts.
+      license_spdx = "(LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND GPL-3.0-only WITH Qt-GPL-exception-1.0 AND BSD-3-Clause AND BSD-2-Clause AND Imlib2 AND BSD-4-Clause AND GPL-2.0-only WITH Linux-syscall-note AND BSL-1.0 AND MIT AND HPND AND LGPL-2.1-or-later AND X11 AND HPND-sell-variant AND (CC0-1.0 OR Apache-2.0) AND CC0-1.0 AND Apache-2.0 AND (FTL OR GPL-2.0-only) AND MPL-2.0 AND Unicode-3.0 AND LicenseRef-ICC-License",
       # The importer emitted source_provenance 'GithubRepo qt/qtbase. github.com/qt
       # is Qt's own mirror of code.qt.io, but AGENTS.md's mirror exception is a
       # closed list (glib, libxml2, libxslt), so it is left out here.
