@@ -141,7 +141,14 @@ let version = "2.5.25" in
       # gap that made openssl read 0/0/0 while carrying 1 Critical / 5 High
       # (pkgmgr-rs#441, and the NVD-only false-negative class).
       source_provenance = { category = 'GithubRepo, owner = "gpg", repo = "gnupg" },
-      license_spdx = "GPL-3.0-or-later",
+      # What the installed tree is built from (README "License", COPYING.other,
+      # per-file SPDX tags): GPL-3.0-or-later for gnupg itself; common/ files are
+      # LGPL-3.0-or-later OR GPL-2.0-or-later; mime-maker + tlv-* (gpg-wks-*,
+      # gpg-mail-tube, gpg-pair-tool) LGPL-2.1-or-later; dirmngr/dns.c MIT;
+      # regexp/jimregexp.c Spencer-86 (linked into gpg); gpgscm (installed,
+      # tests are on) TinySCHEME BSD-3-Clause; the mail-tube / wks-utils help
+      # files under share/gnupg CC0-1.0. All "-or-later" per the file headers.
+      license_spdx = "GPL-3.0-or-later AND (LGPL-3.0-or-later OR GPL-2.0-or-later) AND LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND Spencer-86 AND CC0-1.0",
     } | Attrs,
   tests = {
     smoke =
