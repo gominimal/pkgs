@@ -8,14 +8,14 @@ let toolchain = import "../toolchain/build.ncl" in
 let expat = import "../expat/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "1.16.4" in
+let version = "1.16.6" in
 {
   name = "dbus",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/dbus-%{version}.tar.xz",
-      sha256 = "d08b05526c2cb7966a5fb79210d6112b1aca3d135f315c1b302e14b4b0297dac",
+      sha256 = "b22886548ec21a2a8347b47f32f0b97ec911c4cac86c421dc1e9ac52ed4d354a",
       extract = true,
       strip_prefix = "dbus-%{version}",
     } | Source,
