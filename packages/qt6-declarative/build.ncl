@@ -301,7 +301,12 @@ let version = "6.12.1" in
       # GPL-2.0-only OR GPL-3.0-only" (492 files in src/qml, src/qmlcompiler,
       # tools), the tools "... OR GPL-3.0-only WITH Qt-GPL-exception-1.0" (110),
       # build system BSD-3-Clause; the commercial alternative is dropped.
-      license_spdx = "(LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND GPL-3.0-only WITH Qt-GPL-exception-1.0 AND BSD-3-Clause",
+      # Bundled code compiled in (each qt_attribution.json, REUSE.toml and file
+      # header): QtQml's JavaScriptCore masm (assembler, disassembler, wtf,
+      # yarr: BSD-2-Clause, five wtf headers BSD-3-Clause), QtQuick.Layouts'
+      # yoga flexbox engine (MIT) and the Material style's Angular Material
+      # shadows (MIT). masm's two Unlicense files are data, not built.
+      license_spdx = "(LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND GPL-3.0-only WITH Qt-GPL-exception-1.0 AND BSD-3-Clause AND BSD-2-Clause AND MIT",
       # Version checks: repology's "qt" project (all Qt modules share one version);
       # version_check_url/_regex are not attrs minimal's closed Attrs contract has.
       repology_project = "qt",
