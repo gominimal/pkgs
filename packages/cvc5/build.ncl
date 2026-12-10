@@ -10,6 +10,7 @@ let ninja = import "../ninja/build.ncl" in
 let python = import "../python/build.ncl" in
 let py-pyparsing = import "../py-pyparsing/build.ncl" in
 let symfpu = import "../symfpu/build.ncl" in
+let patch = import "../patch/build.ncl" in
 let gmp = import "../gmp/build.ncl" in
 let libpoly = import "../libpoly/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
@@ -58,6 +59,8 @@ let cadical_commit = "a384d221a920d473b770df6a7221f35fc5d99e90" in
     py-pyparsing,
     # Header-only, compiled in; cvc5's FP theory bit-blasts through it.
     symfpu,
+    # Applies cvc5's symfpu-*.patch to a copy of those headers (build.sh).
+    patch,
     gmp,
     # Nonlinear real arithmetic: cylindrical algebraic coverings (`--nl-cov`),
     # ICP and exact algebraic-number models. Linked as a shared library.
