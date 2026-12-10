@@ -4,14 +4,14 @@ let glibc = import "../glibc/build.ncl" in
 let go = import "../go/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let version = "1.10.0" in
+let version = "1.11.0" in
 {
   name = "govulncheck",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/golang/vuln/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "7ed6972819c5fb627aee623d20b91d5cad7a7afd07405de03a74094bc6d8db96",
+      sha256 = "1b9c3be90f4363400fa15f643a6af8b80df055e405e02faf976e5083a8792ac9",
       extract = true,
     } | Source,
     base,
