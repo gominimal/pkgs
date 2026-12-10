@@ -181,6 +181,117 @@ let version = "6.12.1" in
           ],
         ],
       } | Test,
+    # What CXX-Qt's build does to find and use Qt, minus cargo: CMake locates
+    # Qt through /usr/lib/cmake/Qt6 (find_package(Qt6 COMPONENTS Quick Qml)),
+    # qt_add_qml_module runs qmltyperegistrar, qmlcachegen and qmlimportscanner,
+    # Ninja builds a C++ QtQuick app, and the app runs offscreen on the software
+    # scene graph, loads its QML module (a Basic Button) and quits from a Timer
+    # after printing a marker. Fonts are test_deps for the Button's text only.
+    cmake_qtquick_app =
+      {
+        class = 'Standalone,
+        test_deps = [base, toolchain, cmake, ninja, xorgproto, fontconfig, liberation-fonts],
+        cmds = [
+          [
+            "/usr/bin/bash",
+            "-c",
+            m%%"
+              set -e
+              export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software XDG_CACHE_HOME="$PWD" HOME="$PWD"
+              printf '%s\n' \
+                'cmake_minimum_required(VERSION 3.16)' \
+                'project(qtquick_smoke LANGUAGES CXX)' \
+                'find_package(Qt6 6.12 REQUIRED COMPONENTS Quick Qml)' \
+                'qt_standard_project_setup(REQUIRES 6.5)' \
+                'qt_add_executable(smoke main.cpp)' \
+                'qt_add_qml_module(smoke URI Smoke VERSION 1.0 QML_FILES Main.qml)' \
+                'target_link_libraries(smoke PRIVATE Qt6::Quick Qt6::Qml)' \
+                > CMakeLists.txt
+              printf '%s\n' \
+                '#include <QGuiApplication>' \
+                '#include <QQmlApplicationEngine>' \
+                'int main(int argc, char **argv) {' \
+                '    QGuiApplication app(argc, argv);' \
+                '    QQmlApplicationEngine engine;' \
+                '    engine.loadFromModule("Smoke", "Main");' \
+                '    if (engine.rootObjects().isEmpty()) return 3;' \
+                '    return app.exec();' \
+                '}' \
+                > main.cpp
+              printf '%s\n' \
+                'import QtQuick' \
+                'import QtQuick.Controls.Basic' \
+                'Window {' \
+                '    width: 100; height: 50; visible: true' \
+                '    Button { text: "ok" }' \
+                '    Timer { interval: 100; running: true; onTriggered: { console.log("cmake-qtquick-ok"); Qt.quit() } }' \
+                '}' \
+                > Main.qml
+              cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+              cmake --build build
+              out=$(./build/smoke 2>&1) || { echo "$out"; exit 3; }
+              echo "$out"
+              [[ $out == *"cmake-qtquick-ok"* ]]
+            "%%
+          ],
+        ],
+      } | Test,
+    # Negative controls for the test above, same project: (1) asking CMake for a
+    # Qt component that does not exist must fail configure, so the positive run
+    # really resolved Qt's packages; (2) the app built with a QML file importing a
+    # module that does not exist must fail at run time without the marker.
+    cmake_qtquick_app_negative =
+      {
+        class = 'Standalone,
+        test_deps = [base, toolchain, cmake, ninja, xorgproto],
+        cmds = [
+          [
+            "/usr/bin/bash",
+            "-c",
+            m%%"
+              export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software XDG_CACHE_HOME="$PWD" HOME="$PWD"
+              printf '%s\n' \
+                'cmake_minimum_required(VERSION 3.16)' \
+                'project(qtquick_smoke LANGUAGES CXX)' \
+                'find_package(Qt6 6.12 REQUIRED COMPONENTS Quick Qml)' \
+                'qt_standard_project_setup(REQUIRES 6.5)' \
+                'qt_add_executable(smoke main.cpp)' \
+                'qt_add_qml_module(smoke URI Smoke VERSION 1.0 QML_FILES Main.qml)' \
+                'target_link_libraries(smoke PRIVATE Qt6::Quick Qt6::Qml)' \
+                > CMakeLists.txt
+              printf '%s\n' \
+                '#include <QGuiApplication>' \
+                '#include <QQmlApplicationEngine>' \
+                'int main(int argc, char **argv) {' \
+                '    QGuiApplication app(argc, argv);' \
+                '    QQmlApplicationEngine engine;' \
+                '    engine.loadFromModule("Smoke", "Main");' \
+                '    if (engine.rootObjects().isEmpty()) return 3;' \
+                '    return app.exec();' \
+                '}' \
+                > main.cpp
+              printf '%s\n' \
+                'import QtQuick' \
+                'import QtQuick.Controls.Basic' \
+                'import QtQuick.DoesNotExist' \
+                'Window {' \
+                '    width: 100; height: 50; visible: true' \
+                '    Button { text: "ok" }' \
+                '    Timer { interval: 100; running: true; onTriggered: { console.log("cmake-qtquick-ok"); Qt.quit() } }' \
+                '}' \
+                > Main.qml
+              mkdir nocomp
+              printf '%s\n' 'cmake_minimum_required(VERSION 3.16)' 'project(nocomp LANGUAGES CXX)' 'find_package(Qt6 REQUIRED COMPONENTS NoSuchQtModule)' > nocomp/CMakeLists.txt
+              if cmake -S nocomp -B nocomp/build -G Ninja; then echo "unknown Qt component configured"; exit 7; fi
+              cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release || exit 4
+              cmake --build build || exit 5
+              if out=$(./build/smoke 2>&1); then echo "$out"; exit 8; fi
+              echo "$out"
+              [[ $out != *"cmake-qtquick-ok"* ]] && [[ $out == *"QtQuick.DoesNotExist"* ]]
+            "%%
+          ],
+        ],
+      } | Test,
   },
 
   attrs =
