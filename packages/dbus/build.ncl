@@ -38,6 +38,8 @@ let version = "1.16.6" in
     includes = { glob = "usr/include/**" } | OutputData,
     arch-includes = { glob = "usr/lib/dbus-1.0/include/**" } | OutputData,
     pkgconfig = { glob = "usr/lib/pkgconfig/*.pc" } | OutputData,
+    # DBus1Config.cmake: Qt's FindWrapDBus1 finds libdbus only through it.
+    cmake_data = { glob = "usr/lib/cmake/DBus1/**" } | OutputData,
   },
   tests = {
     smoketest =
