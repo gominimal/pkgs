@@ -4,14 +4,14 @@ let glibc = import "../glibc/build.ncl" in
 let go = import "../go/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let version = "0.24.0" in
+let version = "0.25.0" in
 {
   name = "gopls",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/golang/tools/archive/refs/tags/gopls/v%{version}.tar.gz",
-      sha256 = "5ecc22f581cafe4039873e2f28e0d045efecfb0dfc6ea51ee1345daa694cb6a9",
+      sha256 = "088e0a4abd3a07eaa675e5ef12443781178bb58262545cbb9557d9e0b3aa6477",
       extract = true,
       strip_prefix = "tools-gopls-v%{version}",
     } | Source,
