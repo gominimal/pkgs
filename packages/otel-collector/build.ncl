@@ -4,7 +4,7 @@ let go = import "../go/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "0.166.0" in
+let version = "0.167.0" in
 # OBI (OpenTelemetry eBPF Instrumentation) is compiled into otelcol-contrib as
 # of 0.157.0 — the contrib manifest declares it as a component and replaces it
 # with a vendored source tree at `internal/obi-src`. Upstream fetches that at
@@ -21,7 +21,7 @@ let obi_version = "v0.15.2" in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/open-telemetry/opentelemetry-collector-releases/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "48f0b35dd286867da4fd3d7f7cba751d103b0a6432306d738029c10640d37dd1",
+      sha256 = "ccbfb803d79e2d3d377ca47a61c1b51d2796afb7e04f465d2cc3a5fe847f85eb",
       extract = true,
       strip_prefix = "opentelemetry-collector-releases-%{version}",
     } | Source,
