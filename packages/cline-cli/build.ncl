@@ -2,11 +2,18 @@ let { standaloneTest, Attrs, BuildSpec, Local, Needs, OutputBin, Source, .. } = 
 let base = import "../base/build.ncl" in
 let bun = import "../bun/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
+let git = import "../git/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
+let ripgrep = import "../ripgrep/build.ncl" in
 
 # The CLI is released from the cline/cline monorepo under `cli-v*` tags. It is
 # compiled with `bun build --compile`, so the binary embeds the packaged bun
 # runtime, which trusts the system CA store by default.
+#
+# The binary also embeds a prebuilt libopentui.so (Zig, from the npm package
+# @opentui/core-linux-<arch>) for the terminal UI. It is not rebuilt from
+# source: no opentui package exists here and the library is not a standalone
+# release. The npm lockfile pins its version and integrity hash.
 let version = "3.0.76" in
 {
   name = "cline-cli",
@@ -22,9 +29,14 @@ let version = "3.0.76" in
     bun,
   ],
 
+  # base: the agent runs shell commands through /bin/bash. git: checkpoints and
+  # the workspace manifest. ripgrep: file search and indexing.
   runtime_deps = [
-    glibc,
+    base,
     ca-certificates,
+    git,
+    glibc,
+    ripgrep,
   ],
 
   needs =
