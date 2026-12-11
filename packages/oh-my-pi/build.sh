@@ -35,7 +35,8 @@ export RUSTFLAGS="-C linker=gcc -C symbol-mangling-version=v0 $CPU_FLAGS --remap
 sed -i 's/pub const fn has_work/pub fn has_work/' crates/shell/src/bash/vm/proc.rs
 grep -q 'pub fn has_work' crates/shell/src/bash/vm/proc.rs
 
-export PCRE2_SYS_STATIC=1
+# Upstream's .cargo/config.toml sets this to 1; the process environment wins.
+export PCRE2_SYS_STATIC=0
 export CMAKE_POLICY_VERSION_MINIMUM=3.5
 
 # Upstream's ci profile (thin LTO, 16 codegen units): the release profile's fat LTO
@@ -43,6 +44,10 @@ export CMAKE_POLICY_VERSION_MINIMUM=3.5
 # Offline build of the napi addon, with deterministic entropy.
 LD_PRELOAD=/usr/lib/minimal/libdetbuild.so \
   cargo build -Z trim-paths --frozen --profile ci --ignore-rust-version -p omp-natives
+
+# pcre2-sys must link the packaged PCRE2. Its bundled copy is archived in
+# directory-listing order, which differs between filesystems.
+readelf -d target/ci/libpi_natives.so | grep -q 'NEEDED.*libpcre2-8\.so'
 
 ADDON="packages/natives/native/pi_natives.linux-${NATIVE_ARCH}.node"
 install -m 755 target/ci/libpi_natives.so "$ADDON"

@@ -4,10 +4,12 @@ let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let bun = import "../bun/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
+let coreutils = import "../coreutils/build.ncl" in
 let detbuild = import "../detbuild/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let ninja = import "../ninja/build.ncl" in
+let pcre2 = import "../pcre2/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -33,6 +35,7 @@ let version = "19.5.0" in
     detbuild,
     ninja,
     pkgconf,
+    pcre2,
     rust,
     toolchain,
   ],
@@ -41,6 +44,8 @@ let version = "19.5.0" in
     ca-certificates,
     glibc,
     subsetOf gcc ["libgcc", "libstdcpp"],
+    # The embedded addon loads libpcre2-8 at run time.
+    subsetOf pcre2 ["libs"],
   ],
 
   # bun install and cargo fetch (see build.sh)
@@ -81,9 +86,9 @@ let version = "19.5.0" in
     addon =
       {
         class = 'Standalone,
-        test_deps = [bash-bootstrap],
+        test_deps = [bash-bootstrap, coreutils],
         cmds = [
-          ["/bin/bash", "-c", "export HOME=$(mktemp -d) && /usr/bin/omp --smoke-test"],
+          ["/bin/bash", "-c", "HOME=$(mktemp -d) && export HOME && /usr/bin/omp --smoke-test"],
         ],
       } | Test,
   },
