@@ -11,14 +11,14 @@ let node-lts = import "../node-lts/build.ncl" in
 # ships an npm-shrinkwrap.json, so installing it locks the transitive
 # dependency tree and keeps the build reproducible. The `#!/usr/bin/env node`
 # shebang of the installed bin is served by coreutils(env) + node.
-let version = "1.9.0" in
+let version = "1.9.1" in
 {
   name = "pi",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://registry.npmjs.org/@earendil-works/pi-coding-agent/-/pi-coding-agent-%{version}.tgz",
-      sha256 = "1e73d83e8bf69887893a3beafc0e5facf2f254772f971cd34ea8767b192f6bdd",
+      sha256 = "35f8dcc9b9b33cdde3411fa2ce8068a9914217a3445a5fbb33d825e68e4f3aa4",
     } | Source,
     base,
     node-lts,
