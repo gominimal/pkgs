@@ -10,6 +10,7 @@ let ninja = import "../ninja/build.ncl" in
 let python = import "../python/build.ncl" in
 let py-pyparsing = import "../py-pyparsing/build.ncl" in
 let symfpu = import "../symfpu/build.ncl" in
+let patch = import "../patch/build.ncl" in
 let gmp = import "../gmp/build.ncl" in
 let libpoly = import "../libpoly/build.ncl" in
 let cocoalib = import "../cocoalib/build.ncl" in
@@ -34,7 +35,7 @@ let gcc = import "../gcc/build.ncl" in
 #
 # Keep `version` and `cadical_commit` in step with packages/cvc5: same
 # release, same pinned CaDiCaL (see the comments there).
-let version = "1.4.2" in
+let version = "1.5.0" in
 let cadical_commit = "a384d221a920d473b770df6a7221f35fc5d99e90" in
 {
   name = "cvc5-ff",
@@ -43,7 +44,7 @@ let cadical_commit = "a384d221a920d473b770df6a7221f35fc5d99e90" in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/cvc5/cvc5/archive/refs/tags/cvc5-%{version}.tar.gz",
-      sha256 = "795099b277bfa79a3c9a11c8d3fec780452031dc89ddcc170003963aa3521343",
+      sha256 = "3a3b2de68c7600acafa5cb11af441f0055c6d338c97ac1266a48fd4e7da9b57f",
       extract = true,
       strip_prefix = "cvc5-cvc5-%{version}",
     } | Source,
@@ -62,6 +63,8 @@ let cadical_commit = "a384d221a920d473b770df6a7221f35fc5d99e90" in
     python,
     py-pyparsing,
     symfpu,
+    # Applies cvc5's symfpu-*.patch to a copy of those headers (build.sh).
+    patch,
     gmp,
     libpoly,
     # Static (libcocoa.a, carrying cvc5's own patch), linked into libcvc5.
