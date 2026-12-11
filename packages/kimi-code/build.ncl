@@ -21,18 +21,19 @@ let version = "2.10.0" in
       strip_prefix = "kimi-code--moonshot-ai-kimi-code-%{version}",
     } | Source,
     base,
-    libxcb,
     node-lts,
     pnpm,
     toolchain,
   ],
 
   # The CLI runs on node-lts, which reads /etc/ssl/certs by default, so the
-  # system store is declared next to the interpreter.
+  # system store is declared next to the interpreter. The X11 clipboard helper
+  # links libxcb.so.1.
   runtime_deps = [
     ca-certificates,
     coreutils,
     fd,
+    libxcb,
     ripgrep,
     subsetOf node-lts ["node"],
   ],
