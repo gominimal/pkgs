@@ -1,0 +1,88 @@
+let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
+let base = import "../base/build.ncl" in
+let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
+let ca-certificates = import "../ca-certificates/build.ncl" in
+let coreutils = import "../coreutils/build.ncl" in
+let node-lts = import "../node-lts/build.ncl" in
+let pnpm = import "../pnpm/build.ncl" in
+let ripgrep = import "../ripgrep/build.ncl" in
+
+# Qwen Code is built from the tagged source with the pnpm lockfile it ships and
+# esbuild-bundled into usr/libexec/qwen-code. Upstream vendors prebuilt native
+# helpers under packages/core/vendor; none of them ship:
+#   ripgrep       (rg for linux, darwin and win32): replaced by the ripgrep
+#                 package. The CLI prefers an `rg` on PATH over its bundled one.
+#   session-scan  (Rust helper for session search, usage and export scans),
+#   landlock-run  (C helper for the Landlock sandbox): both are dropped; the
+#                 CLI treats a missing helper as unavailable and uses its
+#                 TypeScript scanners and the other sandbox backends.
+#   tree-sitter   (wasm): unused at runtime, the bundle embeds the wasm from
+#                 the npm packages.
+# The assets step also copies prebuilt libopentui.so and tree-sitter wasm from
+# npm into dist/opentui-assets; that tree is dropped too, and the OpenTUI
+# renderer needs Bun, so the CLI uses its ink renderer under node.
+# The web-shell UI bundle keeps two image-decoder wasm files (jbig2, openjpeg)
+# that the pdfjs npm dependency carries; they are the only wasm shipped.
+# The npm optional native addons (node-pty, clipboard, sharp, audio capture)
+# are externals of the bundle and are not installed.
+#
+# node-lts defaults to the system trust store (/etc/ssl/certs), and the CLI
+# embeds no roots of its own, so ca-certificates is declared because the CLI
+# verifies TLS against that store.
+let version = "0.29.9" in
+{
+  name = "qwen-code",
+  build_deps = [
+    { file = "build.sh" } | Local,
+    {
+      url = "https://github.com/QwenLM/qwen-code/archive/refs/tags/v%{version}.tar.gz",
+      sha256 = "f0c9205dc0be804b17c70ac4f75dbd40a6500c455e1f6a25b01414694039ef18",
+      extract = true,
+      strip_prefix = "qwen-code-%{version}",
+    } | Source,
+    base,
+    node-lts,
+    pnpm,
+  ],
+  # base: bash for the shell tool, coreutils for the `#!/usr/bin/env node` shebang.
+  runtime_deps = [
+    base,
+    ca-certificates,
+    ripgrep,
+    subsetOf node-lts ["node"],
+  ],
+  needs =
+    {
+      dns = {},
+      internet = {},
+    } | Needs,
+  cmd = "./build.sh",
+  build_args = { include version },
+  outputs = {
+    qwen = { glob = "usr/bin/qwen" } | OutputBin,
+    libexec = { glob = "usr/libexec/qwen-code/**", allow_executable = true } | OutputData,
+    licenses = { glob = "usr/share/licenses/qwen-code/**" } | OutputData,
+  },
+  attrs =
+    {
+      upstream_version = version,
+      license_spdx = "Apache-2.0",
+      source_provenance = {
+        category = 'GithubRepo,
+        owner = "QwenLM",
+        repo = "qwen-code",
+      },
+    } | Attrs,
+
+  tests = {
+    version_check =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap, coreutils],
+        cmds = [
+          ["/bin/bash", "-c", "test \"$(/bin/qwen --version)\" = '%{version}'"],
+        ],
+      } | Test,
+    help = standaloneTest "/bin/qwen --help",
+  },
+} | BuildSpec
