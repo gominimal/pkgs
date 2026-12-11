@@ -1,5 +1,6 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let bash = import "../bash/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
@@ -44,10 +45,11 @@ let version = "0.29.9" in
     node-lts,
     pnpm,
   ],
-  # base: bash for the shell tool, coreutils for the `#!/usr/bin/env node` shebang.
+  # bash for the shell tool, coreutils for the `#!/usr/bin/env node` shebang.
   runtime_deps = [
-    base,
+    bash,
     ca-certificates,
+    coreutils,
     ripgrep,
     subsetOf node-lts ["node"],
   ],
