@@ -1,0 +1,42 @@
+#!/bin/sh
+set -eu
+
+export CC=gcc
+export CXX=g++
+
+# pnpm 12 here, upstream pins pnpm 10 through packageManager; build with ours.
+# Dependency build scripts stay off (--ignore-scripts), so unreviewed builds
+# are a warning, and the pre-script dependency check must not reinstall.
+export PNPM_CONFIG_STRICT_DEP_BUILDS=false
+export PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false
+export PNPM_CONFIG_PM_ON_FAIL=ignore
+export PNPM_CONFIG_MANAGE_PACKAGE_MANAGER_VERSIONS=false
+export PNPM_CONFIG_STORE_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/pnpm/store"
+
+pnpm install --frozen-lockfile --ignore-scripts
+
+# Workspace libraries, then the CLI. The CLI's prebuild builds the vis web
+# bundle and the desktop renderer's web variant and embeds them.
+pnpm run build:packages
+pnpm --filter @moonshot-ai/kimi-code run build
+
+# The checked-in Linux clipboard helper is a prebuilt binary; rebuild it from
+# its C source and ship only the Linux target.
+CC=gcc bash packages/pi-tui/native/linux/build.sh
+case "$(uname -m)" in
+  x86_64) arch=x64 ;;
+  aarch64) arch=arm64 ;;
+  *) echo "unsupported arch: $(uname -m)" >&2; exit 1 ;;
+esac
+
+app=apps/kimi-code
+PREFIX=$OUTPUT_DIR/usr/libexec/kimi-code
+install -d "$PREFIX/native/linux/prebuilds/linux-$arch" "$OUTPUT_DIR/usr/bin"
+cp -R "$app/dist" "$PREFIX/dist"
+cp -R "$app/web-dist" "$PREFIX/web-dist"
+install -m 0644 "$app/package.json" "$PREFIX/package.json"
+install -m 0755 "packages/pi-tui/native/linux/prebuilds/linux-$arch/linux-platform-x11.node" \
+  "$PREFIX/native/linux/prebuilds/linux-$arch/"
+chmod 0755 "$PREFIX/dist/main.mjs"
+ln -s ../libexec/kimi-code/dist/main.mjs "$OUTPUT_DIR/usr/bin/kimi"
+test -e "$OUTPUT_DIR/usr/bin/kimi"
