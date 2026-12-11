@@ -46,6 +46,7 @@ wants_primer() {
 }
 
 if wants_primer "$@"; then
-  exec "$real" --append-system-prompt "$(< "$primer")" "$@"
+  # The = form keeps clap from reading primer text that starts with - as an option.
+  exec "$real" "--append-system-prompt=$(< "$primer")" "$@"
 fi
 exec "$real" "$@"
