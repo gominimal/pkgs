@@ -2,11 +2,27 @@ let { subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, T
 let base = import "../base/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
+let coreutils = import "../coreutils/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
 let python = import "../python/build.ncl" in
 let sqlite = import "../sqlite/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let uv = import "../uv/build.ncl" in
+let cython = import "../cython/build.ncl" in
+let freetype = import "../freetype/build.ncl" in
+let harfbuzz = import "../harfbuzz/build.ncl" in
+let lcms2 = import "../lcms2/build.ncl" in
+let libffi = import "../libffi/build.ncl" in
+let libjpeg-turbo = import "../libjpeg-turbo/build.ncl" in
+let libwebp = import "../libwebp/build.ncl" in
+let libxcb = import "../libxcb/build.ncl" in
+let maturin = import "../maturin/build.ncl" in
+let openjpeg = import "../openjpeg/build.ncl" in
+let openssl = import "../openssl/build.ncl" in
+let pkgconf = import "../pkgconf/build.ncl" in
+let rust = import "../rust/build.ncl" in
+let setuptools = import "../setuptools/build.ncl" in
+let zlib = import "../zlib/build.ncl" in
 
 # Hermes Agent: installed from the tagged source tree into the private prefix
 # usr/libexec/hermes-agent. The dependency closure comes from upstream's
@@ -20,12 +36,16 @@ let uv = import "../uv/build.ncl" in
 # cacert.pem only when the system bundle is absent. ca-certificates is therefore a
 # runtime dep.
 #
-# Native extensions (pydantic-core, cryptography, jiter, pillow, pillow-heif,
-# resvg-py, nemo-relay and others) are installed from the upstream manylinux
-# wheels pinned by sha256 in uv.lock, some with bundled shared libraries. They are
-# not built from source, because the lock pins wheels only and the build would
-# need each project's own toolchain and vendored sources. The sha256 pins make the
-# install reproducible.
+# Every distribution with compiled code is built from its sdist (pip
+# --no-build-isolation, hash-pinned by the lock): the Rust ones with maturin, Pillow
+# against pkgs' codec libraries, cryptography against pkgs' OpenSSL. The remaining
+# distributions are pure Python wheels. pillow-heif, resvg-py, nemo-relay and
+# firecrawl-anydoc are left out: Hermes imports them lazily and runs without them
+# (no HEIF/AVIF decode, no SVG icon rendering, no Relay runtime, no document
+# extraction in read_file).
+#
+# The wrapper sets HERMES_DISABLE_LAZY_INSTALLS=1, so Hermes' package manager does
+# not download prebuilt tools or extras into HERMES_HOME at run time.
 let version = "1.0.1" in
 # The commit the v1.0.1 tag points at, recorded in the install stamp.
 let commit = "1432f26bd6df5474ce36fb3c77acf4555de283c7" in
@@ -43,6 +63,22 @@ let commit = "1432f26bd6df5474ce36fb3c77acf4555de283c7" in
     base,
     toolchain,
     uv,
+    cython,
+    maturin,
+    pkgconf,
+    rust,
+    setuptools,
+    # Pillow codecs and their headers.
+    freetype,
+    harfbuzz,
+    lcms2,
+    libffi,
+    libjpeg-turbo,
+    libwebp,
+    libxcb,
+    openjpeg,
+    openssl,
+    zlib,
   ],
 
   needs =
@@ -56,6 +92,14 @@ let commit = "1432f26bd6df5474ce36fb3c77acf4555de283c7" in
     ca-certificates,
     # hermes_cli.kanban_db imports sqlite3, which python links against libsqlite3.
     subsetOf sqlite ["libs"],
+    # Shared libraries the built extensions link.
+    subsetOf freetype ["libs"],
+    subsetOf lcms2 ["libs"],
+    subsetOf libjpeg-turbo ["libs"],
+    subsetOf libwebp ["libs"],
+    subsetOf libxcb ["libs"],
+    subsetOf openjpeg ["libs"],
+    subsetOf openssl ["libssl", "libcrypto"],
   ],
 
   cmd = "./build.sh",
@@ -66,7 +110,7 @@ let commit = "1432f26bd6df5474ce36fb3c77acf4555de283c7" in
 
   outputs = {
     bins = { glob = "usr/bin/hermes" } | OutputBin,
-    # allow_executable: the locked dependencies include compiled extensions.
+    # allow_executable: the dependencies include compiled extensions.
     libexec = { glob = "usr/libexec/hermes-agent/**", allow_executable = true } | OutputData,
   },
 
@@ -85,12 +129,19 @@ let commit = "1432f26bd6df5474ce36fb3c77acf4555de283c7" in
     version =
       {
         class = 'Standalone,
-        test_deps = [bash-bootstrap, grep],
+        test_deps = [bash-bootstrap, coreutils, grep],
         cmds = [
           ["/bin/bash", "-c", "hermes --version | grep -q 1.0.1"],
           # --version returns before the dependency imports; --help pulls in the
           # CLI and its dependencies, so a missing one fails here.
           ["/bin/bash", "-c", "hermes --help >/dev/null"],
+          # A directory holding its own hermes_cli must not shadow the installed one,
+          # and the wrapper turns off the runtime package manager.
+          [
+            "/bin/bash",
+            "-c",
+            "d=$(mktemp -d); mkdir $d/hermes_cli; echo 'raise SystemExit(\"hijacked\")' > $d/hermes_cli/__init__.py; cd $d && hermes --version | grep -q 1.0.1 && grep -q HERMES_DISABLE_LAZY_INSTALLS=1 /usr/bin/hermes",
+          ],
           [
             "/bin/bash",
             "-c",
