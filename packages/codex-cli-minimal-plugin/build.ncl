@@ -1,6 +1,5 @@
 let { Attrs, BuildSpec, Local, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
-let codex-cli = import "../codex-cli/build.ncl" in
 let jq = import "../jq/build.ncl" in
 
 # minimal-skills has no release tag that holds the codex files yet, so the pin
@@ -20,10 +19,11 @@ let commit = "a7d1e9462dcb91338403ba7c0ab141cc3ab1c37b" in
     base,
   ],
 
-  # The hooks and skill are only meaningful alongside codex-cli, which reads
-  # /etc/codex. The dependency points this way only. The hook scripts are bash
-  # and use grep and sed, which base provides.
-  runtime_deps = [codex-cli, base],
+  # The hooks and skill are read by codex-cli from /etc/codex, but this package
+  # does not depend on it, so it builds and tests without the CLI's network
+  # build. The codex metapackage brings the two together. The hook scripts are
+  # bash and use grep and sed, which base provides.
+  runtime_deps = [base],
 
   cmd = "./build.sh",
 
