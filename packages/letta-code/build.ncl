@@ -1,0 +1,83 @@
+let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, .. } = import "minimal.ncl" in
+let base = import "../base/build.ncl" in
+let bun = import "../bun/build.ncl" in
+let ca-certificates = import "../ca-certificates/build.ncl" in
+let coreutils = import "../coreutils/build.ncl" in
+let git = import "../git/build.ncl" in
+let glib = import "../glib/build.ncl" in
+let libvips = import "../libvips/build.ncl" in
+let make = import "../make/build.ncl" in
+let node-lts = import "../node-lts/build.ncl" in
+let pkgconf = import "../pkgconf/build.ncl" in
+let python = import "../python/build.ncl" in
+let ripgrep = import "../ripgrep/build.ncl" in
+let toolchain = import "../toolchain/build.ncl" in
+
+# Letta Code is bundled with bun and runs on node. node-lts is patched to read
+# the system store (/etc/ssl), so no root certificates are embedded; the
+# bundle is declared because the CLI makes TLS connections. node-pty and sharp
+# are compiled from source (sharp against the system libvips). The Cursor SDK
+# platform packages are dropped because they ship prebuilt binaries, so the
+# optional Cursor coding-agent integration is unavailable.
+let version = "0.34.98" in
+{
+  name = "letta-code",
+  build_deps = [
+    { file = "build.sh" } | Local,
+    {
+      url = "https://github.com/letta-ai/letta-code/archive/refs/tags/v%{version}.tar.gz",
+      sha256 = "be78d2218b26debe4facd45cec7b0e15ca2a564625d3db94cdc4c74b3d2e5715",
+      extract = true,
+      strip_prefix = "letta-code-%{version}",
+    } | Source,
+    base,
+    bun,
+    make,
+    node-lts,
+    pkgconf,
+    python,
+    toolchain,
+  ],
+
+  runtime_deps = [
+    base,
+    ca-certificates,
+    coreutils,
+    git,
+    glib,
+    libvips,
+    ripgrep,
+    subsetOf node-lts ["node"],
+  ],
+
+  needs =
+    {
+      dns = {},
+      internet = {},
+    } | Needs,
+
+  cmd = "./build.sh",
+  build_args = {
+    include version,
+  },
+
+  outputs = {
+    letta = { glob = "usr/bin/letta" } | OutputBin,
+    libexec = { glob = "usr/libexec/letta-code/**", allow_executable = true } | OutputData,
+  },
+
+  attrs =
+    {
+      upstream_version = version,
+      license_spdx = "Apache-2.0",
+      source_provenance = {
+        category = 'GithubRepo,
+        owner = "letta-ai",
+        repo = "letta-code",
+      },
+    } | Attrs,
+
+  tests = {
+    smoketest = standaloneTest "/bin/letta --version",
+  },
+} | BuildSpec
