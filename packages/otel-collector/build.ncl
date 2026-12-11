@@ -9,12 +9,14 @@ let version = "0.167.0" in
 # of 0.157.0 — the contrib manifest declares it as a component and replaces it
 # with a vendored source tree at `internal/obi-src`. Upstream fetches that at
 # build time (scripts/prepare-obi.sh); we pin it here instead so every input
-# stays checksummed. MUST match the manifest's
-# `- gomod: go.opentelemetry.io/obi/collector <ver>` line (the line upstream's
-# prepare-obi.sh reads; before 0.163 it was `go.opentelemetry.io/obi <ver>`).
-# It does NOT follow the package version — on a bump, this and the sha256 below
-# move together; build.sh fails loudly if they disagree with the manifest.
-let obi_version = "v0.15.2" in
+# stays checksummed. MUST be the `go.opentelemetry.io/obi` version that the
+# manifest's receiver (`- gomod: go.opentelemetry.io/obi/collector <ver>`)
+# requires in its go.mod, which is how upstream's prepare-obi.sh resolves it.
+# Since 0.167.0 the receiver is versioned apart from OBI (receiver v0.15.3
+# requires obi v1.0.1). It does NOT follow the package version — on a bump,
+# this and the sha256 below move together; build.sh fails loudly if they
+# disagree.
+let obi_version = "v1.0.1" in
 {
   name = "otel-collector",
   build_deps = [
@@ -30,7 +32,7 @@ let obi_version = "v0.15.2" in
     # its tree into the source root and collide with the collector checkout.
     {
       url = "https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation/releases/download/%{obi_version}/obi-%{obi_version}-source-generated.tar.gz",
-      sha256 = "d3cbec602e3ab7b357d2f4a57b29e502365f9098808418e8b4d96dec8fa9281f",
+      sha256 = "557d402af2d35b198f10e82b365326e3178943dd275d8d3058cb54b6b79bf63b",
     } | Source,
     base,
     go,
