@@ -41,8 +41,9 @@ let commit = "e082e00958a4ed09ed98e5fd9b127e90d5273a01" in
       # UI (a JS bundle), which src/CMakeLists.txt links into dbms
       # unconditionally. Same approach as mono's mirrored
       # `git archive --recurse-submodules` tarball and the charon/kani/verus
-      # vendor tarballs. Regenerate with the recipe in gominimal/pkgs#1849
-      # (built from git objects, sorted entries, mtime 0, uid/gid 0, zstd -19).
+      # vendor tarballs. Regenerate with make-source-tarball.sh (next to this
+      # file; it runs mktar2.py: git objects, sorted entries, mtime 0, uid/gid
+      # 0, zstd -19). Not #1849's recipe, which leaves the Rust submodules out.
       url = "gs://minimal-staging-archives/ClickHouse/ClickHouse/clickhouse-%{version}-src-with-rust.tar.zst",
       sha256 = "a4be032cf0844a5fbd155b2feb843df0a9b3b9f84f5e4a34cb6e1a1eee3b6a30",
       extract = true,

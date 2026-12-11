@@ -10,7 +10,7 @@ let cadical = import "../cadical/build.ncl" in
 # Lean 4 as a theorem, checked by the verified LRAT checker in Lean's standard
 # library. Built as a library to import, not as a Lake dependency: a file that
 # does `import LRATCatcher` checks with
-#   LEAN_PATH=$(< /usr/share/lrat-catcher/LEAN_PATH) lean f.lean
+#   LEAN_PATH=$(cat /usr/share/lrat-catcher/LEAN_PATH) lean f.lean
 # Its upstream lean-toolchain must name the lean we ship (build.sh checks).
 let version = "0.3.2" in
 let commit = "ae17e8a3475345e87cb0f2e183cb3ce65fb263ab" in

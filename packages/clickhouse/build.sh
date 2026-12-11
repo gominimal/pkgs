@@ -64,10 +64,13 @@ chrs_dir=${chrs_src%/src/connecting_stream.rs}
 echo "084b22eb11cb8bc08352dc8edea801f76d88ded28db6f32557918d450c14787c  $chrs_src" | sha256sum -c -
 grep -qF '"src/connecting_stream.rs":"084b22eb11cb8bc08352dc8edea801f76d88ded28db6f32557918d450c14787c"' "$chrs_dir/.cargo-checksum.json"
 patch -Np1 -d "$chrs_dir" -i "$PWD/chdig-system-trust-store.patch"
-echo "bcdf48724b592f943ca9ed0af40fb335f02ed3ff5162c961843a888522c090ca  $chrs_src" | sha256sum -c -
-sed -i 's|"src/connecting_stream.rs":"084b22eb11cb8bc08352dc8edea801f76d88ded28db6f32557918d450c14787c"|"src/connecting_stream.rs":"bcdf48724b592f943ca9ed0af40fb335f02ed3ff5162c961843a888522c090ca"|' "$chrs_dir/.cargo-checksum.json"
-grep -qF '"src/connecting_stream.rs":"bcdf48724b592f943ca9ed0af40fb335f02ed3ff5162c961843a888522c090ca"' "$chrs_dir/.cargo-checksum.json"
-if grep -rqF 'webpki_roots::' "$chrs_dir/src"; then exit 1; fi
+echo "52ed3f81c84104f6055e048e630fafb1026f40728170cc637ee1a44c59cc7ac8  $chrs_src" | sha256sum -c -
+sed -i 's|"src/connecting_stream.rs":"084b22eb11cb8bc08352dc8edea801f76d88ded28db6f32557918d450c14787c"|"src/connecting_stream.rs":"52ed3f81c84104f6055e048e630fafb1026f40728170cc637ee1a44c59cc7ac8"|' "$chrs_dir/.cargo-checksum.json"
+grep -qF '"src/connecting_stream.rs":"52ed3f81c84104f6055e048e630fafb1026f40728170cc637ee1a44c59cc7ac8"' "$chrs_dir/.cargo-checksum.json"
+if grep -rnF 'webpki_roots::' "$chrs_dir/src" >&2; then
+  echo "ERROR: $chrs_dir still uses webpki_roots after chdig-system-trust-store.patch (lines above)" >&2
+  exit 1
+fi
 
 # --- toolchain ---------------------------------------------------------------
 # Upstream's release toolchain is clang-22 + lld (ci/defs/defs.py). PreLoad.cmake
