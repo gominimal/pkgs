@@ -5,15 +5,14 @@ real=/usr/libexec/maki/maki
 primer=/usr/share/maki/minimal/primer.md
 
 # True when the primer should be appended. Options that take a value are
-# skipped together with that value, as clap does, so the first remaining
-# non-flag argument is the subcommand or the initial prompt. Subcommands other
-# than acp reject --append-system-prompt.
+# skipped together with that value, as clap does. clap matches a subcommand at
+# any positional position before --, so every remaining non-flag argument is
+# tested. Subcommands other than acp reject --append-system-prompt.
 wants_primer() {
   [ -r "$primer" ] || return 1
   [ -x /usr/bin/min ] || return 1
-  [ -z "${MINIMAL_MAKI_NO_PLUGIN+x}" ] || return 1
 
-  local arg skip=0 positional=0 reject=0
+  local arg skip=0 reject=0
   for arg in "$@"; do
     if [ "$skip" = 1 ]; then
       skip=0
@@ -34,15 +33,12 @@ wants_primer() {
         ;;
       -*) ;;
       *)
-        if [ "$positional" = 0 ]; then
-          positional=1
-          case $arg in
-            auth | models | session | index | mcp | update | rollback | prompt | \
-              migrate | trust | help)
-              reject=1
-              ;;
-          esac
-        fi
+        case $arg in
+          auth | models | session | index | mcp | update | rollback | prompt | \
+            migrate | trust | help)
+            reject=1
+            ;;
+        esac
         ;;
     esac
   done
