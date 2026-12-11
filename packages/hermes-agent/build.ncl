@@ -1,6 +1,7 @@
 let { subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
+let findutils = import "../findutils/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
@@ -32,9 +33,8 @@ let zlib = import "../zlib/build.ncl" in
 # TLS trust is the OS store. agent/ssl_verify.py injects truststore, which reads
 # /etc/ssl/certs through OpenSSL. Code that resolves certifi.where() directly
 # (the per-provider ssl_ca_cert, the device-flow default) gets the system bundle
-# too: build.sh patches certifi to return it, falling back to certifi's own
-# cacert.pem only when the system bundle is absent. ca-certificates is therefore a
-# runtime dep.
+# too: build.sh patches certifi to return it and deletes certifi's own cacert.pem,
+# so no bundle ships. ca-certificates is therefore a runtime dep.
 #
 # Every distribution with compiled code is built from its sdist (pip
 # --no-build-isolation, hash-pinned by the lock): the Rust ones with maturin, Pillow
@@ -46,9 +46,9 @@ let zlib = import "../zlib/build.ncl" in
 #
 # The wrapper sets HERMES_DISABLE_LAZY_INSTALLS=1, so Hermes' package manager does
 # not download prebuilt tools or extras into HERMES_HOME at run time.
-let version = "1.0.1" in
-# The commit the v1.0.1 tag points at, recorded in the install stamp.
-let commit = "1432f26bd6df5474ce36fb3c77acf4555de283c7" in
+let version = "1.0.2" in
+# The commit the v1.0.2 tag points at, recorded in the install stamp.
+let commit = "750c82d8c6ea29fe0d431cd71d4baef86692eb64" in
 
 {
   name = "hermes-agent",
@@ -56,7 +56,7 @@ let commit = "1432f26bd6df5474ce36fb3c77acf4555de283c7" in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/NousResearch/hermes-agent/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "21364a22fea457c4ce3c52beb5e87933bdf19e7cb34e4f24f563b8b7b0ab92d1",
+      sha256 = "59492b2b1db24563ed8597791d257ff09f4eb88da4789284d1061c919efed119",
       extract = true,
       strip_prefix = "hermes-agent-%{version}",
     } | Source,
@@ -129,9 +129,9 @@ let commit = "1432f26bd6df5474ce36fb3c77acf4555de283c7" in
     version =
       {
         class = 'Standalone,
-        test_deps = [bash-bootstrap, coreutils, grep],
+        test_deps = [bash-bootstrap, coreutils, findutils, grep],
         cmds = [
-          ["/bin/bash", "-c", "hermes --version | grep -q 1.0.1"],
+          ["/bin/bash", "-c", "hermes --version | grep -q 1.0.2"],
           # --version returns before the dependency imports; --help pulls in the
           # CLI and its dependencies, so a missing one fails here.
           ["/bin/bash", "-c", "hermes --help >/dev/null"],
@@ -140,12 +140,12 @@ let commit = "1432f26bd6df5474ce36fb3c77acf4555de283c7" in
           [
             "/bin/bash",
             "-c",
-            "d=$(mktemp -d); mkdir $d/hermes_cli; echo 'raise SystemExit(\"hijacked\")' > $d/hermes_cli/__init__.py; cd $d && hermes --version | grep -q 1.0.1 && grep -q HERMES_DISABLE_LAZY_INSTALLS=1 /usr/bin/hermes",
+            "d=$(mktemp -d); mkdir $d/hermes_cli; echo 'raise SystemExit(\"hijacked\")' > $d/hermes_cli/__init__.py; cd $d && hermes --version | grep -q 1.0.2 && grep -q HERMES_DISABLE_LAZY_INSTALLS=1 /usr/bin/hermes",
           ],
           [
             "/bin/bash",
             "-c",
-            "P=/usr/libexec/hermes-agent; PYTHONPATH=$P/src:$(echo $P/lib/python3.*/site-packages) python3 -c 'import hermes_cli.main, openai, pydantic, httpx, certifi; assert certifi.where() == \"/etc/ssl/certs/ca-certificates.crt\"'",
+            "P=/usr/libexec/hermes-agent; PYTHONPATH=$P/src:$(echo $P/lib/python3.*/site-packages) python3 -c 'import hermes_cli.main, openai, pydantic, httpx, certifi; assert certifi.where() == \"/etc/ssl/certs/ca-certificates.crt\"' && ! find $P -name cacert.pem | grep -q .",
           ],
         ],
       } | Test,

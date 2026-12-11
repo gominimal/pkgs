@@ -38,6 +38,9 @@ SITE="$OUTPUT_DIR$PREFIX/lib/python$(python3 -c 'import sys; print("%d.%d" % sys
 export CC=gcc
 export LD=gcc
 export RUSTFLAGS="-C linker=gcc --remap-path-prefix=$(pwd)=/builddir --remap-path-prefix=$HOME/.cargo=/cargo"
+# The maturin-built sdists (pydantic-core, jiter, watchfiles, cryptography) each
+# ship a Cargo.lock; build against it.
+export MATURIN_PEP517_ARGS="--locked"
 
 pipi() {
   pip3 install --root "$OUTPUT_DIR" --prefix "$PREFIX" --require-hashes --no-deps \
@@ -136,57 +139,41 @@ if [ -n "$UNEXPECTED" ]; then
   exit 1
 fi
 
-CACERT="$SITE/certifi/cacert.pem"
-[ -s "$CACERT" ] || { echo "hermes-agent: no certifi bundle at $CACERT" >&2; exit 1; }
-if grep -q 'djAQBgcqhkjOPQIBBgUrgQQAIgNiAAQjpQy4LRL1KPOxst3iAhKAnjlfSU2fySU0' "$CACERT"; then
-  echo "hermes-agent: certifi trusts emSign ECC Root CA - G3 (CVE-2026-111943)" >&2
-  exit 1
-fi
-
 # Trust the system CA store (/etc/ssl/certs, from ca-certificates) instead of
 # certifi's bundle: Hermes resolves certifi.where() for per-provider verification,
 # and a root removed from ca-certificates must stop being trusted without a
-# rebuild. where() returns the system bundle when it exists and certifi's own
-# cacert.pem otherwise; contents() follows where().
+# rebuild. where() and contents() always use the system bundle, and certifi's own
+# cacert.pem is removed.
 CORE="$SITE/certifi/core.py"
 grep -q '^from \.core import contents, where$' "$SITE/certifi/__init__.py" &&
 grep -q '^    def where() -> str:$' "$CORE" || {
   echo "hermes-agent: certifi's layout changed upstream; revisit the system CA default" >&2
   exit 1
 }
+rm -f "$SITE/certifi/cacert.pem"
 cat >> "$CORE" <<'PYEOF'
 
 
-# minimal: prefer the system CA store (see hermes-agent's build.sh).
-import os as _minimal_os
-
+# minimal: the system CA store is the only bundle (see hermes-agent's build.sh).
 _MINIMAL_SYSTEM_CA = "/etc/ssl/certs/ca-certificates.crt"
-_minimal_certifi_where = where
-_minimal_certifi_contents = contents
 
 
 def where() -> str:
-    try:
-        if _minimal_os.path.getsize(_MINIMAL_SYSTEM_CA) > 0:
-            return _MINIMAL_SYSTEM_CA
-    except OSError:
-        pass
-    return _minimal_certifi_where()
+    return _MINIMAL_SYSTEM_CA
 
 
 def contents() -> str:
-    path = where()
-    if path == _MINIMAL_SYSTEM_CA:
-        with open(path, encoding="utf-8") as f:
-            return f.read()
-    return _minimal_certifi_contents()
+    with open(_MINIMAL_SYSTEM_CA, encoding="utf-8") as f:
+        return f.read()
 PYEOF
 PYTHONPATH="$SITE" python3 - <<'PYEOF'
-import certifi, certifi.core
-certifi.core._MINIMAL_SYSTEM_CA = "/nonexistent/ca-certificates.crt"
-assert certifi.where().endswith("/certifi/cacert.pem"), certifi.where()
-assert "BEGIN CERTIFICATE" in certifi.contents()
+import certifi
+assert certifi.where() == "/etc/ssl/certs/ca-certificates.crt", certifi.where()
 PYEOF
+if find "$OUTPUT_DIR$PREFIX" -name cacert.pem | grep -q .; then
+  echo "hermes-agent: a certifi-style bundle is installed" >&2
+  exit 1
+fi
 
 # Entry point of [project.scripts] hermes, run against the private site-packages.
 # -P keeps the current directory off sys.path, so a project directory cannot
