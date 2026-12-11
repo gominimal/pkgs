@@ -6,14 +6,14 @@ let toolchain = import "../toolchain/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "5.80.3" in
+let version = "5.80.5" in
 {
   name = "railway",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/railwayapp/cli/v%{version}.tar.gz",
-      sha256 = "80584016bd6a1289835c1015f07f8c012b15d62312ba173dfeb170c4ccfd53e3",
+      sha256 = "a4a2d2bcdfd7a92663069e7df675febedce361d343852577e2aab952ff00ffa7",
       extract = true,
       strip_prefix = "cli-%{version}",
     } | Source,
