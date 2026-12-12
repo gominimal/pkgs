@@ -40,6 +40,8 @@ printf '{"name":"@qwen-code/qwen-code","version":"%s","type":"module","main":"cl
 chmod 0755 "$LIBEXEC/cli-entry.js"
 ln -s ../libexec/qwen-code/cli-entry.js "$OUTPUT_DIR/usr/bin/qwen"
 test -e "$OUTPUT_DIR/usr/bin/qwen"
+mkdir -p "$OUTPUT_DIR/etc/qwen-code"
+cp system-defaults.json "$OUTPUT_DIR/etc/qwen-code/system-defaults.json"
 cp LICENSE "$OUTPUT_DIR/usr/share/licenses/qwen-code/LICENSE"
 
 if find "$OUTPUT_DIR" \( -name '*.so' -o -name '*.so.*' -o -name '*.node' \) | grep -q .; then

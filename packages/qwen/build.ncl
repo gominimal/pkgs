@@ -19,6 +19,7 @@ let qwen-code = import "../qwen-code/build.ncl" in
         test_deps = [bash-bootstrap],
         cmds = [
           ["/bin/bash", "-c", "test -x /usr/bin/qwen"],
+          ["/bin/bash", "-c", "test -f /etc/qwen-code/system-defaults.json"],
         ],
       } | Test,
   },

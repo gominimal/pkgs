@@ -27,6 +27,12 @@ let ripgrep = import "../ripgrep/build.ncl" in
 # The npm optional native addons (node-pty, clipboard, sharp, audio capture)
 # are externals of the bundle and are not installed.
 #
+# etc/qwen-code/system-defaults.json is the file the CLI reads by default on
+# Linux. It is the lowest-precedence settings scope, so a user's own
+# ~/.qwen/settings.json can set either key back to true. It turns off
+# general.enableAutoUpdate (the update check and the install, which cannot
+# rewrite this install) and privacy.usageStatisticsEnabled.
+#
 # node-lts defaults to the system trust store (/etc/ssl/certs), and the CLI
 # embeds no roots of its own, so ca-certificates is declared because the CLI
 # verifies TLS against that store.
@@ -35,6 +41,7 @@ let version = "0.29.9" in
   name = "qwen-code",
   build_deps = [
     { file = "build.sh" } | Local,
+    { file = "system-defaults.json" } | Local,
     {
       url = "https://github.com/QwenLM/qwen-code/archive/refs/tags/v%{version}.tar.gz",
       sha256 = "f0c9205dc0be804b17c70ac4f75dbd40a6500c455e1f6a25b01414694039ef18",
@@ -63,6 +70,7 @@ let version = "0.29.9" in
   outputs = {
     qwen = { glob = "usr/bin/qwen" } | OutputBin,
     libexec = { glob = "usr/libexec/qwen-code/**", allow_executable = true } | OutputData,
+    defaults = { glob = "etc/qwen-code/system-defaults.json" } | OutputData,
     licenses = { glob = "usr/share/licenses/qwen-code/**" } | OutputData,
   },
   attrs =
@@ -82,6 +90,15 @@ let version = "0.29.9" in
         class = 'Standalone,
         test_deps = [bash-bootstrap, coreutils],
         cmds = [
+          ["/bin/bash", "-c", "test \"$(/bin/qwen --version)\" = '%{version}'"],
+        ],
+      } | Test,
+    system_defaults =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap, coreutils],
+        cmds = [
+          ["/bin/bash", "-c", "node -e \"const s = JSON.parse(require('fs').readFileSync('/etc/qwen-code/system-defaults.json', 'utf8')); if (s.general.enableAutoUpdate !== false || s.privacy.usageStatisticsEnabled !== false) process.exit(1)\""],
           ["/bin/bash", "-c", "test \"$(/bin/qwen --version)\" = '%{version}'"],
         ],
       } | Test,
