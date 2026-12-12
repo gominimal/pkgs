@@ -1,5 +1,5 @@
-#!/bin/sh
-set -ex
+#!/bin/bash
+set -euo pipefail
 
 # Install the monorepo workspace dependencies (needs network). Lifecycle
 # scripts are skipped: husky's `prepare` hook needs a git checkout.
@@ -28,5 +28,18 @@ case "$(uname -m)" in
   *) echo "unsupported arch: $(uname -m)" >&2; exit 1 ;;
 esac
 
-mkdir -p "$OUTPUT_DIR/usr/bin"
-install -m 755 "dist/cli-linux-${DIST_ARCH}/bin/cline" "$OUTPUT_DIR/usr/bin/cline"
+mkdir -p "$OUTPUT_DIR/usr/bin" "$OUTPUT_DIR/usr/libexec/cline"
+install -m 755 "dist/cli-linux-${DIST_ARCH}/bin/cline" "$OUTPUT_DIR/usr/libexec/cline/cline"
+
+# The command turns off telemetry and the startup update check unless the
+# caller has set the variables. CLINE_TELEMETRY_DISABLED (like DO_NOT_TRACK)
+# is read by isTelemetryOptedOutGlobally, CLINE_NO_AUTO_UPDATE by
+# autoUpdateOnStartup. `cline update` still works.
+cat > "$OUTPUT_DIR/usr/bin/cline" << 'EOF'
+#!/bin/bash
+: "${CLINE_TELEMETRY_DISABLED:=1}"
+: "${CLINE_NO_AUTO_UPDATE:=1}"
+export CLINE_TELEMETRY_DISABLED CLINE_NO_AUTO_UPDATE
+exec /usr/libexec/cline/cline "$@"
+EOF
+chmod 755 "$OUTPUT_DIR/usr/bin/cline"
