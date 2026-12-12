@@ -13,7 +13,7 @@ let ca-certificates = import "../ca-certificates/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
 let zstd = import "../zstd/build.ncl" in
 
-let version = "0.13.14" in
+let version = "0.13.15" in
 {
   name = "uv",
   build_deps = [
@@ -24,7 +24,7 @@ let version = "0.13.14" in
     { file = "security-floors-lock.patch" } | Local,
     {
       url = "gs://minimal-staging-archives/uv-%{version}.tar.gz",
-      sha256 = "7f9abd3cd2b22e9ef5346e77ca9f8b426ac6b5ffcd6a7d7565cfc306a33ecfa3"
+      sha256 = "e1ea147eebb12721387d42b5c12f6179b9369c23bf7975ccd7dc53273abd7b61"
     } | Source,
     base,
     patch,
