@@ -17,11 +17,18 @@ export GONOSUMDB=*
 # fetching at build time. Globbed so the version lives in ONE place (build.ncl).
 MANIFEST=distributions/otelcol-contrib/manifest.yaml
 
-# The staged OBI tarball must be the version the manifest asks for (the line
-# upstream's prepare-obi.sh reads). build.ncl pins it separately because it does
-# not follow the package version.
-OBI_WANT=$(awk '/- gomod: go\.opentelemetry\.io\/obi\/collector / {print $NF; exit}' "$MANIFEST")
-[ -n "$OBI_WANT" ] || { echo "ERROR: no go.opentelemetry.io/obi/collector line in $MANIFEST" >&2; exit 1; }
+# The staged OBI tarball must be the go.opentelemetry.io/obi version that the
+# manifest's receiver module requires, resolved the way upstream's
+# prepare-obi.sh does it: read the receiver's go.mod. The receiver is versioned
+# apart from OBI since 0.167.0 (receiver v0.15.3 requires obi v1.0.1). build.ncl
+# pins it separately because it does not follow the package version.
+OBI_RECV=$(awk '/- gomod: go\.opentelemetry\.io\/obi\/collector / {print $NF; exit}' "$MANIFEST")
+[ -n "$OBI_RECV" ] || { echo "ERROR: no go.opentelemetry.io/obi/collector line in $MANIFEST" >&2; exit 1; }
+OBI_RECV_MOD=$(go mod download -json "go.opentelemetry.io/obi/collector@${OBI_RECV}" | sed -n 's/^[[:space:]]*"GoMod": "\(.*\)",*$/\1/p')
+[ -f "$OBI_RECV_MOD" ] || { echo "ERROR: could not download the go.mod of go.opentelemetry.io/obi/collector@${OBI_RECV}" >&2; exit 1; }
+OBI_WANT=$(awk '$1 == "go.opentelemetry.io/obi" {print $2; exit} $1 == "require" && $2 == "go.opentelemetry.io/obi" {print $3; exit}' "$OBI_RECV_MOD")
+[ -n "$OBI_WANT" ] || { echo "ERROR: go.opentelemetry.io/obi/collector@${OBI_RECV} requires no go.opentelemetry.io/obi" >&2; exit 1; }
+echo "OBI receiver ${OBI_RECV} requires obi ${OBI_WANT}"
 [ -f "obi-${OBI_WANT}-source-generated.tar.gz" ] || {
   echo "ERROR: manifest wants OBI ${OBI_WANT}; staged: $(ls obi-*-source-generated.tar.gz)." >&2
   echo "       Move obi_version + its sha256 in build.ncl to ${OBI_WANT}." >&2
