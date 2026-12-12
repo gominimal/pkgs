@@ -9,6 +9,7 @@ let detbuild = import "../detbuild/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let ninja = import "../ninja/build.ncl" in
+let patch = import "../patch/build.ncl" in
 let pcre2 = import "../pcre2/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
 let rust = import "../rust/build.ncl" in
@@ -17,16 +18,20 @@ let toolchain = import "../toolchain/build.ncl" in
 # omp is a single bun-compiled executable that embeds the TypeScript CLI and the
 # Rust napi addon (pi_natives). The addon is built with the packaged stable rust
 # under RUSTC_BOOTSTRAP, because upstream pins a nightly for two feature gates.
+# At run time omp can install onnxruntime-node, fastembed and @huggingface/transformers
+# from npm on demand for its local-model features; those are prebuilt native code
+# that this package does not build.
 # bun here trusts the system store by default, so the executable reads
 # /etc/ssl/certs; the Rust side makes no TLS client connections.
-let version = "19.5.0" in
+let version = "19.5.1" in
 {
   name = "oh-my-pi",
   build_deps = [
     { file = "build.sh" } | Local,
+    { file = "has-work-not-const.patch" } | Local,
     {
       url = "https://github.com/can1357/oh-my-pi/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "5ea21075bdb8cb266c2e28d7e8b07fa3a35797f25e91a7205b61abecbe76ba86",
+      sha256 = "678dbaafe7388c81e34afe127d97eb138d2c493bc13432d5a82c95242da677d4",
     } | Source,
     base,
     bun,
@@ -34,6 +39,7 @@ let version = "19.5.0" in
     # Deterministic getrandom/getentropy for the offline cargo build (see build.sh).
     detbuild,
     ninja,
+    patch,
     pkgconf,
     pcre2,
     rust,
@@ -62,6 +68,7 @@ let version = "19.5.0" in
 
   outputs = {
     omp = { glob = "usr/bin/omp" } | OutputBin,
+    libexec = { glob = "usr/libexec/oh-my-pi/**", allow_executable = true } | OutputData,
     docs = { glob = "usr/share/doc/oh-my-pi/*" } | OutputData,
   },
 
@@ -82,6 +89,15 @@ let version = "19.5.0" in
 
   tests = {
     smoketest = standaloneTest "/usr/bin/omp --version",
+    # manager.json two directories above the real binary makes omp skip its update check.
+    managed =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap, coreutils],
+        cmds = [
+          ["/bin/bash", "-c", "set -e; test \"$(readlink -f /usr/bin/omp)\" = /usr/libexec/oh-my-pi/bin/omp; grep -q '\"manager\":\"minimal\"' /usr/libexec/oh-my-pi/manager.json; /usr/bin/omp --version"],
+        ],
+      } | Test,
     # Loads the embedded addon and starts the bundled workers; they need a writable HOME.
     addon =
       {

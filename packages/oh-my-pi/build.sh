@@ -31,9 +31,7 @@ case "$(uname -m)" in
   *) echo "unsupported arch: $(uname -m)" >&2; exit 1 ;;
 esac
 export RUSTFLAGS="-C linker=gcc -C symbol-mangling-version=v0 $CPU_FLAGS --remap-path-prefix=$(pwd)=/builddir --remap-path-prefix=$HOME/.cargo=/cargo"
-# VecDeque::is_empty is const only on the pinned nightly.
-sed -i 's/pub const fn has_work/pub fn has_work/' crates/shell/src/bash/vm/proc.rs
-grep -q 'pub fn has_work' crates/shell/src/bash/vm/proc.rs
+patch -p1 < ../has-work-not-const.patch
 
 # Upstream's .cargo/config.toml sets this to 1; the process environment wins.
 export PCRE2_SYS_STATIC=0
@@ -56,7 +54,14 @@ bun scripts/stamp-native-version.ts --no-sign "$ADDON"
 # Compile the CLI and embed the addon into a single executable.
 bun --cwd=packages/coding-agent run build
 
-install -Dm755 packages/coding-agent/dist/omp "$OUTPUT_DIR/usr/bin/omp"
+# omp leaves its own update check and self-update alone when manager.json sits two
+# directories above its real path, so the binary lives in a managed root and
+# usr/bin/omp links to it.
+ROOT="$OUTPUT_DIR/usr/libexec/oh-my-pi"
+install -Dm755 packages/coding-agent/dist/omp "$ROOT/bin/omp"
+printf '{"manager":"minimal","name":"Minimal"}\n' > "$ROOT/manager.json"
+mkdir -p "$OUTPUT_DIR/usr/bin"
+ln -s ../libexec/oh-my-pi/bin/omp "$OUTPUT_DIR/usr/bin/omp"
 install -Dm644 LICENSE "$OUTPUT_DIR/usr/share/doc/oh-my-pi/LICENSE"
 {
   cat packages/coding-agent/THIRD-PARTY-NOTICES.txt
