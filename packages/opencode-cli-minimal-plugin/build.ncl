@@ -50,7 +50,7 @@ let commit = "a7d1e9462dcb91338403ba7c0ab141cc3ab1c37b" in
           # The plugin reads primer.md and denial.md by absolute path, so both
           # must be present and non-empty. The skill is the in-sandbox one;
           # host-facing skills and the Claude hook files must not ship.
-          ["/bin/bash", "-c", "set -e; test -s /etc/opencode/plugins/minimal-sandbox.ts; grep -q 'minimal.sandbox' /etc/opencode/plugins/minimal-sandbox.ts; test -s /usr/share/opencode/minimal/primer.md; test -s /usr/share/opencode/minimal/denial.md; grep -q 'name: minimal-sandbox' /etc/opencode/skills/minimal-sandbox/SKILL.md; test ! -e /etc/opencode/skills/minimal-setup; test ! -e /etc/opencode/opencode.json; test ! -e /etc/opencode/hooks.json"],
+          ["/bin/bash", "-c", "set -e; test -s /etc/opencode/plugins/minimal-sandbox.ts; grep -qF 'minimal.sandbox' /etc/opencode/plugins/minimal-sandbox.ts; test -s /usr/share/opencode/minimal/primer.md; test -s /usr/share/opencode/minimal/denial.md; grep -q 'name: minimal-sandbox' /etc/opencode/skills/minimal-sandbox/SKILL.md; test ! -e /etc/opencode/skills/minimal-setup; test ! -e /etc/opencode/opencode.json; test ! -e /etc/opencode/hooks.json"],
         ],
       } | Test,
   },
