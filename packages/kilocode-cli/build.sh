@@ -63,5 +63,16 @@ cp -r dist/@kilocode/cli-linux-${DIST_ARCH}/bin/. "$dest/"
 rm -f "$dest/kilo-sandbox-seccomp"
 # Drop external sourcemaps, which upstream emits for non-release builds.
 find "$dest" -name '*.map' -delete
-ln -s ../libexec/kilocode-cli/kilo "$OUTPUT_DIR/usr/bin/kilo"
+# Agent CLIs ship with auto-update and telemetry off by default. A caller's own
+# value still wins: KILO_DISABLE_AUTOUPDATE=0 or KILO_TELEMETRY_LEVEL=all turns
+# either back on. The binary finds its helper files from its real path, so the
+# wrapper execs it there.
+cat > "$OUTPUT_DIR/usr/bin/kilo" <<'EOF'
+#!/bin/bash
+: "${KILO_DISABLE_AUTOUPDATE:=1}"
+: "${KILO_TELEMETRY_LEVEL:=off}"
+export KILO_DISABLE_AUTOUPDATE KILO_TELEMETRY_LEVEL
+exec /usr/libexec/kilocode-cli/kilo "$@"
+EOF
+chmod 0755 "$OUTPUT_DIR/usr/bin/kilo"
 test -x "$OUTPUT_DIR/usr/bin/kilo"
