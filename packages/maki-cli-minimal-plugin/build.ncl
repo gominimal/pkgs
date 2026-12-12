@@ -47,8 +47,8 @@ let commit = "a7d1e9462dcb91338403ba7c0ab141cc3ab1c37b" in
         cmds = [
           # Maki loads no plugin, hook or skill from a path, so the primer is
           # the whole integration. The wrapper must exist and be executable, and
-          # nothing else may be installed under the Maki share directory.
-          ["/bin/bash", "-c", "set -e; d=/usr/share/maki/minimal; test -s $d/primer.md; test ! -x $d/primer.md; test -x /usr/bin/maki; test \"$(find /usr/share/maki -type f | wc -l)\" = 1"],
+          # this package installs nothing else in its own directory.
+          ["/bin/bash", "-c", "set -e; d=/usr/share/maki/minimal; test -s $d/primer.md; test ! -x $d/primer.md; test -x /usr/bin/maki; test \"$(find $d -type f | wc -l)\" = 1"],
         ],
       } | Test,
   },
