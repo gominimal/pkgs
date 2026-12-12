@@ -5,7 +5,7 @@ let hermes-agent = import "../hermes-agent/build.ncl" in
 # A metapackage: it names the Hermes agent bundle, builds nothing and owns no
 # files. The Minimal integration package joins runtime_deps when it exists.
 {
-  name = "hermes",
+  name = "hermes-ai",
   build_deps = [],
   runtime_deps = [
     hermes-agent,
