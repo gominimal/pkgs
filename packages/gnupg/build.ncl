@@ -42,10 +42,10 @@ let patch = import "../patch/build.ncl" in
 # the rule never fires and we keep the complete docs.
 #
 # It is also better provenance: gnupg.org publishes a detached PGP signature
-# (gnupg-2.5.24.tar.bz2.sig) alongside it, while GitHub's archive/refs/tags
+# (gnupg-2.5.25.tar.bz2.sig) alongside it, while GitHub's archive/refs/tags
 # tarballs are generated on demand, unsigned, and have changed compression in
 # the past — silently changing the sha256 for an unchanged tag.
-let version = "2.5.24" in
+let version = "2.5.25" in
 {
   name = "gnupg",
   build_deps = [
@@ -89,7 +89,7 @@ let version = "2.5.24" in
     patch,
     {
       url = "gs://minimal-staging-archives/gnupg-%{version}.tar.bz2",
-      sha256 = "bf149d01a2b9fcc0e4589b8ae8697d3d5c557ea48ed95a3fa55dd3b1187e6039",
+      sha256 = "cb92f9dd4815d2206682a0eb93e9dec884cf9bcead374ae6a7ca91df9f250091",
       extract = true,
       strip_prefix = "gnupg-%{version}",
     } | Source,
@@ -141,7 +141,14 @@ let version = "2.5.24" in
       # gap that made openssl read 0/0/0 while carrying 1 Critical / 5 High
       # (pkgmgr-rs#441, and the NVD-only false-negative class).
       source_provenance = { category = 'GithubRepo, owner = "gpg", repo = "gnupg" },
-      license_spdx = "GPL-3.0-or-later",
+      # What the installed tree is built from (README "License", COPYING.other,
+      # per-file SPDX tags): GPL-3.0-or-later for gnupg itself; common/ files are
+      # LGPL-3.0-or-later OR GPL-2.0-or-later; mime-maker + tlv-* (gpg-wks-*,
+      # gpg-mail-tube, gpg-pair-tool) LGPL-2.1-or-later; dirmngr/dns.c MIT;
+      # regexp/jimregexp.c Spencer-86 (linked into gpg); gpgscm (installed,
+      # tests are on) TinySCHEME BSD-3-Clause; the mail-tube / wks-utils help
+      # files under share/gnupg CC0-1.0. All "-or-later" per the file headers.
+      license_spdx = "GPL-3.0-or-later AND (LGPL-3.0-or-later OR GPL-2.0-or-later) AND LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND Spencer-86 AND CC0-1.0",
     } | Attrs,
   tests = {
     smoke =
