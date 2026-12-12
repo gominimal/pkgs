@@ -40,3 +40,13 @@ install -m 0755 "packages/pi-tui/native/linux/prebuilds/linux-$arch/linux-platfo
 chmod 0755 "$PREFIX/dist/main.mjs"
 ln -s ../libexec/kimi-code/dist/main.mjs "$OUTPUT_DIR/usr/bin/kimi"
 test -e "$OUTPUT_DIR/usr/bin/kimi"
+
+# The only native code shipped is the helper compiled above.
+unexpected=$(find "$OUTPUT_DIR" \( -name '*.so' -o -name '*.so.*' -o -name '*.node' \) \
+  ! -path "$PREFIX/native/linux/prebuilds/linux-$arch/linux-platform-x11.node")
+find "$OUTPUT_DIR" \( -name '*.so' -o -name '*.so.*' -o -name '*.node' \) >&2
+if [ -n "$unexpected" ]; then
+  echo "unexpected native files in output:" >&2
+  echo "$unexpected" >&2
+  exit 1
+fi

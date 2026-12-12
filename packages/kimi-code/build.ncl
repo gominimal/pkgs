@@ -21,6 +21,7 @@ let version = "2.10.0" in
       strip_prefix = "kimi-code--moonshot-ai-kimi-code-%{version}",
     } | Source,
     base,
+    libxcb,
     node-lts,
     pnpm,
     toolchain,
@@ -33,8 +34,8 @@ let version = "2.10.0" in
     ca-certificates,
     coreutils,
     fd,
-    libxcb,
     ripgrep,
+    subsetOf libxcb ["libs"],
     subsetOf node-lts ["node"],
   ],
 
