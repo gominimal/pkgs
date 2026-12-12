@@ -1,4 +1,4 @@
-let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, .. } = import "minimal.ncl" in
+let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
 let bun = import "../bun/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
@@ -19,11 +19,16 @@ let toolchain = import "../toolchain/build.ncl" in
 # are compiled from source (sharp against the system libvips). The Cursor SDK
 # platform packages are dropped because they ship prebuilt binaries, so the
 # optional Cursor coding-agent integration is unavailable.
+# sharp-package-lock.json pins the sharp build inputs; regenerate it with
+# `npm install --package-lock-only --ignore-scripts` when sharp_version moves.
 let version = "0.34.98" in
+let sharp_version = "0.35.5" in
 {
   name = "letta-code",
   build_deps = [
     { file = "build.sh" } | Local,
+    { file = "sharp-package.json" } | Local,
+    { file = "sharp-package-lock.json" } | Local,
     {
       url = "https://github.com/letta-ai/letta-code/archive/refs/tags/v%{version}.tar.gz",
       sha256 = "be78d2218b26debe4facd45cec7b0e15ca2a564625d3db94cdc4c74b3d2e5715",
@@ -59,6 +64,7 @@ let version = "0.34.98" in
   cmd = "./build.sh",
   build_args = {
     include version,
+    include sharp_version,
   },
 
   outputs = {
@@ -78,6 +84,15 @@ let version = "0.34.98" in
     } | Attrs,
 
   tests = {
-    smoketest = standaloneTest "/bin/letta --version",
+    smoketest = standaloneTest "/usr/bin/letta --version",
+    wrapper_env =
+      {
+        class = 'Standalone,
+        test_deps = [],
+        cmds = [
+          ["/usr/bin/grep", "-q", "LETTA_CODE_TELEM:=0", "/usr/bin/letta"],
+          ["/usr/bin/grep", "-q", "DISABLE_AUTOUPDATER:=1", "/usr/bin/letta"],
+        ],
+      } | Test,
   },
 } | BuildSpec

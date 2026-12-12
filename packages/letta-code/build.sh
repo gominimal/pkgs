@@ -1,6 +1,8 @@
 #!/bin/sh
 set -eu
 
+srcdir="$PWD"
+
 # Skip the type declaration step (only the JS bundles are installed) and stamp
 # BUILD_TIME from SOURCE_DATE_EPOCH.
 sed -i -e 's/await Bun.\$`bunx tsc -p tsconfig.types.json`;/;/' \
@@ -44,12 +46,20 @@ rm -rf node_modules/node-pty/prebuilds
 
 # sharp is built from source against the system libvips. The prebuilt
 # @img/sharp-* addons and bundled libvips are removed.
+# The sharp, node-addon-api and node-gyp sources come from
+# sharp-package-lock.json, whose integrity hashes npm verifies; the sharp
+# version must equal the one bun.lock resolved.
 sharp_version="$(node -p 'require("./node_modules/sharp/package.json").version')"
+if [ "$sharp_version" != "$MINIMAL_ARG_SHARP_VERSION" ]; then
+  echo "sharp $sharp_version in bun.lock differs from pinned $MINIMAL_ARG_SHARP_VERSION" >&2
+  exit 1
+fi
 staging="$(mktemp -d)"
 (
   cd "$staging"
-  echo '{"private":true}' > package.json
-  npm install --ignore-scripts "sharp@$sharp_version" node-addon-api@8.9.2 node-gyp@13.0.2
+  cp "$srcdir/sharp-package.json" package.json
+  cp "$srcdir/sharp-package-lock.json" package-lock.json
+  npm ci --ignore-scripts --omit=optional
   export PATH="$staging/node_modules/.bin:$PATH"
   cd node_modules/sharp
   glib_inc=""
@@ -81,6 +91,29 @@ if (!s.versions.vips) throw new Error("sharp loaded without libvips");
 rm -rf node_modules/@cursor/sdk-*
 find node_modules/.bin -xtype l -delete
 
+# Telemetry (src/telemetry/index.ts reads LETTA_CODE_TELEM) and the update
+# check (src/updater/auto-update.ts reads DISABLE_AUTOUPDATER) are off unless
+# the caller sets the variable. The entry script keeps its own path, so node
+# resolves node_modules next to it.
 mkdir -p "$OUTPUT_DIR/usr/bin"
-ln -s ../libexec/letta-code/dist/letta.js "$OUTPUT_DIR/usr/bin/letta"
-test -e "$OUTPUT_DIR/usr/bin/letta"
+cat > "$OUTPUT_DIR/usr/bin/letta" << 'EOF'
+#!/bin/bash
+: "${LETTA_CODE_TELEM:=0}"
+: "${DISABLE_AUTOUPDATER:=1}"
+export LETTA_CODE_TELEM DISABLE_AUTOUPDATER
+exec /usr/libexec/letta-code/dist/letta.js "$@"
+EOF
+chmod +x "$OUTPUT_DIR/usr/bin/letta"
+test -x "$OUTPUT_DIR/usr/libexec/letta-code/dist/letta.js"
+
+# Fail closed: the only native objects shipped are the two compiled above.
+unexpected="$(find "$OUTPUT_DIR" \( -name '*.node' -o -name '*.so' -o -name '*.so.*' \) \
+  ! -path "$lib/node_modules/node-pty/build/Release/pty.node" \
+  ! -path "$lib/node_modules/sharp/src/build/Release/sharp-*.node")"
+if [ -n "$unexpected" ]; then
+  echo "unexpected native objects in output:" >&2
+  echo "$unexpected" >&2
+  exit 1
+fi
+test -f "$lib/node_modules/node-pty/build/Release/pty.node"
+ls "$lib"/node_modules/sharp/src/build/Release/sharp-*.node > /dev/null
