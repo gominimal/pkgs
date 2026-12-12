@@ -7,14 +7,14 @@ let toolchain = import "../toolchain/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "0.30.0" in
+let version = "0.31.0" in
 {
   name = "tuicr",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/agavra/tuicr/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "90537d0823e8d55e1d81b6ee7742d65165cae8559d4e2aad566e2957ba53425c",
+      sha256 = "5f0e9873d950d749ef6e5ac01a64736f81642d1fbd36a2c4d40941885a5621e0",
       extract = true,
       strip_prefix = "tuicr-%{version}",
     } | Source,
