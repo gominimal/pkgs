@@ -22,8 +22,10 @@ let commit = "a7d1e9462dcb91338403ba7c0ab141cc3ab1c37b" in
   # The hooks and skill are read by codex-cli from /etc/codex, but this package
   # does not depend on it, so it builds and tests without the CLI's network
   # build. The codex metapackage brings the two together. The hook scripts are
-  # bash and use grep and sed, which base provides.
-  runtime_deps = [base],
+  # bash and use grep, which base provides. With jq present, denial-triage.sh
+  # parses the hook payload as JSON; its sed fallback gives up on a command
+  # that contains a brace.
+  runtime_deps = [base, jq],
 
   cmd = "./build.sh",
 
