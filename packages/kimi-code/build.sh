@@ -21,8 +21,14 @@ pnpm run build:packages
 pnpm --filter @moonshot-ai/kimi-code run build
 
 # The checked-in Linux clipboard helper is a prebuilt binary; rebuild it from
-# its C source and ship only the Linux target.
-CC=gcc bash packages/pi-tui/native/linux/build.sh
+# its C source and ship only the Linux target. The upstream script passes its
+# own flags and reads only CC, so the determinism flags go in through a wrapper.
+cat > detcc <<EOF
+#!/bin/sh
+exec gcc -ffile-prefix-map=$(pwd)=/builddir -gno-record-gcc-switches -Wl,--build-id=none "\$@"
+EOF
+chmod 0755 detcc
+CC="$(pwd)/detcc" bash packages/pi-tui/native/linux/build.sh
 case "$(uname -m)" in
   x86_64) arch=x64 ;;
   aarch64) arch=arm64 ;;
