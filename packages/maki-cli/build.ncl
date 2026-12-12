@@ -1,4 +1,4 @@
-let { subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, Source, Test, .. } = import "minimal.ncl" in
+let { subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
 let bash = import "../bash/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
@@ -31,7 +31,9 @@ let version = "0.7.4" in
   ],
 
   runtime_deps = [
-    # usr/bin/maki is a bash wrapper around usr/libexec/maki/maki.
+    # usr/bin/maki is a bash wrapper around usr/libexec/maki/maki. It appends
+    # the Minimal primer only when the primer file is installed and /usr/bin/min
+    # is executable.
     bash,
     glibc,
     subsetOf gcc ["libgcc"],
@@ -51,7 +53,7 @@ let version = "0.7.4" in
 
   outputs = {
     maki = { glob = "usr/bin/maki" } | OutputBin,
-    maki-real = { glob = "usr/libexec/maki/maki" } | OutputBin,
+    maki-real = { glob = "usr/libexec/maki/maki", allow_executable = true } | OutputData,
   },
 
   tests = {
