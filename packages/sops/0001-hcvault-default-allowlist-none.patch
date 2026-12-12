@@ -9,8 +9,9 @@ future release will change it to "none". This carries that change now.
 
 Opt out exactly as upstream documents: SOPS_HC_VAULT_ALLOWLIST set to a
 comma-separated list of trusted address prefixes, or "all" for the old
-behaviour. An empty value still means the default. The error now names the
-variable so a Vault user who hits it knows what to set.
+behaviour. An empty value still means the default. The error names the
+variable and shows an example value, so a Vault user who hits it knows what
+to set.
 
 --- a/hcvault/keysource.go
 +++ b/hcvault/keysource.go
@@ -25,14 +26,15 @@ variable so a Vault user who hits it knows what to set.
  )
  
  type allowList struct {
-@@ -403,7 +405,9 @@
+@@ -403,7 +405,10 @@
  		return nil, err
  	}
  	if !allowlist.Allows(address) {
 -		return nil, fmt.Errorf("Allowlist does not allow %s", address)
-+		return nil, fmt.Errorf("%s does not allow Vault address %s (default %q); "+
-+			"set it to a comma-separated list of trusted Vault address prefixes",
-+			SopsHCVaultAllowlist, address, AllowlistDefault)
++		return nil, fmt.Errorf("Vault address %s is not allowed by %s. "+
++			"Set %s to the Vault address prefixes you trust, separated by commas. "+
++			"Example: %s=https://vault.example.com:8200",
++			address, SopsHCVaultAllowlist, SopsHCVaultAllowlist, SopsHCVaultAllowlist)
  	}
  
  	if hc != nil {

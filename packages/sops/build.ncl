@@ -60,7 +60,9 @@ let version = "3.13.3" in
       } | Test,
     # The carried patch is in the binary: with no SOPS_HC_VAULT_ALLOWLIST, a
     # file naming a Vault server is refused before any request; with "all"
-    # (the opt-out) sops tries the server (connection refused, no network).
+    # (the opt-out) and a token, sops sends the request, which fails to connect.
+    # Requiring the dial error means a parse or token failure cannot pass as
+    # the opt-out working.
     vault_allowlist_default_none =
       {
         class = 'Standalone,
@@ -86,15 +88,21 @@ let version = "3.13.3" in
               if out=$(sops decrypt vault.enc.yaml 2>&1); then
                 echo "decrypt unexpectedly succeeded"; exit 1
               fi
-              case "$out" in
-                *"SOPS_HC_VAULT_ALLOWLIST does not allow"*) ;;
+              # sops wraps each key's error across "| " lines; match the joined text.
+              shopt -s extglob
+              flat=${out//[$'\n'|]/ }; flat=${flat//+( )/ }
+              case "$flat" in
+                *"is not allowed by SOPS_HC_VAULT_ALLOWLIST"*) ;;
                 *) echo "default did not refuse the Vault address:"; echo "$out"; exit 1 ;;
               esac
-              if out=$(SOPS_HC_VAULT_ALLOWLIST=all sops decrypt vault.enc.yaml 2>&1); then
+              if out=$(SOPS_HC_VAULT_ALLOWLIST=all VAULT_TOKEN=dummy sops decrypt vault.enc.yaml 2>&1); then
                 echo "decrypt unexpectedly succeeded"; exit 1
               fi
-              case "$out" in
-                *"does not allow"*) echo "opt-out did not lift the allowlist:"; echo "$out"; exit 1 ;;
+              flat=${out//[$'\n'|]/ }; flat=${flat//+( )/ }
+              case "$flat" in
+                *"is not allowed by"*) echo "opt-out did not lift the allowlist:"; echo "$out"; exit 1 ;;
+                *"dial tcp 127.0.0.1:1"*) ;;
+                *) echo "opt-out did not reach the Vault request:"; echo "$out"; exit 1 ;;
               esac
             "%,
           ],
