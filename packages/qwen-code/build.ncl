@@ -17,13 +17,15 @@ let ripgrep = import "../ripgrep/build.ncl" in
 #   landlock-run  (C helper for the Landlock sandbox): both are dropped; the
 #                 CLI treats a missing helper as unavailable and uses its
 #                 TypeScript scanners and the other sandbox backends.
-#   tree-sitter   (wasm): unused at runtime, the bundle embeds the wasm from
-#                 the npm packages.
+#   tree-sitter   (wasm): the copy under dist/vendor is unused. The bundle
+#                 embeds tree-sitter.wasm and tree-sitter-bash.wasm from the
+#                 npm packages and loads them to parse shell commands.
 # The assets step also copies prebuilt libopentui.so and tree-sitter wasm from
 # npm into dist/opentui-assets; that tree is dropped too, and the OpenTUI
 # renderer needs Bun, so the CLI uses its ink renderer under node.
 # The web-shell UI bundle keeps two image-decoder wasm files (jbig2, openjpeg)
-# that the pdfjs npm dependency carries; they are the only wasm shipped.
+# that the pdfjs npm dependency carries. Those two and the two embedded
+# tree-sitter modules are the wasm shipped, all prebuilt by their npm packages.
 # The npm optional native addons (node-pty, clipboard, sharp, audio capture)
 # are externals of the bundle and are not installed.
 #
