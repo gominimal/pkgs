@@ -44,8 +44,18 @@ install -m 0644 "$app/package.json" "$PREFIX/package.json"
 install -m 0755 "packages/pi-tui/native/linux/prebuilds/linux-$arch/linux-platform-x11.node" \
   "$PREFIX/native/linux/prebuilds/linux-$arch/"
 chmod 0755 "$PREFIX/dist/main.mjs"
-ln -s ../libexec/kimi-code/dist/main.mjs "$OUTPUT_DIR/usr/bin/kimi"
-test -e "$OUTPUT_DIR/usr/bin/kimi"
+
+# Telemetry and the update check are off unless the caller sets the variables.
+# The entry point keeps its real path, so it finds web-dist and native/ next to
+# itself.
+cat > "$OUTPUT_DIR/usr/bin/kimi" <<'EOF'
+#!/bin/bash
+: "${KIMI_DISABLE_TELEMETRY:=1}"
+: "${KIMI_CODE_NO_AUTO_UPDATE:=1}"
+export KIMI_DISABLE_TELEMETRY KIMI_CODE_NO_AUTO_UPDATE
+exec /usr/libexec/kimi-code/dist/main.mjs "$@"
+EOF
+chmod 0755 "$OUTPUT_DIR/usr/bin/kimi"
 
 # The only native code shipped is the helper compiled above.
 unexpected=$(find "$OUTPUT_DIR" \( -name '*.so' -o -name '*.so.*' -o -name '*.node' \) \

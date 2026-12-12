@@ -1,6 +1,7 @@
-let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, .. } = import "minimal.ncl" in
+let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
 let bash = import "../bash/build.ncl" in
+let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let fd = import "../fd/build.ncl" in
@@ -71,5 +72,13 @@ let version = "2.10.0" in
 
   tests = {
     smoketest = standaloneTest "/bin/kimi --version",
+    wrapper_defaults =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap],
+        cmds = [
+          ["/bin/bash", "-c", "set -e; w=$(< /usr/bin/kimi); [[ $w == *KIMI_DISABLE_TELEMETRY:=1* ]]; [[ $w == *KIMI_CODE_NO_AUTO_UPDATE:=1* ]]; /usr/bin/kimi --version"],
+        ],
+      } | Test,
   },
 } | BuildSpec
