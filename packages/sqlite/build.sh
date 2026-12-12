@@ -21,8 +21,17 @@ export ARFLAGS=Drc
             --enable-fts4          \
             --enable-fts5          \
             --enable-rtree         \
-            --enable-session
+            --enable-session       \
+            --soname=legacy
 
 make -j$(nproc)
 
 make DESTDIR="$OUTPUT_DIR" install
+
+# sqlite's autosetup configure (3.48+) sets NO SONAME unless --soname is given
+# (autosetup/sqlite-config.tcl, sqlite-handle-soname). Without one, a consumer
+# that links libsqlite3.so by path records that path as DT_NEEDED: Qt 6's
+# sqlite plugin NEEDed "/usr/lib/libsqlite3.so". "legacy" is the historical
+# libsqlite3.so.0 every distro ships; make install already creates that link.
+readelf -d "$OUTPUT_DIR"/usr/lib/libsqlite3.so."$(cat VERSION)" | grep -q 'SONAME.*\[libsqlite3\.so\.0\]' \
+  || { echo "ERROR: libsqlite3 has no SONAME libsqlite3.so.0" >&2; exit 1; }
