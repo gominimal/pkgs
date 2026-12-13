@@ -9,14 +9,14 @@ let toolchain = import "../toolchain/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "0.10.0" in
+let version = "0.11.0" in
 {
   name = "jsongrep",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/micahkepe/jsongrep/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "2467abc8e7f94219b70b5fd99a3a28937ca442721f1967fc910e3ce64dd0515c",
+      sha256 = "8721b6b34d658c236d91710e6f794bb7c8844f0447dde0c186e28c3ec744b82f",
       extract = true,
       strip_prefix = "jsongrep-%{version}",
     } | Source,
