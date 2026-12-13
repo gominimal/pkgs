@@ -4,14 +4,14 @@ let make = import "../make/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "2026_10_02.cba3570" in
+let version = "2026_12_04.a39d958" in
 {
   name = "pasta",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://passt.top/passt/snapshot/passt-%{version}.tar.gz",
-      sha256 = "7b81892b1070521ed217de672cdce43d7a37436e6f850cd04f2b63919ac484b6",
+      sha256 = "3dfd252344d7195bd924eb02959df002f6e6434c4b210a6f43b9330cbec187c7",
       extract = true,
       strip_prefix = "passt-%{version}",
     } | Source,
