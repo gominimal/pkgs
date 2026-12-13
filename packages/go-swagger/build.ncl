@@ -4,14 +4,14 @@ let base = import "../base/build.ncl" in
 let go = import "../go/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
-let version = "0.36.8" in
+let version = "0.37.0" in
 {
   name = "go-swagger",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/go-swagger/go-swagger/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "88e6be5f201e9039a78d818cda7cf5b13c411085701c02001b385c2c6978963c",
+      sha256 = "a72e17a3e3b2352172449c3fe79404b9ac264909e84c336ff57b1f29803d2fd6",
       extract = true,
       strip_prefix = "go-swagger-%{version}",
     } | Source,
