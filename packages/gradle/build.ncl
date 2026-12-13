@@ -9,14 +9,14 @@ let sed = import "../sed/build.ncl" in
 let jdk = import "../jdk/build.ncl" in
 let python = import "../python/build.ncl" in
 
-let version = "9.9.3" in
+let version = "9.9.4" in
 {
   name = "gradle",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://services.gradle.org/distributions/gradle-%{version}-bin.zip",
-      sha256 = "4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b",
+      sha256 = "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b",
     } | Source,
     base,
     python,

@@ -4,14 +4,14 @@ let go = import "../go/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "3.279.0" in
+let version = "3.280.0" in
 {
   name = "pulumi",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/pulumi/pulumi/v%{version}.tar.gz",
-      sha256 = "0e30687d992df2f68bdac44504f136fae35153241958ea136ea41e1c2cd6e0f1",
+      sha256 = "e386b79570ff353869a3f89d2e26ec530a08a6d023300e7c0226469485147c7d",
       extract = true,
       strip_prefix = "pulumi-%{version}",
     } | Source,

@@ -11,5 +11,6 @@ export CFLAGS="-O2 -pipe -ffile-prefix-map=$(pwd)=/builddir -gno-record-gcc-swit
 
 cargo build --release --locked --bin maki
 
-mkdir -p $OUTPUT_DIR/usr/bin
-install -m 755 target/release/maki $OUTPUT_DIR/usr/bin/maki
+mkdir -p $OUTPUT_DIR/usr/libexec/maki $OUTPUT_DIR/usr/bin
+install -m 755 target/release/maki $OUTPUT_DIR/usr/libexec/maki/maki
+install -m 755 wrapper.sh $OUTPUT_DIR/usr/bin/maki

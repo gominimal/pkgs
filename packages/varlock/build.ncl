@@ -28,7 +28,7 @@ let node-lts = import "../node-lts/build.ncl" in
 # emSign roots and blocks the 8 compromised keys (nodejs/node#66871, #66877).
 # Go back to the binary only once a release is built with Bun >= 1.4.4, and
 # check it with the harness.
-let version = "1.25.0" in
+let version = "1.26.0" in
 # The native helpers are versioned on their own: varlock 1.25.0 still
 # declares @varlock/native-helper-linux-* 1.24.0 (optionalDependencies), and
 # no 1.25.0 helper exists on npm. Keep this equal to what varlock's
@@ -40,7 +40,7 @@ let helper_version = "1.24.0" in
     { file = "build.sh" } | Local,
     {
       url = "https://registry.npmjs.org/varlock/-/varlock-%{version}.tgz",
-      sha256 = "cac51a856bb7134e518a8b766ce30d526035caa227b56ea3cc807ea8cc4305c7",
+      sha256 = "c2ff2f6af38ad28dc1074e4cc7bce43cf3c7a3a90c9e4c414907179a6723ba83",
     } | Source,
     match {
       { arch = 'Amd64, .. } =>

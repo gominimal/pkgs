@@ -7,12 +7,12 @@ let toolchain = import "../toolchain/build.ncl" in
 let go-1-24-9 = import "../go-1.24.9/build.ncl" in
 let git = import "../git/build.ncl" in
 
-let version = "1.27.4" in
+let version = "1.27.5" in
 let variants = {
   # Bumping go means updating `version` and `source_sha256` only.  The bootstrap pins change
   # only when go's minimum bootstrap version (src/cmd/dist/buildtool.go) moves past 1.24.
   source_url = "https://go.dev/dl/go%{version}.src.tar.gz",
-  source_sha256 = "73cfb8571aec0c01177687db87163d46aa20e9779672772891aa17654d9a6099",
+  source_sha256 = "72b8bac669666b1a72706f0703babf8936f316183afd4cdc479adb2a59b34779",
 }
 in
 {

@@ -16,7 +16,7 @@ let acl = import "../acl/build.ncl" in
 let gmp = import "../gmp/build.ncl" in
 let mpfr = import "../mpfr/build.ncl" in
 let xz = import "../xz/build.ncl" in
-let version = "0.22.02" in
+let version = "0.22.03" in
 {
   name = "stress-ng",
   build_deps = [
@@ -36,7 +36,7 @@ let version = "0.22.02" in
     xz,
     {
       url = "gs://minimal-staging-archives/ColinIanKing/stress-ng/V%{version}.tar.gz",
-      sha256 = "860004ce7484311b3296fc52796fbbc34dfb7f644a769bbd4e03935b7a1b0ccb",
+      sha256 = "b08a98459fd4570f0638315dd88ae0b29e117d19e46651349d81997a25335fc4",
       extract = true,
       strip_prefix = "stress-ng-%{version}",
     } | Source,

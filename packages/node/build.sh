@@ -177,6 +177,10 @@ rm deps/undici/src/lib/llhttp/llhttp.wasm deps/undici/src/lib/llhttp/llhttp_simd
 # undici 8.12 vendors milo (Rust) as two base64 wasm carriers in its source tree; node's
 # bundled undici.js compiles milo out (`getMiloEnabled } = false ? null : {}`), so never installed.
 rm deps/undici/src/lib/milo/simd.js deps/undici/src/lib/milo/no-simd.js
+# libffi (26.15) has an Emscripten backend that assembles a wasm closure module at run time from
+# hex bytes in its C source. Only a wasm32 build compiles it (libffi.gyp lists no src/wasm file),
+# so it is never built here.
+rm deps/libffi/src/wasm/ffi.c
 LH_WASM="--wasm ../wasm/llhttp.wasm --wasm ../wasm/llhttp_simd.wasm --wasm ../wasm-npm/llhttp.wasm --wasm ../wasm-npm/llhttp_simd.wasm --wasm $AMARO"
 $LH census $LH_WASM --allow-path 'deps/v8/third_party/wasm-api/example/*' --allow-path 'deps/v8/test/*' --allow-path 'deps/v8/src/runtime/runtime-test-wasm.cc' --allow-path 'deps/v8/samples/*' \
     --expect deps/undici/undici.js=2 --expect "$NPM_LH/llhttp-wasm.js=1" --expect "$NPM_LH/llhttp_simd-wasm.js=1" --expect deps/amaro/dist/internal.js=1 --expect deps/amaro/lib/wasm.js=1 \

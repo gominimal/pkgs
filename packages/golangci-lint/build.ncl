@@ -4,14 +4,14 @@ let glibc = import "../glibc/build.ncl" in
 let go = import "../go/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let version = "2.15.0" in
+let version = "2.16.0" in
 {
   name = "golangci-lint",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/golangci/golangci-lint/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "5411598703f014f1128b209f3d46da6f9f2c99a68783c90f846b4db1c8c08742",
+      sha256 = "06ae7c50ba351b53dab67ea7373b8b5bde3e3ad3039bcd0c26b4a9d978ed1d8d",
       extract = true,
     } | Source,
     base,

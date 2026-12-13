@@ -10,7 +10,7 @@ let toolchain = import "../toolchain/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "2.6.10" in
+let version = "2.6.11" in
 {
   name = "biome",
 
@@ -25,7 +25,7 @@ let version = "2.6.10" in
     { file = "cve-2026-111943-webpki-lock.patch" } | Local,
     {
       url = "https://github.com/biomejs/biome/archive/refs/tags/@biomejs/biome@%{version}.tar.gz",
-      sha256 = "a506b66b050358b98cc55b1de030557a455d5fbd323c7fc82c9bd2a09607fff7",
+      sha256 = "2d995b1295949c52e2de7dff7f7f0dc7e2d2300c8cd1457d59deb3b4456a193a",
       extract = true,
       strip_prefix = "biome--biomejs-biome-%{version}",
     } | Source,

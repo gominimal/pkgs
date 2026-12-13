@@ -22,7 +22,7 @@ let glibc = import "../glibc/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
 let xz = import "../xz/build.ncl" in
 
-let version = "3.14.10" in
+let version = "3.14.11" in
 {
   name = "python",
   build_deps = [
@@ -56,7 +56,7 @@ let version = "3.14.10" in
     { file = "0004-gh-148292-openssl-4-support.patch" } | Local,
     {
       url = "gs://minimal-staging-archives/Python-%{version}.tar.xz",
-      sha256 = "de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032"
+      sha256 = "700b6544c39dab58dcde2d9358e77a3408995aa1bf9fa6eb51105432fe4e6335"
     } | Source,
     base,
     make,

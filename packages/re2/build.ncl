@@ -10,10 +10,10 @@ let glibc = import "../glibc/build.ncl" in
 let abseil-cpp = import "../abseil-cpp/build.ncl" in
 let icu = import "../icu/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
-# re2 is date-versioned; upstream git tags are dash-form (2025-11-05). Use the
+# re2 is date-versioned; upstream git tags are dash-form (2026-12-08). Use the
 # dash form so supply-chain's version comparator (splits on `.`) treats a later
 # same-year release as newer, and so url/strip_prefix stay coupled to `version`.
-let version = "2025-11-05" in
+let version = "2026-12-08" in
 {
   name = "re2",
   build_deps = [
@@ -29,7 +29,7 @@ let version = "2025-11-05" in
     gcc,
     {
       url = "gs://minimal-staging-archives/google/re2/%{version}.tar.gz",
-      sha256 = "87f6029d2f6de8aa023654240a03ada90e876ce9a4676e258dd01ea4c26ffd67",
+      sha256 = "d1f900f69d85bf46f5c3245b447d19f1830cc0d965bc8a5554545489d5244e0e",
       extract = true,
       strip_prefix = "re2-%{version}",
     } | Source,
