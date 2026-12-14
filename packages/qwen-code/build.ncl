@@ -38,7 +38,7 @@ let ripgrep = import "../ripgrep/build.ncl" in
 # node-lts defaults to the system trust store (/etc/ssl/certs), and the CLI
 # embeds no roots of its own, so ca-certificates is declared because the CLI
 # verifies TLS against that store.
-let version = "0.29.9" in
+let version = "0.30.0" in
 {
   name = "qwen-code",
   build_deps = [
@@ -46,7 +46,7 @@ let version = "0.29.9" in
     { file = "system-defaults.json" } | Local,
     {
       url = "https://github.com/QwenLM/qwen-code/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "f0c9205dc0be804b17c70ac4f75dbd40a6500c455e1f6a25b01414694039ef18",
+      sha256 = "f4b9492f972e16052b8475d076916305f397d19c495d53454b6ce2d04097d9c5",
       extract = true,
       strip_prefix = "qwen-code-%{version}",
     } | Source,
