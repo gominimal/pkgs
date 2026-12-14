@@ -5,9 +5,10 @@ let base = import "../base/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
 let libffi = import "../libffi/build.ncl" in
 let libssh2 = import "../libssh2/build.ncl" in
-# LLVM 23, prefixed under /usr/lib/llvm-23. Pinned to the versioned line, not the default `llvm`
-# (also 23.1.x today), so the next default-LLVM major does not move this frozen rung.
-let llvm-23 = import "../llvm-23/build.ncl" in
+# LLVM 23: the default `llvm` (23.1.x), whose /usr/lib/libLLVM.so.23.1 librustc_driver loads.
+# When the default moves to 24 this rung needs LLVM 23 from somewhere else (a prefixed llvm-23
+# line, ../llvm/versioned.ncl) or a newer stage0; its rustc_version test fails until then.
+let llvm = import "../llvm/build.ncl" in
 let openssl-3-5 = import "../openssl-3.5/build.ncl" in
 let sqlite = import "../sqlite/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
@@ -44,28 +45,26 @@ let arm64_sha256 = "07b2fdce127dc849437ad0158219d87847718a3f583ec6c5b9e2722642a5
     } target,
   ],
   # librustc_driver loads libLLVM.so.23.1 at run time (built `host-llvm: external, link-shared`,
-  # no RUNPATH), from the frozen, prefixed `llvm-23` (/usr/lib/llvm-23/lib, reached through the
-  # LD_LIBRARY_PATH its consumers export when the default llvm is not 23) rather than the default
-  # `llvm`, whose major will move past 23; cargo links libssh2, libssl.so.3 (openssl-3.5, the
+  # no RUNPATH), from the default `llvm`'s /usr/lib on the standard search path; cargo links libssh2, libssl.so.3 (openssl-3.5, the
   # ladder's openssl line), libz and libsqlite3; the binaries run on the standard loader.
   # TODO(gen-16): confirm this list against the published rung's DT_NEEDED.
   runtime_deps = [
     libffi,
     libssh2,
-    llvm-23,
+    subsetOf llvm ["libllvm"],
     openssl-3-5,
     sqlite,
     zlib,
     subsetOf gcc ["libgcc", "libstdcpp"],
   ],
   # the binary runs from its own runtime closure, outside any build sandbox; libLLVM.so.23.1 is
-  # under llvm-23's prefix, which only the environment can name (see runtime_deps above)
+  # the default llvm's, in /usr/lib
   tests = {
     rustc_version =
       {
         class = 'Standalone,
         test_deps = [base],
-        cmds = [["/bin/sh", "-c", "LD_LIBRARY_PATH=/usr/lib/llvm-23/lib /usr/lib/rustc-1.99.1/bin/rustc -vV"]],
+        cmds = [["/usr/lib/rustc-1.99.1/bin/rustc", "-vV"]],
       } | Test,
   },
   outputs = {

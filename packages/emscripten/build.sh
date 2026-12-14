@@ -17,13 +17,13 @@ chmod 0755 "$NPM_STUB/npm"
 
 # Emscripten only runs against the LLVM major tools/shared.py names (a
 # mismatch is merely a warning at emcc time), so check it here against the
-# llvm-<N> line build.ncl pulls in, and fail the build rather than ship a
-# toolchain pair upstream never tested.
-LLVM_BIN=/usr/lib/llvm-23/bin
+# llvm build.ncl pulls in, and fail the build rather than ship a toolchain pair
+# upstream never tested.
+LLVM_BIN=/usr/bin
 expected_llvm=$(sed -n 's/^EXPECTED_LLVM_VERSION = \([0-9][0-9]*\)$/\1/p' tools/shared.py)
 actual_llvm=$("$LLVM_BIN/clang" --version | sed -n 's/^clang version \([0-9][0-9]*\)\..*/\1/p')
 if [ -z "$expected_llvm" ] || [ "$expected_llvm" != "$actual_llvm" ]; then
-  echo "ERROR: emscripten $MINIMAL_ARG_VERSION expects LLVM '$expected_llvm', $LLVM_BIN/clang is '$actual_llvm'; move emscripten to the matching llvm-<N> line" >&2
+  echo "ERROR: emscripten $MINIMAL_ARG_VERSION expects LLVM '$expected_llvm', $LLVM_BIN/clang is '$actual_llvm'; move emscripten to the matching LLVM" >&2
   exit 1
 fi
 
@@ -45,10 +45,10 @@ rm -rf "$NPM_STUB"
 # Emscripten looks for a config beside its own root before falling back to
 # $HOME, so the packaged config lives inside the install tree and needs no
 # environment set up by the caller. LLVM_ROOT is a directory of binaries:
-# LLVM 23's, from the prefixed llvm-23 package (the version check above uses
-# the same directory). BINARYEN_ROOT is a prefix with bin/ underneath it.
+# LLVM 23's, from the default llvm package (the version check above uses the
+# same directory). BINARYEN_ROOT is a prefix with bin/ underneath it.
 cat > "$EM_ROOT/.emscripten" <<'EOF'
-LLVM_ROOT = '/usr/lib/llvm-23/bin'
+LLVM_ROOT = '/usr/bin'
 BINARYEN_ROOT = '/usr'
 NODE_JS = '/usr/bin/node'
 EOF
