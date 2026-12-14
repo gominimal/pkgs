@@ -95,7 +95,7 @@ let version = "19.5.1" in
         class = 'Standalone,
         test_deps = [bash-bootstrap, coreutils],
         cmds = [
-          ["/bin/bash", "-c", "set -e; test \"$(readlink -f /usr/bin/omp)\" = /usr/libexec/oh-my-pi/bin/omp; grep -q '\"manager\":\"minimal\"' /usr/libexec/oh-my-pi/manager.json; /usr/bin/omp --version"],
+          ["/bin/bash", "-c", "set -e; test \"$(readlink -f /usr/bin/omp)\" = /usr/libexec/oh-my-pi/bin/omp; [[ \"$(< /usr/libexec/oh-my-pi/manager.json)\" == *'\"manager\":\"minimal\"'* ]]; /usr/bin/omp --version"],
         ],
       } | Test,
     # Loads the embedded addon and starts the bundled workers; they need a writable HOME.
