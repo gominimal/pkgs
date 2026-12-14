@@ -38,6 +38,15 @@ SITE="$OUTPUT_DIR$PREFIX/lib/python$(python3 -c 'import sys; print("%d.%d" % sys
 export CC=gcc
 export LD=gcc
 export RUSTFLAGS="-C linker=gcc --remap-path-prefix=$(pwd)=/builddir --remap-path-prefix=$HOME/.cargo=/cargo"
+# pip unpacks and builds each sdist under TMPDIR, so keep that below the build
+# directory, where the prefix map covers it.
+export TMPDIR="$(pwd)/tmp"
+mkdir -p "$TMPDIR"
+export CFLAGS="${CFLAGS:-} -ffile-prefix-map=$(pwd)=/builddir -gno-record-gcc-switches"
+export CXXFLAGS="${CXXFLAGS:-} -ffile-prefix-map=$(pwd)=/builddir -gno-record-gcc-switches"
+# ARFLAGS is left unset: the cc crate passes it to ar as extra arguments, which
+# breaks the cryptography build, and no static archive is installed.
+export LDFLAGS="${LDFLAGS:-} -Wl,--build-id=none"
 # The maturin-built sdists (pydantic-core, jiter, watchfiles, cryptography) each
 # ship a Cargo.lock; build against it.
 export MATURIN_PEP517_ARGS="--locked"
@@ -55,6 +64,35 @@ expandvars==1.1.2 --hash=sha256:d1652fe4e61914f5b88ada93aaedb396446f55ae4621de45
 pkgconfig==1.6.0 --hash=sha256:98e71754855e9563838d952a160eb577edabb57782e49853edb5381927e6bea1
 pybind11==3.1.0 --hash=sha256:b8488090f8acffbcb6b5d6a85571a6827a0a2981ffb75e5a0b27b87c4a6b7dd0
 HELPERS
+# pip names its build directories at random: tempfile for pip-install-*, and
+# uuid4 for the per-package directory below it. Those paths end up in the
+# compiled extensions (__FILE__ in cryptography's _openssl.c, for one). A
+# sitecustomize on PYTHONPATH makes both count up from zero instead.
+DETSITE="$(pwd)/build-detsite"
+mkdir -p "$DETSITE"
+cat > "$DETSITE/sitecustomize.py" <<'PYSITE'
+import itertools
+import tempfile
+import uuid
+
+
+class _Counter:
+    def __init__(self):
+        self._n = itertools.count()
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        return "%06d" % next(self._n)
+
+
+tempfile._name_sequence = _Counter()
+
+_uuids = itertools.count(1)
+uuid.uuid4 = lambda: uuid.UUID(int=next(_uuids), version=4)
+PYSITE
+export PYTHONPATH="$DETSITE"
 HELPERS_DIR="$(pwd)/build-helpers"
 pip3 install --target "$HELPERS_DIR" --require-hashes --no-deps --only-binary :all: -r build-helpers.txt
 
@@ -62,7 +100,7 @@ pip3 install --target "$HELPERS_DIR" --require-hashes --no-deps --only-binary :a
 # the build path.
 block cffi > req-cffi.txt
 pipi -r req-cffi.txt
-export PYTHONPATH="$SITE:$HELPERS_DIR"
+export PYTHONPATH="$SITE:$HELPERS_DIR:$DETSITE"
 
 block cryptography > req-cryptography.txt
 block pillow > req-pillow.txt
@@ -184,7 +222,18 @@ mkdir -p "$OUTPUT_DIR/usr/bin"
 SITE_RUNTIME="${SITE#"$OUTPUT_DIR"}"
 cat > "$OUTPUT_DIR/usr/bin/hermes" <<WRAP
 #!/bin/sh
-HERMES_DISABLE_LAZY_INSTALLS=1 PYTHONPATH="$PREFIX/src:$SITE_RUNTIME\${PYTHONPATH:+:\$PYTHONPATH}" exec python3 -P -c 'import sys; from hermes_cli.main import main; sys.argv[0] = "hermes"; sys.exit(main())' "\$@"
+# Keep only absolute entries of the caller's PYTHONPATH: an empty or relative
+# entry would put the current directory back on sys.path.
+extra=
+old_ifs=\$IFS
+IFS=:
+for p in \${PYTHONPATH:-}; do
+  case "\$p" in
+    /*) extra="\$extra:\$p" ;;
+  esac
+done
+IFS=\$old_ifs
+HERMES_DISABLE_LAZY_INSTALLS=1 PYTHONPATH="$PREFIX/src:$SITE_RUNTIME\$extra" exec python3 -P -c 'import sys; from hermes_cli.main import main; sys.argv[0] = "hermes"; sys.exit(main())' "\$@"
 WRAP
 chmod 755 "$OUTPUT_DIR/usr/bin/hermes"
 
@@ -194,4 +243,14 @@ rm -rf "$OUTPUT_DIR$PREFIX/bin"
 # Deterministic bytecode: replace pip's timestamped pycs with checked-hash ones.
 find "$OUTPUT_DIR$PREFIX" -name '*.pyc' -delete
 find "$OUTPUT_DIR$PREFIX" -name __pycache__ -type d -empty -delete
-python3 -m compileall -q -j 0 --invalidation-mode checked-hash -s "$OUTPUT_DIR" -p / "$SITE" "$SRC"
+# maturin writes a CycloneDX SBOM into each wheel it builds, and its contents
+# differ from build to build. Drop them and their RECORD lines.
+for d in "$SITE"/*.dist-info/sboms; do
+  [ -d "$d" ] || continue
+  rm -rf "$d"
+  sed -i '/\.dist-info\/sboms\//d' "$(dirname "$d")/RECORD"
+done
+
+# One process: a parallel compileall (-j) writes different bytes for the same
+# source from run to run.
+python3 -m compileall -q --invalidation-mode checked-hash -s "$OUTPUT_DIR" -p / "$SITE" "$SRC"

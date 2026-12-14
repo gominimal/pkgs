@@ -142,6 +142,13 @@ let commit = "750c82d8c6ea29fe0d431cd71d4baef86692eb64" in
             "-c",
             "d=$(mktemp -d); mkdir $d/hermes_cli; echo 'raise SystemExit(\"hijacked\")' > $d/hermes_cli/__init__.py; cd $d && hermes --version | grep -q 1.0.2 && grep -q HERMES_DISABLE_LAZY_INSTALLS=1 /usr/bin/hermes",
           ],
+          # An empty or relative entry in the caller's PYTHONPATH must not put the
+          # current directory on sys.path, where a sitecustomize.py would run.
+          [
+            "/bin/bash",
+            "-c",
+            "d=$(mktemp -d); echo 'raise SystemExit(\"hijacked\")' > $d/sitecustomize.py; cd $d && PYTHONPATH=/nonexistent: hermes --version | grep -q 1.0.2 && PYTHONPATH=.:rel hermes --version | grep -q 1.0.2",
+          ],
           [
             "/bin/bash",
             "-c",
