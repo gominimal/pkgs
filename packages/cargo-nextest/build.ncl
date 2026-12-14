@@ -7,14 +7,14 @@ let toolchain = import "../toolchain/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "0.9.152" in
+let version = "0.9.154" in
 {
   name = "cargo-nextest",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/nextest-rs/nextest/archive/refs/tags/cargo-nextest-%{version}.tar.gz",
-      sha256 = "b93dfdf2c5d187f0154e71ee86bcfc40e8ea39abfe7bf20f95f1fa05c12afb2f",
+      sha256 = "a28b89f691c23ad41b0181598be87863878dc1b2be4a8e24716abbe39c6e6205",
       extract = true,
       strip_prefix = "nextest-cargo-nextest-%{version}",
     } | Source,
