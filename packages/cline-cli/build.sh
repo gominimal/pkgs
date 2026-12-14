@@ -5,9 +5,10 @@ set -euo pipefail
 # scripts are skipped: husky's `prepare` hook needs a git checkout.
 bun install --frozen-lockfile --ignore-scripts
 
-# The vendored third-party notices pin the bun version they describe and the
-# build aborts on a mismatch. The notices file is not installed, so only the
-# version pin is moved to the packaged bun.
+# The vendored Bun runtime notices pin the bun version they describe and the
+# build aborts on a mismatch. Regenerating them needs Bun's source tree, so
+# only the version pin is moved to the packaged bun: the installed notices
+# list the components of Bun 1.4.2, the version they were written for.
 sed -i "s/\"bunVersion\": *\"[^\"]*\"/\"bunVersion\": \"$(bun --version)\"/" \
   scripts/third-party-notices/bun-runtime/notices.json
 grep -q "\"bunVersion\": \"$(bun --version)\"" scripts/third-party-notices/bun-runtime/notices.json
@@ -30,6 +31,13 @@ esac
 
 mkdir -p "$OUTPUT_DIR/usr/bin" "$OUTPUT_DIR/usr/libexec/cline"
 install -m 755 "dist/cli-linux-${DIST_ARCH}/bin/cline" "$OUTPUT_DIR/usr/libexec/cline/cline"
+
+# The build writes the licence texts of every component the binary bundles
+# (its bundler inputs, embedded assets and the Bun runtime) next to it.
+install -D -m 644 "dist/cli-linux-${DIST_ARCH}/THIRD_PARTY_NOTICES.txt" \
+  "$OUTPUT_DIR/usr/share/licenses/cline-cli/THIRD_PARTY_NOTICES.txt"
+install -m 644 ../../LICENSE "$OUTPUT_DIR/usr/share/licenses/cline-cli/LICENSE"
+grep -q '^url-template 2\.0\.8$' "$OUTPUT_DIR/usr/share/licenses/cline-cli/THIRD_PARTY_NOTICES.txt"
 
 # The command turns off telemetry and the startup update check unless the
 # caller has set the variables. CLINE_TELEMETRY_DISABLED (like DO_NOT_TRACK)
