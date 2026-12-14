@@ -5,6 +5,7 @@ let bun = import "../bun/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
 let git = import "../git/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
+let grep = import "../grep/build.ncl" in
 let ripgrep = import "../ripgrep/build.ncl" in
 
 # The CLI is released from the cline/cline monorepo under `cli-v*` tags. It is
@@ -94,7 +95,7 @@ let version = "3.0.76" in
     notices =
       {
         class = 'Standalone,
-        test_deps = [],
+        test_deps = [bash, grep],
         cmds = [
           [
             "/bin/bash",
@@ -106,7 +107,7 @@ let version = "3.0.76" in
     wrapper_defaults =
       {
         class = 'Standalone,
-        test_deps = [],
+        test_deps = [bash, grep],
         cmds = [
           [
             "/bin/bash",
