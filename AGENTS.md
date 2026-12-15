@@ -423,6 +423,35 @@ Declares the package's output as a checked-in prebuilt binary rather than someth
 
 The source tarball for a `prebuilt = true` package must already match the on-disk layout that the package emits — there's no build step to move files around. For example, a prebuilt `bash` package needs its tarball to contain the binary at `usr/bin/bash` so it lands where the `OutputBin` glob expects it.
 
+#### Behavioural tests on trust-boundary packages
+
+A `--version` smoketest shows the binary starts, not that it is safe. A package on a
+security or trust boundary carries at least one standalone test of the behaviour that
+boundary depends on. That covers TLS libraries and clients, crypto libraries, CA stores and
+anything that reads them, and packages sensitive to the sandbox or the loader. Such a test:
+
+ * **exercises the real behaviour:** a handshake that verifies a certificate, a signature
+   that checks, a digest that matches a known vector. A TLS test runs a loopback server
+   with a throwaway certificate made in the test (`openssl req -x509 ... -addext
+   subjectAltName=IP:127.0.0.1`);
+ * **has a negative control:** the same check against something that must fail (a
+   certificate signed by another CA, a tampered input), asserted to fail. Write it as
+   `if <cmd>; then echo "<what was accepted>" >&2; exit 1; fi`. A bare `! <cmd>` in
+   the middle of a `set -e` script never fails the test;
+ * **needs no network:** connect to `127.0.0.1`, not `localhost` (the test sandbox has
+   no `/etc/hosts`), and never to a public host.
+
+Templates: `system_ca_store_default` in `packages/bun/build.ncl` (#1134), whose
+rows must fail as well as pass, and `openssl4_behaviour` in `packages/openssl/build.ncl`
+(#1140), which still lacks a negative control.
+
+A PR that adds or changes a patch to a package also adds or updates a test that fails
+without the patch.
+
+Tests are not part of the spec hash, so a change that only edits `tests` does not
+rebuild the package, and build-bot does not run the new test until something else does
+(#1149). Run it yourself before asking for review.
+
 ## Trust store
 
 The system trust store is the `ca-certificates` package. It installs the PEM bundle `/etc/ssl/certs/ca-certificates.crt`, one `<Label>.crt` file per root, and the OpenSSL `<subject_hash>.<n>` links next to them. `openssl` is built with `--openssldir=/etc/ssl`, so OpenSSL and what links it (curl, git, Python's `ssl`, Ruby) look for roots there. Go's `crypto/x509` and rustls-native-certs (through openssl-probe) do not go through openssldir: they probe `/etc/ssl/certs` themselves, which this layout also satisfies.
