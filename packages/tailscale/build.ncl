@@ -5,14 +5,14 @@ let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let iproute2 = import "../iproute2/build.ncl" in
 
-let version = "1.106.4" in
+let version = "1.106.6" in
 {
   name = "tailscale",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/tailscale/tailscale/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "6bfa4ff98d97323bce5d6628b02263f6aa01ca9e956bcea1483ac8f68165a66b",
+      sha256 = "cf9175a76c7167d0bd11d95b084cd896925ed04c48536df7031004345362e18d",
       extract = true,
       strip_prefix = "tailscale-%{version}",
     } | Source,

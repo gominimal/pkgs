@@ -35,14 +35,14 @@ let esbuild = import "../esbuild/build.ncl" in
 # so a node bump re-derives each one here: undici under deps/undici (its llhttp C rebuilds
 # the wasm js2c'd into node), the undici npm vendors under deps/npm (rebuilt from the
 # mirrored release tarball below), and amaro (its TypeScript-stripper wasm comes from packages/amaro-wasm).
-let undici = "8.12.4" in
+let undici = "8.14.1" in
 let undici_llhttp = "9.3.1" in
 let npm_undici = "6.29.1" in
 # The llhttp that the npm-vendored undici pins (forwarded so a bump is one edit).
 let npm_undici_llhttp = "8.1.0" in
 # amaro is recorded once, in amaro-wasm/versions.ncl, so node, node-lts and amaro-wasm agree.
 let amaro = (import "../amaro-wasm/versions.ncl").bundled.node in
-let version = "26.14.0" in
+let version = "26.15.0" in
 # The bundled JavaScript node embeds is regenerated from its sources before the build:
 # deps/undici/undici.js, deps/amaro/dist/internal.js (+ lib/wasm.js) and deps/minimatch/index.js, each by esbuild
 # the way upstream's build makes it, with ../node-26.12.1 running the steps that need a node.
@@ -67,7 +67,7 @@ let esbuild_version = "0.28.2" in
     # roots), so no patches are carried.
     {
       url = "https://nodejs.org/dist/v%{version}/node-v%{version}.tar.gz",
-      sha256 = "1e922b2dfe8f04a58e8af7c1f77caf0e346a5095a9f84a928c8a10cbfcb91c0e",
+      sha256 = "8f9969be7f77b5814ac1981cd1f1c1b5bb1dce45f48f9d7632670f41611c648c",
     } | Source,
     {
       url = "gs://minimal-staging-archives/undici-%{npm_undici}.tar.gz",

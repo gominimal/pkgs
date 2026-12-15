@@ -21,14 +21,14 @@ let tree-sitter-vimdoc = import "../tree-sitter-vimdoc/build.ncl" in
 let unibilium = import "../unibilium/build.ncl" in
 let utf8proc = import "../utf8proc/build.ncl" in
 
-let version = "0.12.7" in
+let version = "0.13.0" in
 {
   name = "neovim",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/neovim/neovim/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "9cf5b3019131c9394ac4dcf3599ff332872ad351c75e1eef3c6868dc521370e5",
+      sha256 = "1f2ca24d1286b611400d6db83edf46d98d67c0a52fa67d17929d5af3436e55e3",
       extract = true,
       strip_prefix = "neovim-%{version}",
     } | Source,

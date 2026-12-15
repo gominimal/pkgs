@@ -7,14 +7,14 @@ let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let git = import "../git/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "0.0.15" in
+let version = "0.0.16" in
 {
   name = "drift",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/aymanbagabas/drift/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "03a9399767b7c973c350e503b684a76481c3e7a6015f45db140312d7b00077fa",
+      sha256 = "316c2e453e39549195660c7e89d4108e74e291298a08dd2cf5be7dca9c56138c",
       extract = true,
       strip_prefix = "drift-%{version}",
     } | Source,

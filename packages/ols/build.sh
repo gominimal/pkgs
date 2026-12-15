@@ -5,19 +5,6 @@ set -ex
 # packed under its own directory rather than extracted over ours.
 cd "ols-$MINIMAL_ARG_VERSION"
 
-# odin dev-2026-12 changed strconv.unquote_char / unquote_string to return an
-# error value instead of a bool; upstream ols ba761cd3 (after dev-2026-11)
-# adapts to it. Once the release we build already contains that fix, the patch
-# is redundant: fail here with a clear message so the bump drops it, rather
-# than at a confusing reject.
-if grep -q 'err := strconv.unquote_string' src/server/when.odin; then
-  echo "ols $MINIMAL_ARG_VERSION already contains upstream ba761cd3: drop ols-unquote-err.patch from build.ncl and build.sh" >&2
-  exit 1
-fi
-patch -Np1 -F0 -i ../ols-unquote-err.patch
-# Belt and braces: neither bool-taking call may survive.
-if grep -n 'success := strconv.unquote_char\|unquoted := strconv.unquote_string' src/server/layout.odin src/server/when.odin; then exit 1; fi
-
 # Upstream's build.sh is not usable as-is: it stamps VERSION from `date -u` plus
 # `git rev-parse HEAD` (no wall clock in a reproducible build, and no .git here)
 # and compiles with -microarch:native, which bakes the builder's CPU into the

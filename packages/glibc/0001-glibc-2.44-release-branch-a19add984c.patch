@@ -1,13 +1,14 @@
-glibc 2.44 release branch: git diff glibc-2.44..809fd7179d (release/2.44/master)
+glibc 2.44 release branch: git diff glibc-2.44..a19add984c (release/2.44/master)
 
 Upstream: https://sourceware.org/git/glibc.git, branch release/2.44/master,
-tip 809fd7179d ("posix: Fix double free after allocation failure in glob
-(BZ 34993)", 2.44-87). Release branches take only backported bug and
-security fixes and are ABI-stable by policy (no *.abilist / Versions
-changes in this range). This is the Debian git-updates.diff approach.
+tip a19add984c ("CVE-2026-121757: Avoid advancing read pointer twice on
+UHC/CP949 decode error (bug 35016)", 2.44-95). Release branches take only
+backported bug and security fixes and are ABI-stable by policy (no
+*.abilist / Versions changes in this range). This is the Debian
+git-updates.diff approach.
 
 Generated with:
-  git diff glibc-2.44..809fd7179d -- . \
+  git diff glibc-2.44..a19add984c -- . \
     ':!elf/tst-dl-cache-old-format.root/postclean.req' \
     ':!elf/tst-origin-secure.root/postclean.req'
 
@@ -19,7 +20,7 @@ files are only read by `make check`, which build.sh does not run.
 Everything else, including the regenerated sysdeps/*/configure scripts that
 the branch commits alongside their configure.ac, NEWS and the advisories/ ->
 ADVISORIES move, is carried verbatim; applying it to the pinned
-glibc-2.44.tar.xz yields the 809fd7179d tree byte-for-byte except those two
+glibc-2.44.tar.xz yields the a19add984c tree byte-for-byte except those two
 files.
 
 Security fixes in range: CVE-2026-19499 (63b53df549), CVE-2026-19542 /
@@ -27,11 +28,12 @@ bug 34506 (d6ff274313), CVE-2026-77117 (6f9b2bfa50), CVE-2026-80489
 (cb61572ea3), CVE-2026-8674 (1f50262410), CVE-2026-18374 (0b4e41fc51,
 30950ce64d), CVE-2026-86805 + CVE-2026-95818 (6b48c0b29c),
 CVE-2026-100290 (fcfb867c58), CVE-2026-115819 (063fdd4c7e),
-CVE-2026-121758 (625054f30f), CVE-2026-126765 (809fd7179d); also
+CVE-2026-121758 (625054f30f), CVE-2026-126765 (809fd7179d),
+CVE-2026-124024 (18d998ebe1), CVE-2026-121757 (a19add984c); also
 CVE-2026-84243 (438677ef49), CVE-2026-89092 (nscd, not built here,
 c90398e005), CVE-2026-97399 (powerpc only, 34106fee69).
 
-Commits in range (git log --oneline --reverse glibc-2.44..809fd7179d, 87):
+Commits in range (git log --oneline --reverse glibc-2.44..a19add984c, 95):
   5e5ddf5798 advisories: replace with ADVISORIES text file
   1bd7965106 NEWS: start 2.44.1 section
   0b05bc1422 hurd: Make the readlink __fstatat64 references optional
@@ -119,17 +121,25 @@ Commits in range (git log --oneline --reverse glibc-2.44..809fd7179d, 87):
   d64d0b800d elf: Consume hex arguments in _dl_exception_create_format length pass
   d3528b8e93 powerpc: Fix stack buffer overflow in loader error messages (bug 34541)
   809fd7179d posix: Fix double free after allocation failure in glob (BZ 34993)
+  72c99610ae math: Sync lgamma with CORE-MATH
+  e769121e67 math: Sync tgamma with CORE-MATH
+  94eb1bac6e math: Do not set signgam in lgammaf@GLIBC_2.23 (BZ 35053)
+  b42be3d484 Add BZ entries for recent commit to NEWS
+  c7f65355eb math: Sync erfc with CORE-MATH ac1993d8 (BZ 35052)
+  18d998ebe1 iconvdata: IBM1390/IBM1399 encoders read past input bounds (bug 34914)
+  556261af84 nptl: Release robust mutex after trylock returns ENOTRECOVERABLE (BZ #27458)
+  a19add984c CVE-2026-121757: Avoid advancing read pointer twice on UHC/CP949 decode error (bug 35016)
 
 diff --git a/ADVISORIES b/ADVISORIES
 new file mode 100644
-index 0000000000..d4e33f2df3
+index 00000000..d4e33f2d
 --- /dev/null
 +++ b/ADVISORIES
 @@ -0,0 +1,2 @@
 +For the GNU C Library Security Advisories, see the git master branch:
 +https://sourceware.org/git/?p=glibc.git;a=tree;f=advisories;hb=HEAD
 diff --git a/Makefile b/Makefile
-index a6aabca691..d559c42873 100644
+index a6aabca6..d559c428 100644
 --- a/Makefile
 +++ b/Makefile
 @@ -575,6 +575,14 @@ $(foreach t,$(+elf_last_subdir_targets),$(eval \
@@ -175,7 +185,7 @@ index a6aabca691..d559c42873 100644
  # The realclean target is just like distclean for the parent, but we want
  # the subdirs to know the difference in case they care.
 diff --git a/Makefile.in b/Makefile.in
-index e40dcbbc78..9fd5468ba8 100644
+index e40dcbbc..9fd5468b 100644
 --- a/Makefile.in
 +++ b/Makefile.in
 @@ -16,6 +16,8 @@ test-supported-fortify = @libc_cv_test_supported_fortify_source@
@@ -188,7 +198,7 @@ index e40dcbbc78..9fd5468ba8 100644
  	$(MAKE) -r PARALLELMFLAGS="$(PARALLELMFLAGS)" -C $(srcdir) objdir=`pwd` $@
  
 diff --git a/Makerules b/Makerules
-index 6bef57ece9..be51154bae 100644
+index 6bef57ec..be51154b 100644
 --- a/Makerules
 +++ b/Makerules
 @@ -259,7 +259,17 @@ endif  # gen-py-const-headers
@@ -284,10 +294,10 @@ index 6bef57ece9..be51154bae 100644
  	-rm -f $(addprefix $(common-objpfx),$(common-generated))
  	-rm -f $(gen-as-const-headers:%.sym=$(common-objpfx)%.h)
 diff --git a/NEWS b/NEWS
-index ee28fadf49..affb187852 100644
+index ee28fadf..7ca51f27 100644
 --- a/NEWS
 +++ b/NEWS
-@@ -5,6 +5,97 @@ See the end for copying conditions.
+@@ -5,6 +5,107 @@ See the end for copying conditions.
  Please send GNU C library bug reports via <https://sourceware.org/bugzilla/>
  using `glibc' in the "product" field.
  
@@ -302,6 +312,7 @@ index ee28fadf49..affb187852 100644
 +
 +  [17142] locale: LANGUAGE environment variable processing and directory
 +    traversal
++  [27458] nptl: pthread_mutex_trylock ENOTRECOVERABLE
 +  [31026] network: Reachable assertion in resolv_conf.c:570:
 +    update_from_conf: Assertion `resolv_conf_matches (resp, conf)'
 +  [31877] libc: elf/tst-shstk-legacy-1g test failure on znver4
@@ -364,6 +375,9 @@ index ee28fadf49..affb187852 100644
 +  [34875] string: 2.44 regression: Hygon non-temporal threshold can be
 +    zero
 +  [34890] malloc: free may change errno under some conditions
++  [34914] locale: iconv: IBM1390/IBM1399 encoders read up to 3 bytes
++    past the input buffer when the last complete character is a
++    combining base (CVE-2026-124024)
 +  [34920] math: Bug in SVE pow and powf with mixed positive and negative
 +    base lanes with integer exponent
 +  [34921] math: Bug in SVE pow and powf with mixed subnormal and
@@ -381,12 +395,18 @@ index ee28fadf49..affb187852 100644
 +    past the destination (CVE-2026-115819)
 +  [34991] regex: regex: double free after partial realloc failure
 +    (CVE-2026-100290)
++  [34993] glob: double free in prefix_array after a memory allocation
++    failure (CVE-2026-126765)
++  [35016] CVE-2026-121757: Avoid advancing read pointer twice on UHC/CP949
++    decode error
++  [35052] math: erfc raises spurious underflow
++  [35053] math: math: lgammaf@GLIBC_2.23 writes to signgam since 2.43
 +
  Version 2.44
  
  Major new features:
 diff --git a/Rules b/Rules
-index 71495028fb..cfdbb459c8 100644
+index 71495028..cfdbb459 100644
 --- a/Rules
 +++ b/Rules
 @@ -467,8 +467,9 @@ py-env := PYTHONPATH=$(py-const-dir):$(..)scripts:$${PYTHONPATH}
@@ -402,9 +422,30 @@ index 71495028fb..cfdbb459c8 100644
  endif
  
 diff --git a/SHARED-FILES b/SHARED-FILES
-index cf2a19c015..9f17c6bf48 100644
+index cf2a19c0..8b0b031a 100644
 --- a/SHARED-FILES
 +++ b/SHARED-FILES
+@@ -268,9 +268,9 @@ core-math:
+   sysdeps/ieee754/dbl-64/e_atanh.c
+   # src/binary64/cosh/cosh.c, revision 5d0c89d5
+   sysdeps/ieee754/dbl-64/e_cosh.c
+-  # src/binary64/tgamma/tgamma.c, revision 0f185e23
++  # src/binary64/tgamma/tgamma.c, revision c537979a
+   sysdeps/ieee754/dbl-64/e_gamma_r.c
+-  # src/binary64/lgamma/lgamma.c, revision 0413bb7e
++  # src/binary64/lgamma/lgamma.c, revision c537979a
+   sysdeps/ieee754/dbl-64/e_lgamma_r.c
+   # src/binary64/sinh/sinh.c, revision 8127b7ac
+   sysdeps/ieee754/dbl-64/e_sinh.c
+@@ -278,7 +278,7 @@ core-math:
+   sysdeps/ieee754/dbl-64/s_asinh.c
+   # src/binary64/erf/erf.c, revision 384ed01d
+   sysdeps/ieee754/dbl-64/s_erf.c
+-  # src/binary64/erfc/erfc.c, revision 55e9869e
++  # src/binary64/erfc/erfc.c, revision ac1993d8
+   sysdeps/ieee754/dbl-64/s_erfc.c
+   # src/binary64/tanh/tanh.c, revision cf237fa0
+   sysdeps/ieee754/dbl-64/s_tanh.c
 @@ -532,7 +532,7 @@ arm-optimized-routines:
    sysdeps/aarch64/fpu/sve/log10p1f.c
    # math/aarch64/sve/log1p.c, revision 1aad38d
@@ -446,7 +487,7 @@ index cf2a19c015..9f17c6bf48 100644
    sysdeps/aarch64/fpu/sve/sv_log1pf_inline.h
 diff --git a/advisories/GLIBC-SA-2023-0001 b/advisories/GLIBC-SA-2023-0001
 deleted file mode 100644
-index 3d19c91b6a..0000000000
+index 3d19c91b..00000000
 --- a/advisories/GLIBC-SA-2023-0001
 +++ /dev/null
 @@ -1,14 +0,0 @@
@@ -466,7 +507,7 @@ index 3d19c91b6a..0000000000
 -Fix-Commit: 07b9521fc6369d000216b96562ff7c0ed32a16c4 (2.37-4)
 diff --git a/advisories/GLIBC-SA-2023-0002 b/advisories/GLIBC-SA-2023-0002
 deleted file mode 100644
-index 5122669a64..0000000000
+index 5122669a..00000000
 --- a/advisories/GLIBC-SA-2023-0002
 +++ /dev/null
 @@ -1,15 +0,0 @@
@@ -487,7 +528,7 @@ index 5122669a64..0000000000
 -Fix-Commit: b25508dd774b617f99419bdc3cf2ace4560cd2d6 (2.38-19)
 diff --git a/advisories/GLIBC-SA-2023-0003 b/advisories/GLIBC-SA-2023-0003
 deleted file mode 100644
-index d3aef80348..0000000000
+index d3aef803..00000000
 --- a/advisories/GLIBC-SA-2023-0003
 +++ /dev/null
 @@ -1,15 +0,0 @@
@@ -508,7 +549,7 @@ index d3aef80348..0000000000
 -Fix-Commit: 00ae4f10b504bc4564e9f22f00907093f1ab9338 (2.38-20)
 diff --git a/advisories/GLIBC-SA-2023-0004 b/advisories/GLIBC-SA-2023-0004
 deleted file mode 100644
-index 5286a7aa54..0000000000
+index 5286a7aa..00000000
 --- a/advisories/GLIBC-SA-2023-0004
 +++ /dev/null
 @@ -1,16 +0,0 @@
@@ -530,7 +571,7 @@ index 5286a7aa54..0000000000
 -Fix-Commit: 750a45a783906a19591fb8ff6b7841470f1f5701 (2.38-27)
 diff --git a/advisories/GLIBC-SA-2023-0005 b/advisories/GLIBC-SA-2023-0005
 deleted file mode 100644
-index cc4eb90b82..0000000000
+index cc4eb90b..00000000
 --- a/advisories/GLIBC-SA-2023-0005
 +++ /dev/null
 @@ -1,18 +0,0 @@
@@ -554,7 +595,7 @@ index cc4eb90b82..0000000000
 -Fix-Commit: 5ee59ca371b99984232d7584fe2b1a758b4421d3 (2.38-24)
 diff --git a/advisories/GLIBC-SA-2024-0001 b/advisories/GLIBC-SA-2024-0001
 deleted file mode 100644
-index 28931c75ae..0000000000
+index 28931c75..00000000
 --- a/advisories/GLIBC-SA-2024-0001
 +++ /dev/null
 @@ -1,15 +0,0 @@
@@ -575,7 +616,7 @@ index 28931c75ae..0000000000
 -Fix-Commit: d1a83b6767f68b3cb5b4b4ea2617254acd040c82 (2.36-126)
 diff --git a/advisories/GLIBC-SA-2024-0002 b/advisories/GLIBC-SA-2024-0002
 deleted file mode 100644
-index 940bfcf2fc..0000000000
+index 940bfcf2..00000000
 --- a/advisories/GLIBC-SA-2024-0002
 +++ /dev/null
 @@ -1,15 +0,0 @@
@@ -596,7 +637,7 @@ index 940bfcf2fc..0000000000
 -Fix-Commit: 2bc9d7c002bdac38b5c2a3f11b78e309d7765b83 (2.36-127)
 diff --git a/advisories/GLIBC-SA-2024-0003 b/advisories/GLIBC-SA-2024-0003
 deleted file mode 100644
-index b43a5150ab..0000000000
+index b43a5150..00000000
 --- a/advisories/GLIBC-SA-2024-0003
 +++ /dev/null
 @@ -1,13 +0,0 @@
@@ -615,7 +656,7 @@ index b43a5150ab..0000000000
 -Fix-Commit: b9b7d6a27aa0632f334352fa400771115b3c69b7 (2.36-128)
 diff --git a/advisories/GLIBC-SA-2024-0004 b/advisories/GLIBC-SA-2024-0004
 deleted file mode 100644
-index 08df2b3118..0000000000
+index 08df2b31..00000000
 --- a/advisories/GLIBC-SA-2024-0004
 +++ /dev/null
 @@ -1,28 +0,0 @@
@@ -649,7 +690,7 @@ index 08df2b3118..0000000000
 -Reported-By: Charles Fol
 diff --git a/advisories/GLIBC-SA-2024-0005 b/advisories/GLIBC-SA-2024-0005
 deleted file mode 100644
-index a59596610a..0000000000
+index a5959661..00000000
 --- a/advisories/GLIBC-SA-2024-0005
 +++ /dev/null
 @@ -1,22 +0,0 @@
@@ -677,7 +718,7 @@ index a59596610a..0000000000
 -Fix-Commit: 87801a8fd06db1d654eea3e4f7626ff476a9bdaa (2.40)
 diff --git a/advisories/GLIBC-SA-2024-0006 b/advisories/GLIBC-SA-2024-0006
 deleted file mode 100644
-index d44148d3d9..0000000000
+index d44148d3..00000000
 --- a/advisories/GLIBC-SA-2024-0006
 +++ /dev/null
 @@ -1,32 +0,0 @@
@@ -715,7 +756,7 @@ index d44148d3d9..0000000000
 -Fix-Commit: 304ce5fe466c4762b21b36c26926a4657b59b53e (2.31-156)
 diff --git a/advisories/GLIBC-SA-2024-0007 b/advisories/GLIBC-SA-2024-0007
 deleted file mode 100644
-index b6928fa27a..0000000000
+index b6928fa2..00000000
 --- a/advisories/GLIBC-SA-2024-0007
 +++ /dev/null
 @@ -1,28 +0,0 @@
@@ -749,7 +790,7 @@ index b6928fa27a..0000000000
 -Fix-Commit: bbf5a58ccb55679217f94de706164d15372fbbc0 (2.31-158)
 diff --git a/advisories/GLIBC-SA-2024-0008 b/advisories/GLIBC-SA-2024-0008
 deleted file mode 100644
-index d93e2a6f0b..0000000000
+index d93e2a6f..00000000
 --- a/advisories/GLIBC-SA-2024-0008
 +++ /dev/null
 @@ -1,26 +0,0 @@
@@ -781,7 +822,7 @@ index d93e2a6f0b..0000000000
 -Fix-Commit: bbf5a58ccb55679217f94de706164d15372fbbc0 (2.31-158)
 diff --git a/advisories/GLIBC-SA-2025-0001 b/advisories/GLIBC-SA-2025-0001
 deleted file mode 100644
-index b053d32e91..0000000000
+index b053d32e..00000000
 --- a/advisories/GLIBC-SA-2025-0001
 +++ /dev/null
 @@ -1,40 +0,0 @@
@@ -827,7 +868,7 @@ index b053d32e91..0000000000
 -Reported-By: Qualys Security Advisory
 diff --git a/advisories/GLIBC-SA-2025-0002 b/advisories/GLIBC-SA-2025-0002
 deleted file mode 100644
-index 161da13dd4..0000000000
+index 161da13d..00000000
 --- a/advisories/GLIBC-SA-2025-0002
 +++ /dev/null
 @@ -1,23 +0,0 @@
@@ -856,7 +897,7 @@ index 161da13dd4..0000000000
 -Fix-Commit: 35018c0fd20eac9ceaf60060fed2745b3177359d (2.34-517)
 diff --git a/advisories/GLIBC-SA-2025-0003 b/advisories/GLIBC-SA-2025-0003
 deleted file mode 100644
-index 2adeb3ce00..0000000000
+index 2adeb3ce..00000000
 --- a/advisories/GLIBC-SA-2025-0003
 +++ /dev/null
 @@ -1,30 +0,0 @@
@@ -892,7 +933,7 @@ index 2adeb3ce00..0000000000
 -Fix-Commit: 06a70769fd0b2e1f2a3085ad50ab620282bd77b3 (2.39-209)
 diff --git a/advisories/GLIBC-SA-2025-0004 b/advisories/GLIBC-SA-2025-0004
 deleted file mode 100644
-index 9409ca27c4..0000000000
+index 9409ca27..00000000
 --- a/advisories/GLIBC-SA-2025-0004
 +++ /dev/null
 @@ -1,29 +0,0 @@
@@ -927,7 +968,7 @@ index 9409ca27c4..0000000000
 -Fix-Commit: 42a5a940c974d02540c8da26d6374c744d148cb9 (2.40-136)
 diff --git a/advisories/GLIBC-SA-2025-0005 b/advisories/GLIBC-SA-2025-0005
 deleted file mode 100644
-index 8bcccc59a5..0000000000
+index 8bcccc59..00000000
 --- a/advisories/GLIBC-SA-2025-0005
 +++ /dev/null
 @@ -1,14 +0,0 @@
@@ -947,7 +988,7 @@ index 8bcccc59a5..0000000000
 -Fix-Commit: 7ea06e994093fa0bcca0d0ee2c1db271d8d7885d (2.42)
 diff --git a/advisories/GLIBC-SA-2026-0001 b/advisories/GLIBC-SA-2026-0001
 deleted file mode 100644
-index 3e0ee3b3f4..0000000000
+index 3e0ee3b3..00000000
 --- a/advisories/GLIBC-SA-2026-0001
 +++ /dev/null
 @@ -1,41 +0,0 @@
@@ -994,7 +1035,7 @@ index 3e0ee3b3f4..0000000000
 -Reported-by: Igor Morgenstern, Aisle Research
 diff --git a/advisories/GLIBC-SA-2026-0002 b/advisories/GLIBC-SA-2026-0002
 deleted file mode 100644
-index f10d8362f6..0000000000
+index f10d8362..00000000
 --- a/advisories/GLIBC-SA-2026-0002
 +++ /dev/null
 @@ -1,36 +0,0 @@
@@ -1036,7 +1077,7 @@ index f10d8362f6..0000000000
 -Reported-by: Igor Morgenstern, Aisle Research
 diff --git a/advisories/GLIBC-SA-2026-0003 b/advisories/GLIBC-SA-2026-0003
 deleted file mode 100644
-index b7a6e83a10..0000000000
+index b7a6e83a..00000000
 --- a/advisories/GLIBC-SA-2026-0003
 +++ /dev/null
 @@ -1,36 +0,0 @@
@@ -1078,7 +1119,7 @@ index b7a6e83a10..0000000000
 -Reported-by: Vitaly Simonovich
 diff --git a/advisories/GLIBC-SA-2026-0004 b/advisories/GLIBC-SA-2026-0004
 deleted file mode 100644
-index fd630dc591..0000000000
+index fd630dc5..00000000
 --- a/advisories/GLIBC-SA-2026-0004
 +++ /dev/null
 @@ -1,30 +0,0 @@
@@ -1114,7 +1155,7 @@ index fd630dc591..0000000000
 -Fix-Commit: 6bcd5d8e3668d52388a6e0580611749f93e6871f (2.35-230)
 diff --git a/advisories/GLIBC-SA-2026-0005 b/advisories/GLIBC-SA-2026-0005
 deleted file mode 100644
-index 7a50a43263..0000000000
+index 7a50a432..00000000
 --- a/advisories/GLIBC-SA-2026-0005
 +++ /dev/null
 @@ -1,37 +0,0 @@
@@ -1157,7 +1198,7 @@ index 7a50a43263..0000000000
 -Reported-by: Kevin Farrell
 diff --git a/advisories/GLIBC-SA-2026-0006 b/advisories/GLIBC-SA-2026-0006
 deleted file mode 100644
-index 1ac70de4d9..0000000000
+index 1ac70de4..00000000
 --- a/advisories/GLIBC-SA-2026-0006
 +++ /dev/null
 @@ -1,27 +0,0 @@
@@ -1190,7 +1231,7 @@ index 1ac70de4d9..0000000000
 -Reported-by: Antonio Maini (0rbitingZer0) - 0rbitingZer0@proton.me
 diff --git a/advisories/GLIBC-SA-2026-0007 b/advisories/GLIBC-SA-2026-0007
 deleted file mode 100644
-index b880fb5544..0000000000
+index b880fb55..00000000
 --- a/advisories/GLIBC-SA-2026-0007
 +++ /dev/null
 @@ -1,15 +0,0 @@
@@ -1211,7 +1252,7 @@ index b880fb5544..0000000000
 -Reported-by: Rocket Ma
 diff --git a/advisories/GLIBC-SA-2026-0008 b/advisories/GLIBC-SA-2026-0008
 deleted file mode 100644
-index 43b38ce38a..0000000000
+index 43b38ce3..00000000
 --- a/advisories/GLIBC-SA-2026-0008
 +++ /dev/null
 @@ -1,22 +0,0 @@
@@ -1239,7 +1280,7 @@ index 43b38ce38a..0000000000
 -Reported-by: Rahul Hoysala
 diff --git a/advisories/GLIBC-SA-2026-0009 b/advisories/GLIBC-SA-2026-0009
 deleted file mode 100644
-index 3c297fdc80..0000000000
+index 3c297fdc..00000000
 --- a/advisories/GLIBC-SA-2026-0009
 +++ /dev/null
 @@ -1,23 +0,0 @@
@@ -1268,7 +1309,7 @@ index 3c297fdc80..0000000000
 -Reported-by: Rocket Ma
 diff --git a/advisories/GLIBC-SA-2026-0010 b/advisories/GLIBC-SA-2026-0010
 deleted file mode 100644
-index ae9953fb71..0000000000
+index ae9953fb..00000000
 --- a/advisories/GLIBC-SA-2026-0010
 +++ /dev/null
 @@ -1,24 +0,0 @@
@@ -1298,7 +1339,7 @@ index ae9953fb71..0000000000
 -Vulnerable-Commit: d64b6ad07585b8a37e5fecc9a47fcee766d52ede (2.1.1-89)
 diff --git a/advisories/GLIBC-SA-2026-0011 b/advisories/GLIBC-SA-2026-0011
 deleted file mode 100644
-index e492fa5507..0000000000
+index e492fa55..00000000
 --- a/advisories/GLIBC-SA-2026-0011
 +++ /dev/null
 @@ -1,24 +0,0 @@
@@ -1328,7 +1369,7 @@ index e492fa5507..0000000000
 -Reported-by: shinobu
 diff --git a/advisories/GLIBC-SA-2026-0012 b/advisories/GLIBC-SA-2026-0012
 deleted file mode 100644
-index 22071d97a6..0000000000
+index 22071d97..00000000
 --- a/advisories/GLIBC-SA-2026-0012
 +++ /dev/null
 @@ -1,18 +0,0 @@
@@ -1352,7 +1393,7 @@ index 22071d97a6..0000000000
 -Vulnerable-Commit: ee188d555b8c32ad9704a7440cab400af967292f (1.90)
 diff --git a/advisories/GLIBC-SA-2026-0013 b/advisories/GLIBC-SA-2026-0013
 deleted file mode 100644
-index 085a853434..0000000000
+index 085a8534..00000000
 --- a/advisories/GLIBC-SA-2026-0013
 +++ /dev/null
 @@ -1,20 +0,0 @@
@@ -1378,7 +1419,7 @@ index 085a853434..0000000000
 -Reported-by: storm
 diff --git a/advisories/GLIBC-SA-2026-0014 b/advisories/GLIBC-SA-2026-0014
 deleted file mode 100644
-index 1e9a0039f0..0000000000
+index 1e9a0039..00000000
 --- a/advisories/GLIBC-SA-2026-0014
 +++ /dev/null
 @@ -1,19 +0,0 @@
@@ -1403,7 +1444,7 @@ index 1e9a0039f0..0000000000
 -Reported-by: shinobu
 diff --git a/advisories/README b/advisories/README
 deleted file mode 100644
-index 330a31dff3..0000000000
+index 330a31df..00000000
 --- a/advisories/README
 +++ /dev/null
 @@ -1,92 +0,0 @@
@@ -1500,7 +1541,7 @@ index 330a31dff3..0000000000
 -
 -and copy the content into the NEWS file.
 diff --git a/benchtests/Makefile b/benchtests/Makefile
-index f407e492cb..16cc951d19 100644
+index f407e492..16cc951d 100644
 --- a/benchtests/Makefile
 +++ b/benchtests/Makefile
 @@ -622,6 +622,7 @@ $(bench-link-targets): %: %.o $(objpfx)json-lib.o \
@@ -1512,7 +1553,7 @@ index f407e492cb..16cc951d19 100644
  	  cat $($*-INCLUDE); \
  	fi; \
 diff --git a/config.make.in b/config.make.in
-index 0ddc24a589..8b467a2efd 100644
+index 0ddc24a5..8b467a2e 100644
 --- a/config.make.in
 +++ b/config.make.in
 @@ -53,7 +53,7 @@ c++-bits-std_abs-h = @CXX_BITS_STD_ABS_H@
@@ -1525,7 +1566,7 @@ index 0ddc24a589..8b467a2efd 100644
  have-insert = @libc_cv_insert@
  have-glob-dat-reloc = @libc_cv_has_glob_dat@
 diff --git a/conform/data/spawn.h-data b/conform/data/spawn.h-data
-index 1f332324c2..43aa9cb8ae 100644
+index 1f332324..43aa9cb8 100644
 --- a/conform/data/spawn.h-data
 +++ b/conform/data/spawn.h-data
 @@ -29,10 +29,6 @@ function int posix_spawnattr_setpgroup (posix_spawnattr_t*, pid_t)
@@ -1540,7 +1581,7 @@ index 1f332324c2..43aa9cb8ae 100644
  function int posix_spawn_file_actions_adddup2 (posix_spawn_file_actions_t*, int, int)
  function int posix_spawn_file_actions_addopen (posix_spawn_file_actions_t*, int, const char *, int, mode_t)
 diff --git a/debug/tst-backtrace5.c b/debug/tst-backtrace5.c
-index 4c5784c060..6538da9ab5 100644
+index 4c5784c0..6538da9a 100644
 --- a/debug/tst-backtrace5.c
 +++ b/debug/tst-backtrace5.c
 @@ -36,10 +36,15 @@
@@ -1600,7 +1641,7 @@ index 4c5784c060..6538da9ab5 100644
       check do_test.  */
  
 diff --git a/elf/Makefile b/elf/Makefile
-index 94c5b7e6ed..d3a8c485b8 100644
+index 94c5b7e6..d3a8c485 100644
 --- a/elf/Makefile
 +++ b/elf/Makefile
 @@ -306,6 +306,7 @@ tst-ifunc-resolver-protector-static-non-pie-no-pie = yes
@@ -1763,7 +1804,7 @@ index 94c5b7e6ed..d3a8c485b8 100644
 +			       $(objpfx)libtst-origin-secure-mod.so \
 +			       $(objpfx)tst-origin-secure-evilmod.so
 diff --git a/elf/dl-exception.c b/elf/dl-exception.c
-index 392c7b4b2d..d7034e71e5 100644
+index 392c7b4b..d7034e71 100644
 --- a/elf/dl-exception.c
 +++ b/elf/dl-exception.c
 @@ -130,12 +130,14 @@ _dl_exception_create_format (struct dl_exception *exception, const char *objname
@@ -1782,7 +1823,7 @@ index 392c7b4b2d..d7034e71e5 100644
  	      break;
              default:
 diff --git a/elf/dl-load.c b/elf/dl-load.c
-index 95404adae9..471478649b 100644
+index 95404ada..47147864 100644
 --- a/elf/dl-load.c
 +++ b/elf/dl-load.c
 @@ -34,6 +34,7 @@
@@ -1906,7 +1947,7 @@ index 95404adae9..471478649b 100644
  
 diff --git a/elf/dl-path-normalize.h b/elf/dl-path-normalize.h
 new file mode 100644
-index 0000000000..ca4b14698c
+index 00000000..ca4b1469
 --- /dev/null
 +++ b/elf/dl-path-normalize.h
 @@ -0,0 +1,118 @@
@@ -2029,7 +2070,7 @@ index 0000000000..ca4b14698c
 +
 +#endif /* _DL_PATH_NORMALIZE_H */
 diff --git a/elf/dl-reloc-static-pie.c b/elf/dl-reloc-static-pie.c
-index 8463e46147..5dc5a545a8 100644
+index 8463e461..5dc5a545 100644
 --- a/elf/dl-reloc-static-pie.c
 +++ b/elf/dl-reloc-static-pie.c
 @@ -80,7 +80,7 @@ _dl_relocate_static_pie (void)
@@ -2051,7 +2092,7 @@ index 8463e46147..5dc5a545a8 100644
  }
  #endif
 diff --git a/elf/dl-reloc.c b/elf/dl-reloc.c
-index 15a6a4cffe..fa2f41ac44 100644
+index 15a6a4cf..fa2f41ac 100644
 --- a/elf/dl-reloc.c
 +++ b/elf/dl-reloc.c
 @@ -278,7 +278,8 @@ _dl_relocate_object_no_relro (struct link_map *l, struct r_scope_elem *scope[],
@@ -2075,7 +2116,7 @@ index 15a6a4cffe..fa2f41ac44 100644
      if ((consider_profiling || consider_symbind)
  	&& l->l_info[DT_PLTRELSZ] != NULL)
 diff --git a/elf/do-rel.h b/elf/do-rel.h
-index 7702244734..c610d12dbe 100644
+index 77022447..c610d12d 100644
 --- a/elf/do-rel.h
 +++ b/elf/do-rel.h
 @@ -79,17 +79,23 @@ elf_dynamic_Rel_audit_symbind (struct link_map *map,
@@ -2145,7 +2186,7 @@ index 7702244734..c610d12dbe 100644
  					     r_addr_arg);
  	    }
 diff --git a/elf/dynamic-link.h b/elf/dynamic-link.h
-index 35141acec4..0130c63feb 100644
+index 35141ace..0130c63f 100644
 --- a/elf/dynamic-link.h
 +++ b/elf/dynamic-link.h
 @@ -78,18 +78,23 @@ elf_machine_lazy_rel (struct link_map *map, struct r_scope_elem *scope[],
@@ -2316,7 +2357,7 @@ index 35141acec4..0130c63feb 100644
  #endif
 diff --git a/elf/libtst-origin-secure-mod.c b/elf/libtst-origin-secure-mod.c
 new file mode 100644
-index 0000000000..8d7f372094
+index 00000000..8d7f3720
 --- /dev/null
 +++ b/elf/libtst-origin-secure-mod.c
 @@ -0,0 +1,25 @@
@@ -2346,7 +2387,7 @@ index 0000000000..8d7f372094
 +  return ORIGIN_SECURE_ID_TRUSTED;
 +}
 diff --git a/elf/tst-create_format1.c b/elf/tst-create_format1.c
-index 3190c7b579..14ce8ea5a5 100644
+index 3190c7b5..14ce8ea5 100644
 --- a/elf/tst-create_format1.c
 +++ b/elf/tst-create_format1.c
 @@ -90,6 +90,11 @@ do_test (void)
@@ -2363,7 +2404,7 @@ index 3190c7b579..14ce8ea5a5 100644
    support_capture_subprocess_check (&result, "dl-exception",
 diff --git a/elf/tst-dl-cache-old-format.c b/elf/tst-dl-cache-old-format.c
 new file mode 100644
-index 0000000000..985aed99ec
+index 00000000..985aed99
 --- /dev/null
 +++ b/elf/tst-dl-cache-old-format.c
 @@ -0,0 +1,144 @@
@@ -2513,7 +2554,7 @@ index 0000000000..985aed99ec
 +#include <support/test-driver.c>
 diff --git a/elf/tst-dl-path-normalize.c b/elf/tst-dl-path-normalize.c
 new file mode 100644
-index 0000000000..f6d45d654f
+index 00000000..f6d45d65
 --- /dev/null
 +++ b/elf/tst-dl-path-normalize.c
 @@ -0,0 +1,142 @@
@@ -2661,7 +2702,7 @@ index 0000000000..f6d45d654f
 +#include <support/test-driver.c>
 diff --git a/elf/tst-ifunc-fault-dep-bindnow.c b/elf/tst-ifunc-fault-dep-bindnow.c
 new file mode 100644
-index 0000000000..60d97dcaa4
+index 00000000..60d97dca
 --- /dev/null
 +++ b/elf/tst-ifunc-fault-dep-bindnow.c
 @@ -0,0 +1,19 @@
@@ -2686,7 +2727,7 @@ index 0000000000..60d97dcaa4
 +#include "tst-ifunc-fault-dep-lazy.c"
 diff --git a/elf/tst-ifunc-fault-dep-lazy.c b/elf/tst-ifunc-fault-dep-lazy.c
 new file mode 100644
-index 0000000000..122d33f391
+index 00000000..122d33f3
 --- /dev/null
 +++ b/elf/tst-ifunc-fault-dep-lazy.c
 @@ -0,0 +1,27 @@
@@ -2719,7 +2760,7 @@ index 0000000000..122d33f391
 +}
 diff --git a/elf/tst-ifunc-fault-mod.c b/elf/tst-ifunc-fault-mod.c
 new file mode 100644
-index 0000000000..11c21b48ac
+index 00000000..11c21b48
 --- /dev/null
 +++ b/elf/tst-ifunc-fault-mod.c
 @@ -0,0 +1,38 @@
@@ -2762,7 +2803,7 @@ index 0000000000..11c21b48ac
 +
 +void magic (void) __attribute__ ((ifunc ("resolver")));
 diff --git a/elf/tst-ldconfig-cache.c b/elf/tst-ldconfig-cache.c
-index 9f71418b3a..f4820a1822 100644
+index 9f71418b..f4820a18 100644
 --- a/elf/tst-ldconfig-cache.c
 +++ b/elf/tst-ldconfig-cache.c
 @@ -85,7 +85,10 @@ corrupt (void)
@@ -2779,7 +2820,7 @@ index 9f71418b3a..f4820a1822 100644
  /* Change ld.so.conf to refer to the new directory, and generate a new
 diff --git a/elf/tst-origin-secure-evilmod.c b/elf/tst-origin-secure-evilmod.c
 new file mode 100644
-index 0000000000..0913e32e21
+index 00000000..0913e32e
 --- /dev/null
 +++ b/elf/tst-origin-secure-evilmod.c
 @@ -0,0 +1,28 @@
@@ -2813,7 +2854,7 @@ index 0000000000..0913e32e21
 +}
 diff --git a/elf/tst-origin-secure-victim.c b/elf/tst-origin-secure-victim.c
 new file mode 100644
-index 0000000000..601265aaa4
+index 00000000..601265aa
 --- /dev/null
 +++ b/elf/tst-origin-secure-victim.c
 @@ -0,0 +1,43 @@
@@ -2862,7 +2903,7 @@ index 0000000000..601265aaa4
 +}
 diff --git a/elf/tst-origin-secure.c b/elf/tst-origin-secure.c
 new file mode 100644
-index 0000000000..f304823b49
+index 00000000..f304823b
 --- /dev/null
 +++ b/elf/tst-origin-secure.c
 @@ -0,0 +1,203 @@
@@ -3071,7 +3112,7 @@ index 0000000000..f304823b49
 +#include <support/test-driver.c>
 diff --git a/elf/tst-origin-secure.h b/elf/tst-origin-secure.h
 new file mode 100644
-index 0000000000..2e2b944607
+index 00000000..2e2b9446
 --- /dev/null
 +++ b/elf/tst-origin-secure.h
 @@ -0,0 +1,41 @@
@@ -3117,7 +3158,7 @@ index 0000000000..2e2b944607
 +
 +#endif
 diff --git a/iconvdata/Makefile b/iconvdata/Makefile
-index fbb0067302..ba2eec2b48 100644
+index fbb00673..898050e0 100644
 --- a/iconvdata/Makefile
 +++ b/iconvdata/Makefile
 @@ -76,7 +76,8 @@ tests = bug-iconv1 bug-iconv2 tst-loading tst-e2big tst-iconv4 bug-iconv4 \
@@ -3125,22 +3166,26 @@ index fbb0067302..ba2eec2b48 100644
  	bug-iconv10 bug-iconv11 bug-iconv12 tst-iconv-big5-hkscs-to-2ucs4 \
  	bug-iconv13 bug-iconv14 bug-iconv15 \
 -	tst-iconv-iso-2022-cn-ext tst-bug33980
-+	tst-iconv-iso-2022-cn-ext tst-bug33980 \
-+	tst-jisx0213-progress
++	tst-iconv-ibm1390 tst-iconv-iso-2022-cn-ext tst-bug33980 \
++	tst-jisx0213-progress tst-bug35016
  ifeq ($(have-thread-library),yes)
  tests += bug-iconv3
  endif
-@@ -335,6 +336,8 @@ $(objpfx)tst-iconv-iso-2022-cn-ext.out: $(addprefix $(objpfx), $(gconv-modules))
+@@ -335,6 +336,12 @@ $(objpfx)tst-iconv-iso-2022-cn-ext.out: $(addprefix $(objpfx), $(gconv-modules))
  					$(addprefix $(objpfx),$(modules.so))
  $(objpfx)tst-bug33980.out: $(addprefix $(objpfx), $(gconv-modules)) \
  			   $(addprefix $(objpfx),$(modules.so))
++$(objpfx)tst-bug35016.out: $(addprefix $(objpfx), $(gconv-modules)) \
++			   $(addprefix $(objpfx),$(modules.so))
 +$(objpfx)tst-jisx0213-progress.out: \
 +  $(addprefix $(objpfx), $(gconv-modules)) $(addprefix $(objpfx),$(modules.so))
++$(objpfx)tst-iconv-ibm1390.out: $(addprefix $(objpfx), $(gconv-modules)) \
++				$(addprefix $(objpfx),$(modules.so))
  
  $(objpfx)iconv-test.out: run-iconv-test.sh \
  			 $(addprefix $(objpfx), $(gconv-modules)) \
 diff --git a/iconvdata/euc-jisx0213.c b/iconvdata/euc-jisx0213.c
-index 5572bbdb7b..61c22231e1 100644
+index 5572bbdb..61c22231 100644
 --- a/iconvdata/euc-jisx0213.c
 +++ b/iconvdata/euc-jisx0213.c
 @@ -224,6 +224,9 @@
@@ -3153,8 +3198,21 @@ index 5572bbdb7b..61c22231e1 100644
  									      \
      put32 (outptr, ch);							      \
      outptr += 4;							      \
+diff --git a/iconvdata/ibm1364.c b/iconvdata/ibm1364.c
+index 8df66ea0..6b99d3b0 100644
+--- a/iconvdata/ibm1364.c
++++ b/iconvdata/ibm1364.c
+@@ -286,7 +286,7 @@ enum
+     while (cmbp->res1 < ch)						      \
+       ++cmbp;								      \
+     /* XXX if last char is beginning of combining store in state */	      \
+-    if (cmbp->res1 == ch && inptr + 4 < inend)				      \
++    if (cmbp->res1 == ch && inend - inptr >= 8)				      \
+       {									      \
+ 	/* See if input is part of a combined character.  */		      \
+ 	uint32_t ch_next = get32 (inptr + 4);				      \
 diff --git a/iconvdata/iso-2022-cn-ext.c b/iconvdata/iso-2022-cn-ext.c
-index d0b1083fba..cc8349a050 100644
+index d0b1083f..cc8349a0 100644
 --- a/iconvdata/iso-2022-cn-ext.c
 +++ b/iconvdata/iso-2022-cn-ext.c
 @@ -248,12 +248,9 @@ enum
@@ -3182,7 +3240,7 @@ index d0b1083fba..cc8349a050 100644
        }									      \
      else if (ch == SI)							      \
 diff --git a/iconvdata/shift_jisx0213.c b/iconvdata/shift_jisx0213.c
-index 61c9c3ce6d..e9179f605e 100644
+index 61c9c3ce..e9179f60 100644
 --- a/iconvdata/shift_jisx0213.c
 +++ b/iconvdata/shift_jisx0213.c
 @@ -226,6 +226,9 @@
@@ -3195,8 +3253,165 @@ index 61c9c3ce6d..e9179f605e 100644
  									      \
      put32 (outptr, ch);							      \
      outptr += 4;							      \
+diff --git a/iconvdata/tst-bug35016.c b/iconvdata/tst-bug35016.c
+new file mode 100644
+index 00000000..aa443f17
+--- /dev/null
++++ b/iconvdata/tst-bug35016.c
+@@ -0,0 +1,80 @@
++/* Test that UHC/CP949 decoder stops reading at error (bug 35016).
++   Copyright (C) 2026 Free Software Foundation, Inc.
++   This file is part of the GNU C Library.
++
++   The GNU C Library is free software; you can redistribute it and/or
++   modify it under the terms of the GNU Lesser General Public
++   License as published by the Free Software Foundation; either
++   version 2.1 of the License, or (at your option) any later version.
++
++   The GNU C Library is distributed in the hope that it will be useful,
++   but WITHOUT ANY WARRANTY; without even the implied warranty of
++   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++   Lesser General Public License for more details.
++
++   You should have received a copy of the GNU Lesser General Public
++   License along with the GNU C Library; if not, see
++   <https://www.gnu.org/licenses/>.  */
++
++#include <errno.h>
++#include <iconv.h>
++#include <string.h>
++#include <support/check.h>
++#include <support/next_to_fault.h>
++
++static int
++do_test (void)
++{
++  struct support_next_to_fault ntf
++    = support_next_to_fault_allocate (2);
++  memcpy (ntf.buffer, "\xa2\xe8", 2);
++
++  /* Test that EILSEQ reporting does not change the input position.  */
++  {
++    iconv_t cd = iconv_open ("UTF-8", "UHC");
++    TEST_VERIFY_EXIT (cd != (iconv_t) -1);
++
++    char out_storage[64];
++    char *inbuf = ntf.buffer;
++    size_t inbytesleft = 2;
++    char *outbuf = out_storage;
++    size_t outbytesleft = sizeof (out_storage);
++    errno = 0;
++    TEST_COMPARE (iconv (cd, &inbuf, &inbytesleft, &outbuf, &outbytesleft),
++                  (size_t) -1);
++    TEST_COMPARE (errno, EILSEQ);
++    TEST_VERIFY (inbuf == ntf.buffer);
++    TEST_COMPARE (inbytesleft, 2);
++    TEST_VERIFY (outbuf == out_storage);
++    TEST_COMPARE (outbytesleft, sizeof (out_storage));
++
++    TEST_COMPARE (iconv_close (cd), 0);
++  }
++
++  /* Test that the decode error advances the input pointer only once.  */
++  {
++    iconv_t cd = iconv_open ("UTF-8//IGNORE", "UHC");
++    TEST_VERIFY_EXIT (cd != (iconv_t) -1);
++
++    char out_storage[64];
++    char *inbuf = ntf.buffer;
++    size_t inbytesleft = 2;
++    char *outbuf = out_storage;
++    size_t outbytesleft = sizeof (out_storage);
++    errno = 0;
++    TEST_COMPARE (iconv (cd, &inbuf, &inbytesleft, &outbuf, &outbytesleft),
++                  (size_t) -1);
++    TEST_COMPARE (errno, EILSEQ);
++    TEST_VERIFY (inbuf == ntf.buffer + 2);
++    TEST_COMPARE (inbytesleft, 0);
++    TEST_VERIFY (outbuf == out_storage);
++    TEST_COMPARE (outbytesleft, sizeof (out_storage));
++
++    TEST_COMPARE (iconv_close (cd), 0);
++  }
++
++  support_next_to_fault_free (&ntf);
++  return 0;
++}
++
++#include <support/test-driver.c>
+diff --git a/iconvdata/tst-iconv-ibm1390.c b/iconvdata/tst-iconv-ibm1390.c
+new file mode 100644
+index 00000000..939588df
+--- /dev/null
++++ b/iconvdata/tst-iconv-ibm1390.c
+@@ -0,0 +1,65 @@
++/* Verify IBM1390/IBM1399 do not read past the input bounds.
++   Copyright (C) 2026 Free Software Foundation, Inc.
++   This file is part of the GNU C Library.
++
++   The GNU C Library is free software; you can redistribute it and/or
++   modify it under the terms of the GNU Lesser General Public
++   License as published by the Free Software Foundation; either
++   version 2.1 of the License, or (at your option) any later version.
++
++   The GNU C Library is distributed in the hope that it will be useful,
++   but WITHOUT ANY WARRANTY; without even the implied warranty of
++   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++   Lesser General Public License for more details.
++
++   You should have received a copy of the GNU Lesser General Public
++   License along with the GNU C Library; if not, see
++   <https://www.gnu.org/licenses/>.  */
++
++#include <string.h>
++#include <errno.h>
++#include <iconv.h>
++
++#include <support/check.h>
++#include <support/next_to_fault.h>
++#include <support/support.h>
++
++static void
++test_ibm139x (const char *coding)
++{
++  /* Use WCHAR_T as input encoding so that the encoder reads directly from
++     the input buffer.  */
++  iconv_t cd = iconv_open (coding, "WCHAR_T");
++  TEST_VERIFY_EXIT (cd != (iconv_t) -1);
++
++  /* Place a combining base one byte before the end of the buffer, to
++     check that the encoder does not read past the end of it.  */
++  struct support_next_to_fault ntf = support_next_to_fault_allocate (9);
++  memcpy (ntf.buffer, L"a\x00E6", 8);
++  ntf.buffer[8] = 0;
++
++  char *inp = ntf.buffer;
++  size_t inleft = 9;
++
++  char outbuf[32];
++  char *outp = outbuf;
++  size_t outleft = sizeof (outbuf);
++
++  TEST_COMPARE (iconv (cd, &inp, &inleft, &outp, &outleft), (size_t) -1);
++  TEST_COMPARE (errno, EINVAL);
++  TEST_COMPARE (inleft, 1);
++  TEST_VERIFY (inp == ntf.buffer + 8);
++  TEST_COMPARE (iconv_close (cd), 0);
++  support_next_to_fault_free (&ntf);
++}
++
++static int
++do_test (void)
++{
++  test_ibm139x ("IBM1390");
++  test_ibm139x ("IBM1399");
++
++  return 0;
++}
++
++#include <support/test-driver.c>
 diff --git a/iconvdata/tst-iconv-iso-2022-cn-ext.c b/iconvdata/tst-iconv-iso-2022-cn-ext.c
-index 5559fceef1..39c34009e8 100644
+index 5559fcee..39c34009 100644
 --- a/iconvdata/tst-iconv-iso-2022-cn-ext.c
 +++ b/iconvdata/tst-iconv-iso-2022-cn-ext.c
 @@ -25,6 +25,7 @@
@@ -3402,7 +3617,7 @@ index 5559fceef1..39c34009e8 100644
  
 diff --git a/iconvdata/tst-jisx0213-progress.c b/iconvdata/tst-jisx0213-progress.c
 new file mode 100644
-index 0000000000..7b2073be1f
+index 00000000..7b2073be
 --- /dev/null
 +++ b/iconvdata/tst-jisx0213-progress.c
 @@ -0,0 +1,124 @@
@@ -3530,8 +3745,29 @@ index 0000000000..7b2073be1f
 +}
 +
 +#include <support/test-driver.c>
+diff --git a/iconvdata/uhc.c b/iconvdata/uhc.c
+index 8477aeb0..18e90430 100644
+--- a/iconvdata/uhc.c
++++ b/iconvdata/uhc.c
+@@ -3133,11 +3133,14 @@ static const char uhc_hangul_from_ucs[11172][2] =
+ 	  }								      \
+ 	else								      \
+ 	  {								      \
++	    /* ksc5601_to_ucs4 conditionally advances inptr.  */	      \
++	    const unsigned char *oldinptr = inptr;			      \
+ 	    ch = ksc5601_to_ucs4 (&inptr, 2, 0x80);			      \
+-	    if (__builtin_expect (ch == __UNKNOWN_10646_CHAR, 0)	      \
+-		|| __builtin_expect (ch == 0x327e, 0))			      \
++	    if (__glibc_unlikely (ch == __UNKNOWN_10646_CHAR)		      \
++		|| __glibc_unlikely (ch == 0x327e))			      \
+ 	      {								      \
+ 		/* Illegal.  */						      \
++		inptr = oldinptr;					      \
+ 		STANDARD_FROM_LOOP_ERR_HANDLER (2);			      \
+ 	      }								      \
+ 	  }								      \
 diff --git a/include/fcntl.h b/include/fcntl.h
-index be435047bc..86890a5b3d 100644
+index be435047..86890a5b 100644
 --- a/include/fcntl.h
 +++ b/include/fcntl.h
 @@ -20,11 +20,9 @@ extern int __fcntl (int __fd, int __cmd, ...);
@@ -3549,7 +3785,7 @@ index be435047bc..86890a5b3d 100644
  
  extern int __open_2 (const char *__path, int __oflag);
 diff --git a/intl/Makefile b/intl/Makefile
-index a8b41a1993..2547de2744 100644
+index a8b41a19..2547de27 100644
 --- a/intl/Makefile
 +++ b/intl/Makefile
 @@ -61,6 +61,7 @@ $(objpfx)plural.o: $(objpfx)plural.c
@@ -3585,7 +3821,7 @@ index a8b41a1993..2547de2744 100644
  ifeq ($(have-thread-library),yes)
  ifeq (yes,$(build-shared))
 diff --git a/intl/dcigettext.c b/intl/dcigettext.c
-index 43b99c2dea..e9611dae7a 100644
+index 43b99c2d..e9611dae 100644
 --- a/intl/dcigettext.c
 +++ b/intl/dcigettext.c
 @@ -591,10 +591,10 @@ DCIGETTEXT (const char *domainname, const char *msgid1, const char *msgid2,
@@ -3605,7 +3841,7 @@ index 43b99c2dea..e9611dae7a 100644
  
 diff --git a/intl/tst-gettext-path-traversal.c b/intl/tst-gettext-path-traversal.c
 new file mode 100644
-index 0000000000..95ad326f64
+index 00000000..95ad326f
 --- /dev/null
 +++ b/intl/tst-gettext-path-traversal.c
 @@ -0,0 +1,83 @@
@@ -3693,7 +3929,7 @@ index 0000000000..95ad326f64
 +
 +#include <support/test-driver.c>
 diff --git a/io/Makefile b/io/Makefile
-index 2a5b4dcb65..a01877481a 100644
+index 2a5b4dcb..a0187748 100644
 --- a/io/Makefile
 +++ b/io/Makefile
 @@ -198,10 +198,15 @@ tests := \
@@ -3713,7 +3949,7 @@ index 2a5b4dcb65..a01877481a 100644
    tst-futimens \
    tst-futimes \
 diff --git a/io/bits/fcntl2.h b/io/bits/fcntl2.h
-index f076cc3367..074c16b204 100644
+index f076cc33..074c16b2 100644
 --- a/io/bits/fcntl2.h
 +++ b/io/bits/fcntl2.h
 @@ -135,18 +135,14 @@ open64 (__fortify_clang_overload_arg (const char *, ,__path), int __oflag,
@@ -3740,7 +3976,7 @@ index f076cc3367..074c16b204 100644
  
  # ifdef __va_arg_pack_len
 diff --git a/io/fcntl.h b/io/fcntl.h
-index d0ad4d6652..3d90cc9adb 100644
+index d0ad4d66..3d90cc9a 100644
 --- a/io/fcntl.h
 +++ b/io/fcntl.h
 @@ -230,19 +230,17 @@ extern int open64 (const char *__file, int __oflag, ...) __nonnull ((1));
@@ -3767,7 +4003,7 @@ index d0ad4d6652..3d90cc9adb 100644
  #endif
  
 diff --git a/io/fts-common.c b/io/fts-common.c
-index 3825f0aeb4..b3a75d2b90 100644
+index 3825f0ae..b3a75d2b 100644
 --- a/io/fts-common.c
 +++ b/io/fts-common.c
 @@ -66,6 +66,7 @@ static char sccsid[] = "@(#)fts.c       8.6 (Berkeley) 8/14/94";
@@ -3988,7 +4224,7 @@ index 3825f0aeb4..b3a75d2b90 100644
            {
              struct STRUCT_STAT sb;
 diff --git a/io/fts.h b/io/fts.h
-index 50636e6c87..818eb6b3b2 100644
+index 50636e6c..818eb6b3 100644
 --- a/io/fts.h
 +++ b/io/fts.h
 @@ -258,6 +258,7 @@ typedef struct _ftsent {
@@ -4000,7 +4236,7 @@ index 50636e6c87..818eb6b3b2 100644
  
  #define	FTS_AGAIN	 1		/* read node again */
 diff --git a/io/ftw-common.c b/io/ftw-common.c
-index 07df0ab25a..17349a284d 100644
+index 07df0ab2..17349a28 100644
 --- a/io/ftw-common.c
 +++ b/io/ftw-common.c
 @@ -246,8 +246,19 @@ open_dir_stream (int *dfdp, struct ftw_data *data, struct dir_data *dirp)
@@ -4046,7 +4282,7 @@ index 07df0ab25a..17349a284d 100644
        else if (frame->state == FTW_STATE_CONTENT_LOOP)
  	{
 diff --git a/io/ftw.c b/io/ftw.c
-index ed0eeb3904..a9368a706e 100644
+index ed0eeb39..a9368a70 100644
 --- a/io/ftw.c
 +++ b/io/ftw.c
 @@ -18,7 +18,9 @@
@@ -4061,7 +4297,7 @@ index ed0eeb3904..a9368a706e 100644
  
  versioned_symbol (libc, __new_nftw, nftw, GLIBC_2_3_3);
 diff --git a/io/ftw64.c b/io/ftw64.c
-index d3cd14c21a..fa7b05df22 100644
+index d3cd14c2..fa7b05df 100644
 --- a/io/ftw64.c
 +++ b/io/ftw64.c
 @@ -31,6 +31,9 @@
@@ -4084,7 +4320,7 @@ index d3cd14c21a..fa7b05df22 100644
  versioned_symbol (libc, __new_nftw64, nftw, GLIBC_2_3_3);
  # if SHLIB_COMPAT(libc, GLIBC_2_1, GLIBC_2_3_3)
 diff --git a/io/sys/stat.h b/io/sys/stat.h
-index 3069e187b0..ff70b69f59 100644
+index 3069e187..ff70b69f 100644
 --- a/io/sys/stat.h
 +++ b/io/sys/stat.h
 @@ -370,7 +370,7 @@ extern int fchmod (int __fd, __mode_t __mode) __THROW;
@@ -4097,7 +4333,7 @@ index 3069e187b0..ff70b69f59 100644
  
  
 diff --git a/io/tst-fts-bz22944.c b/io/tst-fts-bz22944.c
-index 7f86045234..2add7c0e29 100644
+index 7f860452..2add7c0e 100644
 --- a/io/tst-fts-bz22944.c
 +++ b/io/tst-fts-bz22944.c
 @@ -18,14 +18,22 @@
@@ -4212,7 +4448,7 @@ index 7f86045234..2add7c0e29 100644
  
 diff --git a/io/tst-fts-bz34782-root.c b/io/tst-fts-bz34782-root.c
 new file mode 100644
-index 0000000000..5df4b09bb5
+index 00000000..5df4b09b
 --- /dev/null
 +++ b/io/tst-fts-bz34782-root.c
 @@ -0,0 +1,80 @@
@@ -4298,7 +4534,7 @@ index 0000000000..5df4b09bb5
 +#include <support/test-driver.c>
 diff --git a/io/tst-fts-bz34782.c b/io/tst-fts-bz34782.c
 new file mode 100644
-index 0000000000..578690611e
+index 00000000..57869061
 --- /dev/null
 +++ b/io/tst-fts-bz34782.c
 @@ -0,0 +1,23 @@
@@ -4327,7 +4563,7 @@ index 0000000000..578690611e
 +#include "tst-fts-bz22944.c"
 diff --git a/io/tst-fts-cwdfd-follow.c b/io/tst-fts-cwdfd-follow.c
 new file mode 100644
-index 0000000000..d52321a7a8
+index 00000000..d52321a7
 --- /dev/null
 +++ b/io/tst-fts-cwdfd-follow.c
 @@ -0,0 +1,217 @@
@@ -4550,7 +4786,7 @@ index 0000000000..d52321a7a8
 +#include <support/test-driver.c>
 diff --git a/io/tst-fts-follow.c b/io/tst-fts-follow.c
 new file mode 100644
-index 0000000000..39b8e350a2
+index 00000000..39b8e350
 --- /dev/null
 +++ b/io/tst-fts-follow.c
 @@ -0,0 +1,249 @@
@@ -4805,7 +5041,7 @@ index 0000000000..39b8e350a2
 +#include <support/test-driver.c>
 diff --git a/io/tst-ftw-bz33085.c b/io/tst-ftw-bz33085.c
 new file mode 100644
-index 0000000000..c318b5a9f9
+index 00000000..c318b5a9
 --- /dev/null
 +++ b/io/tst-ftw-bz33085.c
 @@ -0,0 +1,195 @@
@@ -5005,7 +5241,7 @@ index 0000000000..c318b5a9f9
 +
 +#include <support/test-driver.c>
 diff --git a/libio/Makefile b/libio/Makefile
-index 616107ee10..9aec016cca 100644
+index 616107ee..9aec016c 100644
 --- a/libio/Makefile
 +++ b/libio/Makefile
 @@ -110,6 +110,7 @@ tests = \
@@ -5017,7 +5253,7 @@ index 616107ee10..9aec016cca 100644
    tst-fputws \
    tst-freopen \
 diff --git a/libio/fileops.c b/libio/fileops.c
-index 9348d7c3a1..5a249725ee 100644
+index 9348d7c3..5a249725 100644
 --- a/libio/fileops.c
 +++ b/libio/fileops.c
 @@ -355,12 +355,14 @@ _IO_new_file_fopen (FILE *fp, const char *filename, const char *mode,
@@ -5042,7 +5278,7 @@ index 9348d7c3a1..5a249725ee 100644
  	      __set_errno (EINVAL);
 diff --git a/libio/tst-fopen-ccs-empty.c b/libio/tst-fopen-ccs-empty.c
 new file mode 100644
-index 0000000000..64723965e1
+index 00000000..64723965
 --- /dev/null
 +++ b/libio/tst-fopen-ccs-empty.c
 @@ -0,0 +1,62 @@
@@ -5109,7 +5345,7 @@ index 0000000000..64723965e1
 +
 +#include <support/test-driver.c>
 diff --git a/malloc/malloc.c b/malloc/malloc.c
-index 8fe8b18340..9212917872 100644
+index 8fe8b183..92129178 100644
 --- a/malloc/malloc.c
 +++ b/malloc/malloc.c
 @@ -2658,7 +2658,6 @@ mremap_chunk (mchunkptr p, size_t new_size)
@@ -5160,11 +5396,36 @@ index 8fe8b18340..9212917872 100644
        munmap_chunk (oldp);
        return newmem;
      }
+diff --git a/math/Makefile b/math/Makefile
+index 5b48e533..47be479e 100644
+--- a/math/Makefile
++++ b/math/Makefile
+@@ -607,6 +607,7 @@ ifeq ($(have-GLIBC_2.26)$(build-shared),yesyes)
+ tests += \
+   test-matherr \
+   test-matherr-2 \
++  test-signgam-compat \
+   # tests
+ tests-2.0 += \
+   test-matherr-2 \
 diff --git a/math/auto-libm-test-in b/math/auto-libm-test-in
-index ca670768a2..5c4d486af4 100644
+index ca670768..cd08fa5a 100644
 --- a/math/auto-libm-test-in
 +++ b/math/auto-libm-test-in
-@@ -9661,6 +9661,14 @@ sinh 0x2.c5d37700c6bb03a6c24b6c9b494cp+12
+@@ -5806,6 +5806,12 @@ erfc 0x1.a8f7bfbd15495p+4
+ # the next value generates larger error bounds on x86_64 (binary64)
+ erfc 0x1.3ffcbf39febb4p+0
+ 
++erfc 0x1.9d9af563b360dp+4
++erfc 0x1.9d9af563b360ep+4
++erfc 0x1.9da0115479bf1p+4
++erfc 0x1.9da8686f7a64cp+4
++erfc 0x1.9db1bb14cd932p+4
++
+ exp 0
+ exp -0
+ exp 1
+@@ -9661,6 +9667,14 @@ sinh 0x2.c5d37700c6bb03a6c24b6c9b494cp+12
  sinh 0x2.c5d37700c6bb03a6c24b6c9b494ep+12
  # the next value generates larger error bounds on x86_64 (binary64)
  sinh -0x1.633c62890fa14p+9
@@ -5179,8 +5440,361 @@ index ca670768a2..5c4d486af4 100644
  
  sinpi 0
  sinpi -0
+diff --git a/math/auto-libm-test-out-erfc b/math/auto-libm-test-out-erfc
+index c9572194..f5446560 100644
+--- a/math/auto-libm-test-out-erfc
++++ b/math/auto-libm-test-out-erfc
+@@ -4582,3 +4582,348 @@ erfc 0x1.3ffcbf39febb4p+0
+ = erfc tonearest ibm128 0x1.3ffcbf39febb4p+0 : 0x1.3bd962ebb773644beafd5d55b38p-4 : inexact-ok
+ = erfc towardzero ibm128 0x1.3ffcbf39febb4p+0 : 0x1.3bd962ebb773644beafd5d55b3p-4 : inexact-ok
+ = erfc upward ibm128 0x1.3ffcbf39febb4p+0 : 0x1.3bd962ebb773644beafd5d55b38p-4 : inexact-ok
++erfc 0x1.9d9af563b360dp+4
++= erfc downward binary32 0x1.9d9af6p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc tonearest binary32 0x1.9d9af6p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc towardzero binary32 0x1.9d9af6p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc upward binary32 0x1.9d9af6p+4 : 0x8p-152 : inexact-ok underflow errno-erange-ok
++= erfc downward binary64 0x1.9d9af6p+4 : 0x5.554acdc4d7374p-972 : inexact-ok
++= erfc tonearest binary64 0x1.9d9af6p+4 : 0x5.554acdc4d7374p-972 : inexact-ok
++= erfc towardzero binary64 0x1.9d9af6p+4 : 0x5.554acdc4d7374p-972 : inexact-ok
++= erfc upward binary64 0x1.9d9af6p+4 : 0x5.554acdc4d7378p-972 : inexact-ok
++= erfc downward intel96 0x1.9d9af6p+4 : 0x5.554acdc4d7375adp-972 : inexact-ok
++= erfc tonearest intel96 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad8p-972 : inexact-ok
++= erfc towardzero intel96 0x1.9d9af6p+4 : 0x5.554acdc4d7375adp-972 : inexact-ok
++= erfc upward intel96 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad8p-972 : inexact-ok
++= erfc downward m68k96 0x1.9d9af6p+4 : 0x5.554acdc4d7375adp-972 : inexact-ok
++= erfc tonearest m68k96 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad8p-972 : inexact-ok
++= erfc towardzero m68k96 0x1.9d9af6p+4 : 0x5.554acdc4d7375adp-972 : inexact-ok
++= erfc upward m68k96 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad8p-972 : inexact-ok
++= erfc downward binary128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f6528p-972 : inexact-ok
++= erfc tonearest binary128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f652cp-972 : inexact-ok
++= erfc towardzero binary128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f6528p-972 : inexact-ok
++= erfc upward binary128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f652cp-972 : inexact-ok
++= erfc downward ibm128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f64p-972 : inexact-ok underflow errno-erange-ok
++= erfc tonearest ibm128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f64p-972 : inexact-ok underflow errno-erange-ok
++= erfc towardzero ibm128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f64p-972 : inexact-ok underflow errno-erange-ok
++= erfc upward ibm128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f68p-972 : inexact-ok underflow errno-erange-ok
++= erfc downward binary32 0x1.9d9af4p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc tonearest binary32 0x1.9d9af4p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc towardzero binary32 0x1.9d9af4p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc upward binary32 0x1.9d9af4p+4 : 0x8p-152 : inexact-ok underflow errno-erange-ok
++= erfc downward binary64 0x1.9d9af4p+4 : 0x5.556d4c1c5174cp-972 : inexact-ok
++= erfc tonearest binary64 0x1.9d9af4p+4 : 0x5.556d4c1c5174cp-972 : inexact-ok
++= erfc towardzero binary64 0x1.9d9af4p+4 : 0x5.556d4c1c5174cp-972 : inexact-ok
++= erfc upward binary64 0x1.9d9af4p+4 : 0x5.556d4c1c5175p-972 : inexact-ok
++= erfc downward intel96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de38p-972 : inexact-ok
++= erfc tonearest intel96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de38p-972 : inexact-ok
++= erfc towardzero intel96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de38p-972 : inexact-ok
++= erfc upward intel96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de4p-972 : inexact-ok
++= erfc downward m68k96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de38p-972 : inexact-ok
++= erfc tonearest m68k96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de38p-972 : inexact-ok
++= erfc towardzero m68k96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de38p-972 : inexact-ok
++= erfc upward m68k96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de4p-972 : inexact-ok
++= erfc downward binary128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c867a9p-972 : inexact-ok
++= erfc tonearest binary128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c867a94p-972 : inexact-ok
++= erfc towardzero binary128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c867a9p-972 : inexact-ok
++= erfc upward binary128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c867a94p-972 : inexact-ok
++= erfc downward ibm128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c8678p-972 : inexact-ok underflow errno-erange-ok
++= erfc tonearest ibm128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c867cp-972 : inexact-ok underflow errno-erange-ok
++= erfc towardzero ibm128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c8678p-972 : inexact-ok underflow errno-erange-ok
++= erfc upward ibm128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c867cp-972 : inexact-ok underflow errno-erange-ok
++= erfc downward binary64 0x1.9d9af563b360dp+4 : 0x5.55555555558fp-972 : inexact-ok
++= erfc tonearest binary64 0x1.9d9af563b360dp+4 : 0x5.55555555558f4p-972 : inexact-ok
++= erfc towardzero binary64 0x1.9d9af563b360dp+4 : 0x5.55555555558fp-972 : inexact-ok
++= erfc upward binary64 0x1.9d9af563b360dp+4 : 0x5.55555555558f4p-972 : inexact-ok
++= erfc downward intel96 0x1.9d9af563b360dp+4 : 0x5.55555555558f24ap-972 : inexact-ok
++= erfc tonearest intel96 0x1.9d9af563b360dp+4 : 0x5.55555555558f24ap-972 : inexact-ok
++= erfc towardzero intel96 0x1.9d9af563b360dp+4 : 0x5.55555555558f24ap-972 : inexact-ok
++= erfc upward intel96 0x1.9d9af563b360dp+4 : 0x5.55555555558f24a8p-972 : inexact-ok
++= erfc downward m68k96 0x1.9d9af563b360dp+4 : 0x5.55555555558f24ap-972 : inexact-ok
++= erfc tonearest m68k96 0x1.9d9af563b360dp+4 : 0x5.55555555558f24ap-972 : inexact-ok
++= erfc towardzero m68k96 0x1.9d9af563b360dp+4 : 0x5.55555555558f24ap-972 : inexact-ok
++= erfc upward m68k96 0x1.9d9af563b360dp+4 : 0x5.55555555558f24a8p-972 : inexact-ok
++= erfc downward binary128 0x1.9d9af563b360dp+4 : 0x5.55555555558f24a0e234b1690ad8p-972 : inexact-ok
++= erfc tonearest binary128 0x1.9d9af563b360dp+4 : 0x5.55555555558f24a0e234b1690adcp-972 : inexact-ok
++= erfc towardzero binary128 0x1.9d9af563b360dp+4 : 0x5.55555555558f24a0e234b1690ad8p-972 : inexact-ok
++= erfc upward binary128 0x1.9d9af563b360dp+4 : 0x5.55555555558f24a0e234b1690adcp-972 : inexact-ok
++= erfc downward ibm128 0x1.9d9af563b360dp+4 : 0x5.55555555558f24a0e234b16908p-972 : inexact-ok underflow errno-erange-ok
++= erfc tonearest ibm128 0x1.9d9af563b360dp+4 : 0x5.55555555558f24a0e234b1690cp-972 : inexact-ok underflow errno-erange-ok
++= erfc towardzero ibm128 0x1.9d9af563b360dp+4 : 0x5.55555555558f24a0e234b16908p-972 : inexact-ok underflow errno-erange-ok
++= erfc upward ibm128 0x1.9d9af563b360dp+4 : 0x5.55555555558f24a0e234b1690cp-972 : inexact-ok underflow errno-erange-ok
++erfc 0x1.9d9af563b360ep+4
++= erfc downward binary32 0x1.9d9af6p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc tonearest binary32 0x1.9d9af6p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc towardzero binary32 0x1.9d9af6p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc upward binary32 0x1.9d9af6p+4 : 0x8p-152 : inexact-ok underflow errno-erange-ok
++= erfc downward binary64 0x1.9d9af6p+4 : 0x5.554acdc4d7374p-972 : inexact-ok
++= erfc tonearest binary64 0x1.9d9af6p+4 : 0x5.554acdc4d7374p-972 : inexact-ok
++= erfc towardzero binary64 0x1.9d9af6p+4 : 0x5.554acdc4d7374p-972 : inexact-ok
++= erfc upward binary64 0x1.9d9af6p+4 : 0x5.554acdc4d7378p-972 : inexact-ok
++= erfc downward intel96 0x1.9d9af6p+4 : 0x5.554acdc4d7375adp-972 : inexact-ok
++= erfc tonearest intel96 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad8p-972 : inexact-ok
++= erfc towardzero intel96 0x1.9d9af6p+4 : 0x5.554acdc4d7375adp-972 : inexact-ok
++= erfc upward intel96 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad8p-972 : inexact-ok
++= erfc downward m68k96 0x1.9d9af6p+4 : 0x5.554acdc4d7375adp-972 : inexact-ok
++= erfc tonearest m68k96 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad8p-972 : inexact-ok
++= erfc towardzero m68k96 0x1.9d9af6p+4 : 0x5.554acdc4d7375adp-972 : inexact-ok
++= erfc upward m68k96 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad8p-972 : inexact-ok
++= erfc downward binary128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f6528p-972 : inexact-ok
++= erfc tonearest binary128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f652cp-972 : inexact-ok
++= erfc towardzero binary128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f6528p-972 : inexact-ok
++= erfc upward binary128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f652cp-972 : inexact-ok
++= erfc downward ibm128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f64p-972 : inexact-ok underflow errno-erange-ok
++= erfc tonearest ibm128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f64p-972 : inexact-ok underflow errno-erange-ok
++= erfc towardzero ibm128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f64p-972 : inexact-ok underflow errno-erange-ok
++= erfc upward ibm128 0x1.9d9af6p+4 : 0x5.554acdc4d7375ad57add953f68p-972 : inexact-ok underflow errno-erange-ok
++= erfc downward binary32 0x1.9d9af4p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc tonearest binary32 0x1.9d9af4p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc towardzero binary32 0x1.9d9af4p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc upward binary32 0x1.9d9af4p+4 : 0x8p-152 : inexact-ok underflow errno-erange-ok
++= erfc downward binary64 0x1.9d9af4p+4 : 0x5.556d4c1c5174cp-972 : inexact-ok
++= erfc tonearest binary64 0x1.9d9af4p+4 : 0x5.556d4c1c5174cp-972 : inexact-ok
++= erfc towardzero binary64 0x1.9d9af4p+4 : 0x5.556d4c1c5174cp-972 : inexact-ok
++= erfc upward binary64 0x1.9d9af4p+4 : 0x5.556d4c1c5175p-972 : inexact-ok
++= erfc downward intel96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de38p-972 : inexact-ok
++= erfc tonearest intel96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de38p-972 : inexact-ok
++= erfc towardzero intel96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de38p-972 : inexact-ok
++= erfc upward intel96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de4p-972 : inexact-ok
++= erfc downward m68k96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de38p-972 : inexact-ok
++= erfc tonearest m68k96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de38p-972 : inexact-ok
++= erfc towardzero m68k96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de38p-972 : inexact-ok
++= erfc upward m68k96 0x1.9d9af4p+4 : 0x5.556d4c1c5174de4p-972 : inexact-ok
++= erfc downward binary128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c867a9p-972 : inexact-ok
++= erfc tonearest binary128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c867a94p-972 : inexact-ok
++= erfc towardzero binary128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c867a9p-972 : inexact-ok
++= erfc upward binary128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c867a94p-972 : inexact-ok
++= erfc downward ibm128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c8678p-972 : inexact-ok underflow errno-erange-ok
++= erfc tonearest ibm128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c867cp-972 : inexact-ok underflow errno-erange-ok
++= erfc towardzero ibm128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c8678p-972 : inexact-ok underflow errno-erange-ok
++= erfc upward ibm128 0x1.9d9af4p+4 : 0x5.556d4c1c5174de3bf8ae6c867cp-972 : inexact-ok underflow errno-erange-ok
++= erfc downward binary64 0x1.9d9af563b360ep+4 : 0x5.55555555547bp-972 : inexact-ok
++= erfc tonearest binary64 0x1.9d9af563b360ep+4 : 0x5.55555555547b4p-972 : inexact-ok
++= erfc towardzero binary64 0x1.9d9af563b360ep+4 : 0x5.55555555547bp-972 : inexact-ok
++= erfc upward binary64 0x1.9d9af563b360ep+4 : 0x5.55555555547b4p-972 : inexact-ok
++= erfc downward intel96 0x1.9d9af563b360ep+4 : 0x5.55555555547b334p-972 : inexact-ok
++= erfc tonearest intel96 0x1.9d9af563b360ep+4 : 0x5.55555555547b334p-972 : inexact-ok
++= erfc towardzero intel96 0x1.9d9af563b360ep+4 : 0x5.55555555547b334p-972 : inexact-ok
++= erfc upward intel96 0x1.9d9af563b360ep+4 : 0x5.55555555547b3348p-972 : inexact-ok
++= erfc downward m68k96 0x1.9d9af563b360ep+4 : 0x5.55555555547b334p-972 : inexact-ok
++= erfc tonearest m68k96 0x1.9d9af563b360ep+4 : 0x5.55555555547b334p-972 : inexact-ok
++= erfc towardzero m68k96 0x1.9d9af563b360ep+4 : 0x5.55555555547b334p-972 : inexact-ok
++= erfc upward m68k96 0x1.9d9af563b360ep+4 : 0x5.55555555547b3348p-972 : inexact-ok
++= erfc downward binary128 0x1.9d9af563b360ep+4 : 0x5.55555555547b33405552c2392f8p-972 : inexact-ok
++= erfc tonearest binary128 0x1.9d9af563b360ep+4 : 0x5.55555555547b33405552c2392f84p-972 : inexact-ok
++= erfc towardzero binary128 0x1.9d9af563b360ep+4 : 0x5.55555555547b33405552c2392f8p-972 : inexact-ok
++= erfc upward binary128 0x1.9d9af563b360ep+4 : 0x5.55555555547b33405552c2392f84p-972 : inexact-ok
++= erfc downward ibm128 0x1.9d9af563b360ep+4 : 0x5.55555555547b33405552c2392cp-972 : inexact-ok underflow errno-erange-ok
++= erfc tonearest ibm128 0x1.9d9af563b360ep+4 : 0x5.55555555547b33405552c2393p-972 : inexact-ok underflow errno-erange-ok
++= erfc towardzero ibm128 0x1.9d9af563b360ep+4 : 0x5.55555555547b33405552c2392cp-972 : inexact-ok underflow errno-erange-ok
++= erfc upward ibm128 0x1.9d9af563b360ep+4 : 0x5.55555555547b33405552c2393p-972 : inexact-ok underflow errno-erange-ok
++erfc 0x1.9da0115479bf1p+4
++= erfc downward binary32 0x1.9da012p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc tonearest binary32 0x1.9da012p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc towardzero binary32 0x1.9da012p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc upward binary32 0x1.9da012p+4 : 0x8p-152 : inexact-ok underflow errno-erange-ok
++= erfc downward binary64 0x1.9da012p+4 : 0x4.fff52a9d596d4p-972 : inexact-ok
++= erfc tonearest binary64 0x1.9da012p+4 : 0x4.fff52a9d596d4p-972 : inexact-ok
++= erfc towardzero binary64 0x1.9da012p+4 : 0x4.fff52a9d596d4p-972 : inexact-ok
++= erfc upward binary64 0x1.9da012p+4 : 0x4.fff52a9d596d8p-972 : inexact-ok
++= erfc downward intel96 0x1.9da012p+4 : 0x4.fff52a9d596d4158p-972 : inexact-ok
++= erfc tonearest intel96 0x1.9da012p+4 : 0x4.fff52a9d596d4158p-972 : inexact-ok
++= erfc towardzero intel96 0x1.9da012p+4 : 0x4.fff52a9d596d4158p-972 : inexact-ok
++= erfc upward intel96 0x1.9da012p+4 : 0x4.fff52a9d596d416p-972 : inexact-ok
++= erfc downward m68k96 0x1.9da012p+4 : 0x4.fff52a9d596d4158p-972 : inexact-ok
++= erfc tonearest m68k96 0x1.9da012p+4 : 0x4.fff52a9d596d4158p-972 : inexact-ok
++= erfc towardzero m68k96 0x1.9da012p+4 : 0x4.fff52a9d596d4158p-972 : inexact-ok
++= erfc upward m68k96 0x1.9da012p+4 : 0x4.fff52a9d596d416p-972 : inexact-ok
++= erfc downward binary128 0x1.9da012p+4 : 0x4.fff52a9d596d415bd166f6b0936p-972 : inexact-ok
++= erfc tonearest binary128 0x1.9da012p+4 : 0x4.fff52a9d596d415bd166f6b0936p-972 : inexact-ok
++= erfc towardzero binary128 0x1.9da012p+4 : 0x4.fff52a9d596d415bd166f6b0936p-972 : inexact-ok
++= erfc upward binary128 0x1.9da012p+4 : 0x4.fff52a9d596d415bd166f6b09364p-972 : inexact-ok
++= erfc downward ibm128 0x1.9da012p+4 : 0x4.fff52a9d596d415bd166f6b09p-972 : inexact-ok underflow errno-erange-ok
++= erfc tonearest ibm128 0x1.9da012p+4 : 0x4.fff52a9d596d415bd166f6b094p-972 : inexact-ok underflow errno-erange-ok
++= erfc towardzero ibm128 0x1.9da012p+4 : 0x4.fff52a9d596d415bd166f6b09p-972 : inexact-ok underflow errno-erange-ok
++= erfc upward ibm128 0x1.9da012p+4 : 0x4.fff52a9d596d415bd166f6b094p-972 : inexact-ok underflow errno-erange-ok
++= erfc downward binary32 0x1.9da01p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc tonearest binary32 0x1.9da01p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc towardzero binary32 0x1.9da01p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc upward binary32 0x1.9da01p+4 : 0x8p-152 : inexact-ok underflow errno-erange-ok
++= erfc downward binary64 0x1.9da01p+4 : 0x5.0015816f414b8p-972 : inexact-ok
++= erfc tonearest binary64 0x1.9da01p+4 : 0x5.0015816f414bcp-972 : inexact-ok
++= erfc towardzero binary64 0x1.9da01p+4 : 0x5.0015816f414b8p-972 : inexact-ok
++= erfc upward binary64 0x1.9da01p+4 : 0x5.0015816f414bcp-972 : inexact-ok
++= erfc downward intel96 0x1.9da01p+4 : 0x5.0015816f414bb7dp-972 : inexact-ok
++= erfc tonearest intel96 0x1.9da01p+4 : 0x5.0015816f414bb7d8p-972 : inexact-ok
++= erfc towardzero intel96 0x1.9da01p+4 : 0x5.0015816f414bb7dp-972 : inexact-ok
++= erfc upward intel96 0x1.9da01p+4 : 0x5.0015816f414bb7d8p-972 : inexact-ok
++= erfc downward m68k96 0x1.9da01p+4 : 0x5.0015816f414bb7dp-972 : inexact-ok
++= erfc tonearest m68k96 0x1.9da01p+4 : 0x5.0015816f414bb7d8p-972 : inexact-ok
++= erfc towardzero m68k96 0x1.9da01p+4 : 0x5.0015816f414bb7dp-972 : inexact-ok
++= erfc upward m68k96 0x1.9da01p+4 : 0x5.0015816f414bb7d8p-972 : inexact-ok
++= erfc downward binary128 0x1.9da01p+4 : 0x5.0015816f414bb7d55122b6a4868cp-972 : inexact-ok
++= erfc tonearest binary128 0x1.9da01p+4 : 0x5.0015816f414bb7d55122b6a4869p-972 : inexact-ok
++= erfc towardzero binary128 0x1.9da01p+4 : 0x5.0015816f414bb7d55122b6a4868cp-972 : inexact-ok
++= erfc upward binary128 0x1.9da01p+4 : 0x5.0015816f414bb7d55122b6a4869p-972 : inexact-ok
++= erfc downward ibm128 0x1.9da01p+4 : 0x5.0015816f414bb7d55122b6a484p-972 : inexact-ok underflow errno-erange-ok
++= erfc tonearest ibm128 0x1.9da01p+4 : 0x5.0015816f414bb7d55122b6a488p-972 : inexact-ok underflow errno-erange-ok
++= erfc towardzero ibm128 0x1.9da01p+4 : 0x5.0015816f414bb7d55122b6a484p-972 : inexact-ok underflow errno-erange-ok
++= erfc upward ibm128 0x1.9da01p+4 : 0x5.0015816f414bb7d55122b6a488p-972 : inexact-ok underflow errno-erange-ok
++= erfc downward binary64 0x1.9da0115479bf1p+4 : 0x4.ffffffffff778p-972 : inexact-ok
++= erfc tonearest binary64 0x1.9da0115479bf1p+4 : 0x4.ffffffffff778p-972 : inexact-ok
++= erfc towardzero binary64 0x1.9da0115479bf1p+4 : 0x4.ffffffffff778p-972 : inexact-ok
++= erfc upward binary64 0x1.9da0115479bf1p+4 : 0x4.ffffffffff77cp-972 : inexact-ok
++= erfc downward intel96 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796c8p-972 : inexact-ok
++= erfc tonearest intel96 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796c8p-972 : inexact-ok
++= erfc towardzero intel96 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796c8p-972 : inexact-ok
++= erfc upward intel96 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796dp-972 : inexact-ok
++= erfc downward m68k96 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796c8p-972 : inexact-ok
++= erfc tonearest m68k96 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796c8p-972 : inexact-ok
++= erfc towardzero m68k96 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796c8p-972 : inexact-ok
++= erfc upward m68k96 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796dp-972 : inexact-ok
++= erfc downward binary128 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796c896451ccc183p-972 : inexact-ok
++= erfc tonearest binary128 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796c896451ccc1834p-972 : inexact-ok
++= erfc towardzero binary128 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796c896451ccc183p-972 : inexact-ok
++= erfc upward binary128 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796c896451ccc1834p-972 : inexact-ok
++= erfc downward ibm128 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796c896451ccc18p-972 : inexact-ok underflow errno-erange-ok
++= erfc tonearest ibm128 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796c896451ccc18p-972 : inexact-ok underflow errno-erange-ok
++= erfc towardzero ibm128 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796c896451ccc18p-972 : inexact-ok underflow errno-erange-ok
++= erfc upward ibm128 0x1.9da0115479bf1p+4 : 0x4.ffffffffff7796c896451ccc1cp-972 : inexact-ok underflow errno-erange-ok
++erfc 0x1.9da8686f7a64cp+4
++= erfc downward binary32 0x1.9da86ap+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc tonearest binary32 0x1.9da86ap+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc towardzero binary32 0x1.9da86ap+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc upward binary32 0x1.9da86ap+4 : 0x8p-152 : inexact-ok underflow errno-erange-ok
++= erfc downward binary64 0x1.9da86ap+4 : 0x4.7fe93b3893c5p-972 : inexact-ok
++= erfc tonearest binary64 0x1.9da86ap+4 : 0x4.7fe93b3893c54p-972 : inexact-ok
++= erfc towardzero binary64 0x1.9da86ap+4 : 0x4.7fe93b3893c5p-972 : inexact-ok
++= erfc upward binary64 0x1.9da86ap+4 : 0x4.7fe93b3893c54p-972 : inexact-ok
++= erfc downward intel96 0x1.9da86ap+4 : 0x4.7fe93b3893c53cap-972 : inexact-ok
++= erfc tonearest intel96 0x1.9da86ap+4 : 0x4.7fe93b3893c53ca8p-972 : inexact-ok
++= erfc towardzero intel96 0x1.9da86ap+4 : 0x4.7fe93b3893c53cap-972 : inexact-ok
++= erfc upward intel96 0x1.9da86ap+4 : 0x4.7fe93b3893c53ca8p-972 : inexact-ok
++= erfc downward m68k96 0x1.9da86ap+4 : 0x4.7fe93b3893c53cap-972 : inexact-ok
++= erfc tonearest m68k96 0x1.9da86ap+4 : 0x4.7fe93b3893c53ca8p-972 : inexact-ok
++= erfc towardzero m68k96 0x1.9da86ap+4 : 0x4.7fe93b3893c53cap-972 : inexact-ok
++= erfc upward m68k96 0x1.9da86ap+4 : 0x4.7fe93b3893c53ca8p-972 : inexact-ok
++= erfc downward binary128 0x1.9da86ap+4 : 0x4.7fe93b3893c53ca77dc7c347f5b4p-972 : inexact-ok
++= erfc tonearest binary128 0x1.9da86ap+4 : 0x4.7fe93b3893c53ca77dc7c347f5b8p-972 : inexact-ok
++= erfc towardzero binary128 0x1.9da86ap+4 : 0x4.7fe93b3893c53ca77dc7c347f5b4p-972 : inexact-ok
++= erfc upward binary128 0x1.9da86ap+4 : 0x4.7fe93b3893c53ca77dc7c347f5b8p-972 : inexact-ok
++= erfc downward ibm128 0x1.9da86ap+4 : 0x4.7fe93b3893c53ca77dc7c347f4p-972 : inexact-ok underflow errno-erange-ok
++= erfc tonearest ibm128 0x1.9da86ap+4 : 0x4.7fe93b3893c53ca77dc7c347f4p-972 : inexact-ok underflow errno-erange-ok
++= erfc towardzero ibm128 0x1.9da86ap+4 : 0x4.7fe93b3893c53ca77dc7c347f4p-972 : inexact-ok underflow errno-erange-ok
++= erfc upward ibm128 0x1.9da86ap+4 : 0x4.7fe93b3893c53ca77dc7c347f8p-972 : inexact-ok underflow errno-erange-ok
++= erfc downward binary32 0x1.9da868p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc tonearest binary32 0x1.9da868p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc towardzero binary32 0x1.9da868p+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc upward binary32 0x1.9da868p+4 : 0x8p-152 : inexact-ok underflow errno-erange-ok
++= erfc downward binary64 0x1.9da868p+4 : 0x4.8006566a9131p-972 : inexact-ok
++= erfc tonearest binary64 0x1.9da868p+4 : 0x4.8006566a9131p-972 : inexact-ok
++= erfc towardzero binary64 0x1.9da868p+4 : 0x4.8006566a9131p-972 : inexact-ok
++= erfc upward binary64 0x1.9da868p+4 : 0x4.8006566a91314p-972 : inexact-ok
++= erfc downward intel96 0x1.9da868p+4 : 0x4.8006566a91311aa8p-972 : inexact-ok
++= erfc tonearest intel96 0x1.9da868p+4 : 0x4.8006566a91311abp-972 : inexact-ok
++= erfc towardzero intel96 0x1.9da868p+4 : 0x4.8006566a91311aa8p-972 : inexact-ok
++= erfc upward intel96 0x1.9da868p+4 : 0x4.8006566a91311abp-972 : inexact-ok
++= erfc downward m68k96 0x1.9da868p+4 : 0x4.8006566a91311aa8p-972 : inexact-ok
++= erfc tonearest m68k96 0x1.9da868p+4 : 0x4.8006566a91311abp-972 : inexact-ok
++= erfc towardzero m68k96 0x1.9da868p+4 : 0x4.8006566a91311aa8p-972 : inexact-ok
++= erfc upward m68k96 0x1.9da868p+4 : 0x4.8006566a91311abp-972 : inexact-ok
++= erfc downward binary128 0x1.9da868p+4 : 0x4.8006566a91311aae4d79245ddd18p-972 : inexact-ok
++= erfc tonearest binary128 0x1.9da868p+4 : 0x4.8006566a91311aae4d79245ddd18p-972 : inexact-ok
++= erfc towardzero binary128 0x1.9da868p+4 : 0x4.8006566a91311aae4d79245ddd18p-972 : inexact-ok
++= erfc upward binary128 0x1.9da868p+4 : 0x4.8006566a91311aae4d79245ddd1cp-972 : inexact-ok
++= erfc downward ibm128 0x1.9da868p+4 : 0x4.8006566a91311aae4d79245ddcp-972 : inexact-ok underflow errno-erange-ok
++= erfc tonearest ibm128 0x1.9da868p+4 : 0x4.8006566a91311aae4d79245ddcp-972 : inexact-ok underflow errno-erange-ok
++= erfc towardzero ibm128 0x1.9da868p+4 : 0x4.8006566a91311aae4d79245ddcp-972 : inexact-ok underflow errno-erange-ok
++= erfc upward ibm128 0x1.9da868p+4 : 0x4.8006566a91311aae4d79245dep-972 : inexact-ok underflow errno-erange-ok
++= erfc downward binary64 0x1.9da8686f7a64cp+4 : 0x4.80000000002a4p-972 : inexact-ok
++= erfc tonearest binary64 0x1.9da8686f7a64cp+4 : 0x4.80000000002a4p-972 : inexact-ok
++= erfc towardzero binary64 0x1.9da8686f7a64cp+4 : 0x4.80000000002a4p-972 : inexact-ok
++= erfc upward binary64 0x1.9da8686f7a64cp+4 : 0x4.80000000002a8p-972 : inexact-ok
++= erfc downward intel96 0x1.9da8686f7a64cp+4 : 0x4.80000000002a426p-972 : inexact-ok
++= erfc tonearest intel96 0x1.9da8686f7a64cp+4 : 0x4.80000000002a426p-972 : inexact-ok
++= erfc towardzero intel96 0x1.9da8686f7a64cp+4 : 0x4.80000000002a426p-972 : inexact-ok
++= erfc upward intel96 0x1.9da8686f7a64cp+4 : 0x4.80000000002a4268p-972 : inexact-ok
++= erfc downward m68k96 0x1.9da8686f7a64cp+4 : 0x4.80000000002a426p-972 : inexact-ok
++= erfc tonearest m68k96 0x1.9da8686f7a64cp+4 : 0x4.80000000002a426p-972 : inexact-ok
++= erfc towardzero m68k96 0x1.9da8686f7a64cp+4 : 0x4.80000000002a426p-972 : inexact-ok
++= erfc upward m68k96 0x1.9da8686f7a64cp+4 : 0x4.80000000002a4268p-972 : inexact-ok
++= erfc downward binary128 0x1.9da8686f7a64cp+4 : 0x4.80000000002a42601defb00b84bp-972 : inexact-ok
++= erfc tonearest binary128 0x1.9da8686f7a64cp+4 : 0x4.80000000002a42601defb00b84b4p-972 : inexact-ok
++= erfc towardzero binary128 0x1.9da8686f7a64cp+4 : 0x4.80000000002a42601defb00b84bp-972 : inexact-ok
++= erfc upward binary128 0x1.9da8686f7a64cp+4 : 0x4.80000000002a42601defb00b84b4p-972 : inexact-ok
++= erfc downward ibm128 0x1.9da8686f7a64cp+4 : 0x4.80000000002a42601defb00b84p-972 : inexact-ok underflow errno-erange-ok
++= erfc tonearest ibm128 0x1.9da8686f7a64cp+4 : 0x4.80000000002a42601defb00b84p-972 : inexact-ok underflow errno-erange-ok
++= erfc towardzero ibm128 0x1.9da8686f7a64cp+4 : 0x4.80000000002a42601defb00b84p-972 : inexact-ok underflow errno-erange-ok
++= erfc upward ibm128 0x1.9da8686f7a64cp+4 : 0x4.80000000002a42601defb00b88p-972 : inexact-ok underflow errno-erange-ok
++erfc 0x1.9db1bb14cd932p+4
++= erfc downward binary32 0x1.9db1bcp+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc tonearest binary32 0x1.9db1bcp+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc towardzero binary32 0x1.9db1bcp+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc upward binary32 0x1.9db1bcp+4 : 0x8p-152 : inexact-ok underflow errno-erange-ok
++= erfc downward binary64 0x1.9db1bcp+4 : 0x3.fff41e2f38984p-972 : inexact-ok
++= erfc tonearest binary64 0x1.9db1bcp+4 : 0x3.fff41e2f38986p-972 : inexact-ok
++= erfc towardzero binary64 0x1.9db1bcp+4 : 0x3.fff41e2f38984p-972 : inexact-ok
++= erfc upward binary64 0x1.9db1bcp+4 : 0x3.fff41e2f38986p-972 : inexact-ok
++= erfc downward intel96 0x1.9db1bcp+4 : 0x3.fff41e2f389858e8p-972 : inexact-ok
++= erfc tonearest intel96 0x1.9db1bcp+4 : 0x3.fff41e2f389858e8p-972 : inexact-ok
++= erfc towardzero intel96 0x1.9db1bcp+4 : 0x3.fff41e2f389858e8p-972 : inexact-ok
++= erfc upward intel96 0x1.9db1bcp+4 : 0x3.fff41e2f389858ecp-972 : inexact-ok
++= erfc downward m68k96 0x1.9db1bcp+4 : 0x3.fff41e2f389858e8p-972 : inexact-ok
++= erfc tonearest m68k96 0x1.9db1bcp+4 : 0x3.fff41e2f389858e8p-972 : inexact-ok
++= erfc towardzero m68k96 0x1.9db1bcp+4 : 0x3.fff41e2f389858e8p-972 : inexact-ok
++= erfc upward m68k96 0x1.9db1bcp+4 : 0x3.fff41e2f389858ecp-972 : inexact-ok
++= erfc downward binary128 0x1.9db1bcp+4 : 0x3.fff41e2f389858e964839947ada8p-972 : inexact-ok
++= erfc tonearest binary128 0x1.9db1bcp+4 : 0x3.fff41e2f389858e964839947ada8p-972 : inexact-ok
++= erfc towardzero binary128 0x1.9db1bcp+4 : 0x3.fff41e2f389858e964839947ada8p-972 : inexact-ok
++= erfc upward binary128 0x1.9db1bcp+4 : 0x3.fff41e2f389858e964839947adaap-972 : inexact-ok
++= erfc downward ibm128 0x1.9db1bcp+4 : 0x3.fff41e2f389858e964839947acp-972 : inexact-ok underflow errno-erange-ok
++= erfc tonearest ibm128 0x1.9db1bcp+4 : 0x3.fff41e2f389858e964839947acp-972 : inexact-ok underflow errno-erange-ok
++= erfc towardzero ibm128 0x1.9db1bcp+4 : 0x3.fff41e2f389858e964839947acp-972 : inexact-ok underflow errno-erange-ok
++= erfc upward ibm128 0x1.9db1bcp+4 : 0x3.fff41e2f389858e964839947bp-972 : inexact-ok underflow errno-erange-ok
++= erfc downward binary32 0x1.9db1bap+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc tonearest binary32 0x1.9db1bap+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc towardzero binary32 0x1.9db1bap+4 : 0x0p+0 : inexact-ok underflow errno-erange
++= erfc upward binary32 0x1.9db1bap+4 : 0x8p-152 : inexact-ok underflow errno-erange-ok
++= erfc downward binary64 0x1.9db1bap+4 : 0x4.000dfe432dc68p-972 : inexact-ok
++= erfc tonearest binary64 0x1.9db1bap+4 : 0x4.000dfe432dc6cp-972 : inexact-ok
++= erfc towardzero binary64 0x1.9db1bap+4 : 0x4.000dfe432dc68p-972 : inexact-ok
++= erfc upward binary64 0x1.9db1bap+4 : 0x4.000dfe432dc6cp-972 : inexact-ok
++= erfc downward intel96 0x1.9db1bap+4 : 0x4.000dfe432dc6aed8p-972 : inexact-ok
++= erfc tonearest intel96 0x1.9db1bap+4 : 0x4.000dfe432dc6aed8p-972 : inexact-ok
++= erfc towardzero intel96 0x1.9db1bap+4 : 0x4.000dfe432dc6aed8p-972 : inexact-ok
++= erfc upward intel96 0x1.9db1bap+4 : 0x4.000dfe432dc6aeep-972 : inexact-ok
++= erfc downward m68k96 0x1.9db1bap+4 : 0x4.000dfe432dc6aed8p-972 : inexact-ok
++= erfc tonearest m68k96 0x1.9db1bap+4 : 0x4.000dfe432dc6aed8p-972 : inexact-ok
++= erfc towardzero m68k96 0x1.9db1bap+4 : 0x4.000dfe432dc6aed8p-972 : inexact-ok
++= erfc upward m68k96 0x1.9db1bap+4 : 0x4.000dfe432dc6aeep-972 : inexact-ok
++= erfc downward binary128 0x1.9db1bap+4 : 0x4.000dfe432dc6aed9fa439707c47p-972 : inexact-ok
++= erfc tonearest binary128 0x1.9db1bap+4 : 0x4.000dfe432dc6aed9fa439707c474p-972 : inexact-ok
++= erfc towardzero binary128 0x1.9db1bap+4 : 0x4.000dfe432dc6aed9fa439707c47p-972 : inexact-ok
++= erfc upward binary128 0x1.9db1bap+4 : 0x4.000dfe432dc6aed9fa439707c474p-972 : inexact-ok
++= erfc downward ibm128 0x1.9db1bap+4 : 0x4.000dfe432dc6aed9fa439707c4p-972 : inexact-ok underflow errno-erange-ok
++= erfc tonearest ibm128 0x1.9db1bap+4 : 0x4.000dfe432dc6aed9fa439707c4p-972 : inexact-ok underflow errno-erange-ok
++= erfc towardzero ibm128 0x1.9db1bap+4 : 0x4.000dfe432dc6aed9fa439707c4p-972 : inexact-ok underflow errno-erange-ok
++= erfc upward ibm128 0x1.9db1bap+4 : 0x4.000dfe432dc6aed9fa439707c8p-972 : inexact-ok underflow errno-erange-ok
++= erfc downward binary64 0x1.9db1bb14cd932p+4 : 0x4.000000ffff488p-972 : inexact-ok
++= erfc tonearest binary64 0x1.9db1bb14cd932p+4 : 0x4.000000ffff488p-972 : inexact-ok
++= erfc towardzero binary64 0x1.9db1bb14cd932p+4 : 0x4.000000ffff488p-972 : inexact-ok
++= erfc upward binary64 0x1.9db1bb14cd932p+4 : 0x4.000000ffff48cp-972 : inexact-ok
++= erfc downward intel96 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882bp-972 : inexact-ok
++= erfc tonearest intel96 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882b8p-972 : inexact-ok
++= erfc towardzero intel96 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882bp-972 : inexact-ok
++= erfc upward intel96 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882b8p-972 : inexact-ok
++= erfc downward m68k96 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882bp-972 : inexact-ok
++= erfc tonearest m68k96 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882b8p-972 : inexact-ok
++= erfc towardzero m68k96 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882bp-972 : inexact-ok
++= erfc upward m68k96 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882b8p-972 : inexact-ok
++= erfc downward binary128 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882b5afc53be1a1f8p-972 : inexact-ok
++= erfc tonearest binary128 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882b5afc53be1a1f8p-972 : inexact-ok
++= erfc towardzero binary128 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882b5afc53be1a1f8p-972 : inexact-ok
++= erfc upward binary128 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882b5afc53be1a1fcp-972 : inexact-ok
++= erfc downward ibm128 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882b5afc53be1ap-972 : inexact-ok underflow errno-erange-ok
++= erfc tonearest ibm128 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882b5afc53be1ap-972 : inexact-ok underflow errno-erange-ok
++= erfc towardzero ibm128 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882b5afc53be1ap-972 : inexact-ok underflow errno-erange-ok
++= erfc upward ibm128 0x1.9db1bb14cd932p+4 : 0x4.000000ffff4882b5afc53be1a4p-972 : inexact-ok underflow errno-erange-ok
 diff --git a/math/auto-libm-test-out-sinh b/math/auto-libm-test-out-sinh
-index f96252b91c..91ab5c19fa 100644
+index f96252b9..91ab5c19 100644
 --- a/math/auto-libm-test-out-sinh
 +++ b/math/auto-libm-test-out-sinh
 @@ -6466,3 +6466,555 @@ sinh -0x1.633c62890fa14p+9
@@ -5739,8 +6353,71 @@ index f96252b91c..91ab5c19fa 100644
 += sinh tonearest ibm128 -0x1.92a5c27afbe82p+4 : -0x9.e40fcd1239298000000000002p+32 : inexact-ok
 += sinh towardzero ibm128 -0x1.92a5c27afbe82p+4 : -0x9.e40fcd1239298000000000002p+32 : inexact-ok
 += sinh upward ibm128 -0x1.92a5c27afbe82p+4 : -0x9.e40fcd1239298000000000002p+32 : inexact-ok
+diff --git a/math/lgamma-compat.h b/math/lgamma-compat.h
+index e5481275..4e880fb2 100644
+--- a/math/lgamma-compat.h
++++ b/math/lgamma-compat.h
+@@ -70,7 +70,7 @@
+   ({							\
+     TYPE lgamma_tmp;					\
+     int local_signgam;					\
+-    if (USE_AS_COMPAT)					\
++    if (USE_AS_COMPAT == 1)				\
+       {							\
+ 	lgamma_tmp = FUNC ((ARG), &local_signgam);	\
+ 	if (_LIB_VERSION != _ISOC_)			\
+diff --git a/math/test-signgam-compat.c b/math/test-signgam-compat.c
+new file mode 100644
+index 00000000..749c715d
+--- /dev/null
++++ b/math/test-signgam-compat.c
+@@ -0,0 +1,44 @@
++/* Test that lgammaf@GLIBC_2.23 does not set signgam (BZ 35053).
++   Copyright (C) 2026 Free Software Foundation, Inc.
++   This file is part of the GNU C Library.
++
++   The GNU C Library is free software; you can redistribute it and/or
++   modify it under the terms of the GNU Lesser General Public
++   License as published by the Free Software Foundation; either
++   version 2.1 of the License, or (at your option) any later version.
++
++   The GNU C Library is distributed in the hope that it will be useful,
++   but WITHOUT ANY WARRANTY; without even the implied warranty of
++   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++   Lesser General Public License for more details.
++
++   You should have received a copy of the GNU Lesser General Public
++   License along with the GNU C Library; if not, see
++   <https://www.gnu.org/licenses/>.  */
++
++#include <shlib-compat.h>
++#include <support/check.h>
++
++float lgammaf (float);
++compat_symbol_reference (libm, lgammaf, lgammaf, GLIBC_2_23);
++
++int signgam = 123;
++
++static void
++check (float x, float expected)
++{
++  volatile float vx = x;
++  volatile float y = lgammaf (vx);
++  TEST_VERIFY (y == expected);
++  TEST_COMPARE (signgam, 123);
++}
++
++static int
++do_test (void)
++{
++  check (0.5f, 0x1.250d04p-1f);
++  check (-0.5f, 0x1.43f89ap+0f);
++  return 0;
++}
++
++#include <support/test-driver.c>
 diff --git a/misc/tsearch.c b/misc/tsearch.c
-index 9b2eb34b25..e517dfa712 100644
+index 9b2eb34b..e517dfa7 100644
 --- a/misc/tsearch.c
 +++ b/misc/tsearch.c
 @@ -85,6 +85,7 @@
@@ -5817,8 +6494,20 @@ index 9b2eb34b25..e517dfa712 100644
  		  nodestack[sp++] = pp = RIGHTPTR(q);
  		  q = LEFT(p);
  		}
+diff --git a/nptl/Makefile b/nptl/Makefile
+index 97a0fb7f..1481517e 100644
+--- a/nptl/Makefile
++++ b/nptl/Makefile
+@@ -326,6 +326,7 @@ tests = \
+   tst-pthread_exit-nothreads-static \
+   tst-pthread_gettid_np \
+   tst-robust-fork \
++  tst-robust-trylock-notrecoverable \
+   tst-robustpi1 \
+   tst-robustpi2 \
+   tst-robustpi3 \
 diff --git a/nptl/cancellation.c b/nptl/cancellation.c
-index 4368cb7231..63f09840ff 100644
+index 4368cb72..63f09840 100644
 --- a/nptl/cancellation.c
 +++ b/nptl/cancellation.c
 @@ -19,66 +19,6 @@
@@ -5889,7 +6578,7 @@ index 4368cb7231..63f09840ff 100644
     cancellation.  */
  _Noreturn void
 diff --git a/nptl/futex-internal.c b/nptl/futex-internal.c
-index fc6b11c8ad..07f1462abe 100644
+index fc6b11c8..07f1462a 100644
 --- a/nptl/futex-internal.c
 +++ b/nptl/futex-internal.c
 @@ -17,7 +17,7 @@
@@ -5901,8 +6590,21 @@ index fc6b11c8ad..07f1462abe 100644
  #include <time.h>
  #include <futex-internal.h>
  #include <kernel-features.h>
+diff --git a/nptl/pthread_mutex_trylock.c b/nptl/pthread_mutex_trylock.c
+index 236b3228..e289cfc4 100644
+--- a/nptl/pthread_mutex_trylock.c
++++ b/nptl/pthread_mutex_trylock.c
+@@ -170,7 +170,7 @@ ___pthread_mutex_trylock (pthread_mutex_t *mutex)
+ 	    {
+ 	      /* This mutex is now not recoverable.  */
+ 	      mutex->__data.__count = 0;
+-	      if (oldval == id)
++	      if (oldval == 0)
+ 		lll_unlock (mutex->__data.__lock,
+ 			    PTHREAD_ROBUST_MUTEX_PSHARED (mutex));
+ 	      /* FIXME This violates the mutex destruction requirements.  See
 diff --git a/nptl/sem_waitcommon.c b/nptl/sem_waitcommon.c
-index b0cbe5cebf..82c686f020 100644
+index b0cbe5ce..82c686f0 100644
 --- a/nptl/sem_waitcommon.c
 +++ b/nptl/sem_waitcommon.c
 @@ -18,7 +18,7 @@
@@ -5914,8 +6616,122 @@ index b0cbe5cebf..82c686f020 100644
  #include <futex-internal.h>
  #include <internaltypes.h>
  #include <semaphore.h>
+diff --git a/nptl/tst-robust-trylock-notrecoverable.c b/nptl/tst-robust-trylock-notrecoverable.c
+new file mode 100644
+index 00000000..efc2e780
+--- /dev/null
++++ b/nptl/tst-robust-trylock-notrecoverable.c
+@@ -0,0 +1,108 @@
++/* Test that pthread_mutex_trylock releases an unrecoverable robust mutex.
++   Copyright The GNU Toolchain Authors.
++   This file is part of the GNU C Library.
++
++   The GNU C Library is free software; you can redistribute it and/or
++   modify it under the terms of the GNU Lesser General Public
++   License as published by the Free Software Foundation; either
++   version 2.1 of the License, or (at your option) any later version.
++
++   The GNU C Library is distributed in the hope that it will be useful,
++   but WITHOUT ANY WARRANTY; without even the implied warranty of
++   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++   Lesser General Public License for more details.
++
++   You should have received a copy of the GNU Lesser General Public
++   License along with the GNU C Library; if not, see
++   <https://www.gnu.org/licenses/>.  */
++
++#include <array_length.h>
++#include <errno.h>
++#include <pthread.h>
++#include <stdbool.h>
++#include <stdio.h>
++#include <support/check.h>
++#include <support/timespec.h>
++#include <support/xthread.h>
++#include <support/xtime.h>
++
++static pthread_mutex_t mutex;
++
++static void *
++lock_and_exit (void *arg)
++{
++  TEST_COMPARE (pthread_mutex_lock (&mutex), 0);
++  return NULL;
++}
++
++static void *
++trylock_in_thread (void *arg)
++{
++  int *result = arg;
++  *result = pthread_mutex_trylock (&mutex);
++  return NULL;
++}
++
++static void
++run_test (bool pshared, bool pi, int type)
++{
++  printf ("info: pshared=%d pi=%d type=%d\n", pshared, pi, type);
++
++  pthread_mutexattr_t attr;
++  xpthread_mutexattr_init (&attr);
++  xpthread_mutexattr_setrobust (&attr, PTHREAD_MUTEX_ROBUST);
++  xpthread_mutexattr_settype (&attr, type);
++  if (pshared)
++    xpthread_mutexattr_setpshared (&attr, PTHREAD_PROCESS_SHARED);
++  if (pi)
++    xpthread_mutexattr_setprotocol (&attr, PTHREAD_PRIO_INHERIT);
++
++  int init_result = pthread_mutex_init (&mutex, &attr);
++  xpthread_mutexattr_destroy (&attr);
++  if (pi && init_result == ENOTSUP)
++    {
++      puts ("info: PI robust mutexes not supported; skipping this combination");
++      return;
++    }
++  TEST_COMPARE (init_result, 0);
++  if (init_result != 0)
++    return;
++
++  /* The owner dies, and its successor unlocks without making the mutex
++     consistent.  All subsequent lock attempts must fail.  */
++  xpthread_join (xpthread_create (NULL, lock_and_exit, NULL));
++  TEST_COMPARE (pthread_mutex_lock (&mutex), EOWNERDEAD);
++  TEST_COMPARE (pthread_mutex_unlock (&mutex), 0);
++
++  TEST_COMPARE (pthread_mutex_lock (&mutex), ENOTRECOVERABLE);
++  TEST_COMPARE (pthread_mutex_trylock (&mutex), ENOTRECOVERABLE);
++  /* With a recursive mutex, an incorrectly retained lock can return 0
++     rather than EBUSY on a second trylock by the same thread.  */
++  TEST_COMPARE (pthread_mutex_trylock (&mutex), ENOTRECOVERABLE);
++
++  int result = -1;
++  xpthread_join (xpthread_create (NULL, trylock_in_thread, &result));
++  TEST_COMPARE (result, ENOTRECOVERABLE);
++
++  /* A bounded lock attempt detects a lock word retained by trylock.  */
++  struct timespec timeout = timespec_add (xclock_now (CLOCK_REALTIME),
++					  make_timespec (1, 0));
++  TEST_COMPARE (pthread_mutex_timedlock (&mutex, &timeout), ENOTRECOVERABLE);
++  TEST_COMPARE (pthread_mutex_destroy (&mutex), 0);
++}
++
++static int
++do_test (void)
++{
++  static const int types[] = {
++    PTHREAD_MUTEX_NORMAL, PTHREAD_MUTEX_RECURSIVE, PTHREAD_MUTEX_ERRORCHECK
++  };
++
++  for (size_t index = 0; index < array_length (types); ++index)
++    for (int pshared = 0; pshared < 2; ++pshared)
++      for (int pi = 0; pi < 2; ++pi)
++	run_test (pshared, pi, types[index]);
++  return 0;
++}
++
++#include <support/test-driver.c>
 diff --git a/nscd/aicache.c b/nscd/aicache.c
-index ef15c373f5..d87e7e966f 100644
+index ef15c373..d87e7e96 100644
 --- a/nscd/aicache.c
 +++ b/nscd/aicache.c
 @@ -102,7 +102,9 @@ addhstaiX (struct database_dyn *db, int fd, request_header *req,
@@ -5999,7 +6815,7 @@ index ef15c373f5..d87e7e966f 100644
  }
  
 diff --git a/nscd/hstcache.c b/nscd/hstcache.c
-index fe91818640..44ef80be77 100644
+index fe918186..44ef80be 100644
 --- a/nscd/hstcache.c
 +++ b/nscd/hstcache.c
 @@ -15,7 +15,6 @@
@@ -6137,7 +6953,7 @@ index fe91818640..44ef80be77 100644
  
    if (__builtin_expect (!all_written, 0) && debug_level > 0)
 diff --git a/posix/Makefile b/posix/Makefile
-index 10d70ae0ae..b672f5cad4 100644
+index 10d70ae0..b672f5ca 100644
 --- a/posix/Makefile
 +++ b/posix/Makefile
 @@ -291,6 +291,7 @@ tests := \
@@ -6165,7 +6981,7 @@ index 10d70ae0ae..b672f5cad4 100644
  
  # If we will use the generic uname implementation, we must figure out what
 diff --git a/posix/glob.c b/posix/glob.c
-index 17b8b90cde..7594d41cb7 100644
+index 17b8b90c..7594d41c 100644
 --- a/posix/glob.c
 +++ b/posix/glob.c
 @@ -1227,7 +1227,10 @@ collated_compare (const void *a, const void *b)
@@ -6210,7 +7026,7 @@ index 17b8b90cde..7594d41cb7 100644
  
    return 0;
 diff --git a/posix/regcomp.c b/posix/regcomp.c
-index 22b4d32de5..ff0b8f3dfa 100644
+index 22b4d32d..ff0b8f3d 100644
 --- a/posix/regcomp.c
 +++ b/posix/regcomp.c
 @@ -2758,19 +2758,17 @@ build_range_exp (const reg_syntax_t syntax,
@@ -6259,7 +7075,7 @@ index 22b4d32de5..ff0b8f3dfa 100644
  	}
  
 diff --git a/posix/regex_internal.c b/posix/regex_internal.c
-index 5e0925dff9..b820136c86 100644
+index 5e0925df..b820136c 100644
 --- a/posix/regex_internal.c
 +++ b/posix/regex_internal.c
 @@ -1430,24 +1430,22 @@ re_dfa_add_node (re_dfa_t *dfa, re_token_t token)
@@ -6298,7 +7114,7 @@ index 5e0925dff9..b820136c86 100644
    dfa->nodes[dfa->nodes_len] = token;
    dfa->nodes[dfa->nodes_len].constraint = 0;
 diff --git a/posix/regexec.c b/posix/regexec.c
-index 9ac5565295..cf1d405018 100644
+index 9ac55652..cf1d4050 100644
 --- a/posix/regexec.c
 +++ b/posix/regexec.c
 @@ -4148,10 +4148,7 @@ match_ctx_add_entry (re_match_context_t *mctx, Idx node, Idx str_idx, Idx from,
@@ -6314,7 +7130,7 @@ index 9ac5565295..cf1d405018 100644
        memset (mctx->bkref_ents + mctx->nbkref_ents, '\0',
  	      sizeof (struct re_backref_cache_entry) * mctx->abkref_ents);
 diff --git a/posix/spawn.h b/posix/spawn.h
-index 0aabf5ebef..5e68752a66 100644
+index 0aabf5eb..5e68752a 100644
 --- a/posix/spawn.h
 +++ b/posix/spawn.h
 @@ -200,26 +200,6 @@ extern int posix_spawn_file_actions_adddup2 (posix_spawn_file_actions_t *
@@ -6346,7 +7162,7 @@ index 0aabf5ebef..5e68752a66 100644
     affects the subsequent file actions.  */
 diff --git a/posix/tst-glob-nospace.c b/posix/tst-glob-nospace.c
 new file mode 100644
-index 0000000000..1768f4f765
+index 00000000..1768f4f7
 --- /dev/null
 +++ b/posix/tst-glob-nospace.c
 @@ -0,0 +1,125 @@
@@ -6476,7 +7292,7 @@ index 0000000000..1768f4f765
 +#define PREPARE do_prepare
 +#include <support/test-driver.c>
 diff --git a/posix/tst-regcomp-bracket-free.c b/posix/tst-regcomp-bracket-free.c
-index 209b8802c6..f69c2292e6 100644
+index 209b8802..f69c2292 100644
 --- a/posix/tst-regcomp-bracket-free.c
 +++ b/posix/tst-regcomp-bracket-free.c
 @@ -1,4 +1,4 @@
@@ -6795,14 +7611,14 @@ index 209b8802c6..f69c2292e6 100644
  
 diff --git a/posix/tst-spawn-chdir-posix.c b/posix/tst-spawn-chdir-posix.c
 deleted file mode 100644
-index 3f8d8952bb..0000000000
+index 3f8d8952..00000000
 --- a/posix/tst-spawn-chdir-posix.c
 +++ /dev/null
 @@ -1,2 +0,0 @@
 -#define USE_POSIX_ALIASES
 -#include "tst-spawn-chdir.c"
 diff --git a/posix/tst-spawn-chdir.c b/posix/tst-spawn-chdir.c
-index 166f835492..a3478d61f6 100644
+index 166f8354..a3478d61 100644
 --- a/posix/tst-spawn-chdir.c
 +++ b/posix/tst-spawn-chdir.c
 @@ -78,25 +78,12 @@ add_chdir (posix_spawn_file_actions_t *actions, const char *path,
@@ -6835,7 +7651,7 @@ index 166f835492..a3478d61f6 100644
  
  static int
 diff --git a/posix/unistd.h b/posix/unistd.h
-index 06a6a88b52..dc5c2ec009 100644
+index 06a6a88b..dc5c2ec0 100644
 --- a/posix/unistd.h
 +++ b/posix/unistd.h
 @@ -307,7 +307,7 @@ extern int execveat (int __fd, const char *__path, char *const __argv[],
@@ -6857,7 +7673,7 @@ index 06a6a88b52..dc5c2ec009 100644
  
  /* Change the process's working directory to PATH.  */
 diff --git a/posix/wordexp.c b/posix/wordexp.c
-index 8fdc8b8caf..9a49e102ee 100644
+index 8fdc8b8c..9a49e102 100644
 --- a/posix/wordexp.c
 +++ b/posix/wordexp.c
 @@ -35,7 +35,6 @@
@@ -6892,7 +7708,7 @@ index 8fdc8b8caf..9a49e102ee 100644
        pwordexp->we_wordv = dup;
      }
 diff --git a/resolv/resolv_conf.c b/resolv/resolv_conf.c
-index d33f32ac1a..a688d4223b 100644
+index d33f32ac..a688d422 100644
 --- a/resolv/resolv_conf.c
 +++ b/resolv/resolv_conf.c
 @@ -281,8 +281,12 @@ resolv_conf_matches (const struct __res_state *resp,
@@ -6929,7 +7745,7 @@ index d33f32ac1a..a688d4223b 100644
              /* Otherwise, a mismatch indicates a match failure.  */
              return false;
 diff --git a/resolv/tst-resolv-res_init-skeleton.c b/resolv/tst-resolv-res_init-skeleton.c
-index 1e4c59dac9..e51a532c7e 100644
+index 1e4c59da..e51a532c 100644
 --- a/resolv/tst-resolv-res_init-skeleton.c
 +++ b/resolv/tst-resolv-res_init-skeleton.c
 @@ -724,6 +724,41 @@ struct test_case test_cases[] =
@@ -6976,7 +7792,7 @@ index 1e4c59dac9..e51a532c7e 100644
       "nameserver 192.0.2.1\n",
 diff --git a/scripts/check-symbol-version.awk b/scripts/check-symbol-version.awk
 new file mode 100644
-index 0000000000..2ddaa0edc9
+index 00000000..2ddaa0ed
 --- /dev/null
 +++ b/scripts/check-symbol-version.awk
 @@ -0,0 +1,67 @@
@@ -7048,7 +7864,7 @@ index 0000000000..2ddaa0edc9
 +  exit(result);
 +}
 diff --git a/stdio-common/Makefile b/stdio-common/Makefile
-index a948bfde8f..034bc8de3a 100644
+index a948bfde..034bc8de 100644
 --- a/stdio-common/Makefile
 +++ b/stdio-common/Makefile
 @@ -353,6 +353,7 @@ tests := \
@@ -7068,7 +7884,7 @@ index a948bfde8f..034bc8de3a 100644
  
  tst-printf-bz18872-ENV = MALLOC_TRACE=$(objpfx)tst-printf-bz18872.mtrace \
 diff --git a/stdio-common/tst-printf-format-c.sh b/stdio-common/tst-printf-format-c.sh
-index 825c50ec42..73d28c5607 100644
+index 825c50ec..73d28c56 100644
 --- a/stdio-common/tst-printf-format-c.sh
 +++ b/stdio-common/tst-printf-format-c.sh
 @@ -23,7 +23,7 @@ xprintf=$1; shift
@@ -7081,7 +7897,7 @@ index 825c50ec42..73d28c5607 100644
  echo Verifying c
  (set -o pipefail
 diff --git a/stdio-common/tst-printf-format-char.sh b/stdio-common/tst-printf-format-char.sh
-index 7867bdd62f..aa4d211126 100644
+index 7867bdd6..aa4d2111 100644
 --- a/stdio-common/tst-printf-format-char.sh
 +++ b/stdio-common/tst-printf-format-char.sh
 @@ -23,7 +23,7 @@ xprintf=$1; shift
@@ -7094,7 +7910,7 @@ index 7867bdd62f..aa4d211126 100644
  status=0
  
 diff --git a/stdio-common/tst-printf-format-double.sh b/stdio-common/tst-printf-format-double.sh
-index 8157092dc4..051e4716c5 100644
+index 8157092d..051e4716 100644
 --- a/stdio-common/tst-printf-format-double.sh
 +++ b/stdio-common/tst-printf-format-double.sh
 @@ -29,7 +29,7 @@ test_program_prefix=$1; shift
@@ -7107,7 +7923,7 @@ index 8157092dc4..051e4716c5 100644
  status=77
  
 diff --git a/stdio-common/tst-printf-format-int.sh b/stdio-common/tst-printf-format-int.sh
-index 8542ff4150..e9dcbedc04 100644
+index 8542ff41..e9dcbedc 100644
 --- a/stdio-common/tst-printf-format-int.sh
 +++ b/stdio-common/tst-printf-format-int.sh
 @@ -23,7 +23,7 @@ xprintf=$1; shift
@@ -7120,7 +7936,7 @@ index 8542ff4150..e9dcbedc04 100644
  status=77
  
 diff --git a/stdio-common/tst-printf-format-ldouble.sh b/stdio-common/tst-printf-format-ldouble.sh
-index dbf78a98c6..7ee097ac0a 100644
+index dbf78a98..7ee097ac 100644
 --- a/stdio-common/tst-printf-format-ldouble.sh
 +++ b/stdio-common/tst-printf-format-ldouble.sh
 @@ -29,7 +29,7 @@ test_program_prefix=$1; shift
@@ -7133,7 +7949,7 @@ index dbf78a98c6..7ee097ac0a 100644
  status=77
  
 diff --git a/stdio-common/tst-printf-format-llong.sh b/stdio-common/tst-printf-format-llong.sh
-index e1f5252c9a..98a79660cc 100644
+index e1f5252c..98a79660 100644
 --- a/stdio-common/tst-printf-format-llong.sh
 +++ b/stdio-common/tst-printf-format-llong.sh
 @@ -23,7 +23,7 @@ xprintf=$1; shift
@@ -7146,7 +7962,7 @@ index e1f5252c9a..98a79660cc 100644
  status=77
  
 diff --git a/stdio-common/tst-printf-format-long.sh b/stdio-common/tst-printf-format-long.sh
-index 4b68ab1e04..89ac3302b8 100644
+index 4b68ab1e..89ac3302 100644
 --- a/stdio-common/tst-printf-format-long.sh
 +++ b/stdio-common/tst-printf-format-long.sh
 @@ -23,7 +23,7 @@ xprintf=$1; shift
@@ -7159,7 +7975,7 @@ index 4b68ab1e04..89ac3302b8 100644
  status=77
  
 diff --git a/stdio-common/tst-printf-format-s.sh b/stdio-common/tst-printf-format-s.sh
-index 65aa0cb675..015c730609 100644
+index 65aa0cb6..015c7306 100644
 --- a/stdio-common/tst-printf-format-s.sh
 +++ b/stdio-common/tst-printf-format-s.sh
 @@ -23,7 +23,7 @@ xprintf=$1; shift
@@ -7172,7 +7988,7 @@ index 65aa0cb675..015c730609 100644
  echo Verifying s
  (set -o pipefail
 diff --git a/stdio-common/tst-printf-format-short.sh b/stdio-common/tst-printf-format-short.sh
-index 30357baa02..a7df8b8e6d 100644
+index 30357baa..a7df8b8e 100644
 --- a/stdio-common/tst-printf-format-short.sh
 +++ b/stdio-common/tst-printf-format-short.sh
 @@ -23,7 +23,7 @@ xprintf=$1; shift
@@ -7185,7 +8001,7 @@ index 30357baa02..a7df8b8e6d 100644
  status=0
  
 diff --git a/stdio-common/tst-printf-format-uchar.sh b/stdio-common/tst-printf-format-uchar.sh
-index 08a6914b88..356de4217d 100644
+index 08a6914b..356de421 100644
 --- a/stdio-common/tst-printf-format-uchar.sh
 +++ b/stdio-common/tst-printf-format-uchar.sh
 @@ -23,7 +23,7 @@ xprintf=$1; shift
@@ -7198,7 +8014,7 @@ index 08a6914b88..356de4217d 100644
  status=0
  
 diff --git a/stdio-common/tst-printf-format-uint.sh b/stdio-common/tst-printf-format-uint.sh
-index 0ba203ccda..b496047a49 100644
+index 0ba203cc..b496047a 100644
 --- a/stdio-common/tst-printf-format-uint.sh
 +++ b/stdio-common/tst-printf-format-uint.sh
 @@ -23,7 +23,7 @@ xprintf=$1; shift
@@ -7211,7 +8027,7 @@ index 0ba203ccda..b496047a49 100644
  status=77
  
 diff --git a/stdio-common/tst-printf-format-ullong.sh b/stdio-common/tst-printf-format-ullong.sh
-index 5b881ab924..f030f66a24 100644
+index 5b881ab9..f030f66a 100644
 --- a/stdio-common/tst-printf-format-ullong.sh
 +++ b/stdio-common/tst-printf-format-ullong.sh
 @@ -23,7 +23,7 @@ xprintf=$1; shift
@@ -7224,7 +8040,7 @@ index 5b881ab924..f030f66a24 100644
  status=77
  
 diff --git a/stdio-common/tst-printf-format-ulong.sh b/stdio-common/tst-printf-format-ulong.sh
-index f6aeb8e3c0..7102575ed2 100644
+index f6aeb8e3..7102575e 100644
 --- a/stdio-common/tst-printf-format-ulong.sh
 +++ b/stdio-common/tst-printf-format-ulong.sh
 @@ -23,7 +23,7 @@ xprintf=$1; shift
@@ -7237,7 +8053,7 @@ index f6aeb8e3c0..7102575ed2 100644
  status=77
  
 diff --git a/stdio-common/tst-printf-format-ushort.sh b/stdio-common/tst-printf-format-ushort.sh
-index 07609128ab..5f612b5398 100644
+index 07609128..5f612b53 100644
 --- a/stdio-common/tst-printf-format-ushort.sh
 +++ b/stdio-common/tst-printf-format-ushort.sh
 @@ -23,7 +23,7 @@ xprintf=$1; shift
@@ -7250,7 +8066,7 @@ index 07609128ab..5f612b5398 100644
  status=0
  
 diff --git a/stdio-common/tst-printf-format.awk b/stdio-common/tst-printf-format.awk
-index 5d0324c551..57bea12621 100644
+index 5d0324c5..57bea126 100644
 --- a/stdio-common/tst-printf-format.awk
 +++ b/stdio-common/tst-printf-format.awk
 @@ -32,6 +32,9 @@ BEGIN {
@@ -7310,7 +8126,7 @@ index 5d0324c551..57bea12621 100644
      }
 diff --git a/stdio-common/tst-wscanf-nul.c b/stdio-common/tst-wscanf-nul.c
 new file mode 100644
-index 0000000000..bda1bcd7ed
+index 00000000..bda1bcd7
 --- /dev/null
 +++ b/stdio-common/tst-wscanf-nul.c
 @@ -0,0 +1,169 @@
@@ -7484,7 +8300,7 @@ index 0000000000..bda1bcd7ed
 +
 +#include <support/test-driver.c>
 diff --git a/stdio-common/vfscanf-internal.c b/stdio-common/vfscanf-internal.c
-index 5f548f709f..201d679809 100644
+index 5f548f70..201d6798 100644
 --- a/stdio-common/vfscanf-internal.c
 +++ b/stdio-common/vfscanf-internal.c
 @@ -1217,17 +1217,19 @@ __vfscanf_internal (FILE *s, const char *format, va_list argptr,
@@ -7570,7 +8386,7 @@ index 5f548f709f..201d679809 100644
  		  if ((flags & MALLOC) && str - *strptr != strsize)
  		    {
 diff --git a/stdlib/Makefile b/stdlib/Makefile
-index addf7dc99f..16948eb512 100644
+index addf7dc9..16948eb5 100644
 --- a/stdlib/Makefile
 +++ b/stdlib/Makefile
 @@ -347,6 +347,7 @@ tests := \
@@ -7582,7 +8398,7 @@ index addf7dc99f..16948eb512 100644
    tst-strfrom \
    tst-strfrom-locale \
 diff --git a/stdlib/setenv.c b/stdlib/setenv.c
-index 1f7a4498b0..cbf83f8f8e 100644
+index 1f7a4498..cbf83f8f 100644
 --- a/stdlib/setenv.c
 +++ b/stdlib/setenv.c
 @@ -384,9 +384,6 @@ clearenv (void)
@@ -7596,7 +8412,7 @@ index 1f7a4498b0..cbf83f8f8e 100644
    while (__environ_array_list != NULL)
      {
 diff --git a/stdlib/strfmon_l.c b/stdlib/strfmon_l.c
-index f864289480..c39babaeae 100644
+index f8642894..c39babae 100644
 --- a/stdlib/strfmon_l.c
 +++ b/stdlib/strfmon_l.c
 @@ -549,7 +549,8 @@ __vstrfmon_l_buffer (struct __printf_buffer *buf, locale_t loc,
@@ -7620,7 +8436,7 @@ index f864289480..c39babaeae 100644
  	}
 diff --git a/stdlib/tst-strfmon-bug34510.c b/stdlib/tst-strfmon-bug34510.c
 new file mode 100644
-index 0000000000..b187bde1f4
+index 00000000..b187bde1
 --- /dev/null
 +++ b/stdlib/tst-strfmon-bug34510.c
 @@ -0,0 +1,33 @@
@@ -7658,7 +8474,7 @@ index 0000000000..b187bde1f4
 +
 +#include <support/test-driver.c>
 diff --git a/string/Makefile b/string/Makefile
-index aa0b0c2f57..bfda81daaa 100644
+index aa0b0c2f..bfda81da 100644
 --- a/string/Makefile
 +++ b/string/Makefile
 @@ -244,8 +244,8 @@ endif
@@ -7673,7 +8489,7 @@ index aa0b0c2f57..bfda81daaa 100644
  # This test needs libdl.
  ifeq (yes,$(build-shared))
 diff --git a/string/test-strcasecmp.c b/string/test-strcasecmp.c
-index a5235fa1bb..d090dcbf36 100644
+index a5235fa1..d090dcbf 100644
 --- a/string/test-strcasecmp.c
 +++ b/string/test-strcasecmp.c
 @@ -63,6 +63,9 @@ do_test (size_t align1, size_t align2, size_t len, int max_char,
@@ -7715,7 +8531,7 @@ index a5235fa1bb..d090dcbf36 100644
  
    s1[len] = s2[len] = 0;
 diff --git a/string/test-strcmp.c b/string/test-strcmp.c
-index 76ccff46e2..ca52827b11 100644
+index 76ccff46..ca52827b 100644
 --- a/string/test-strcmp.c
 +++ b/string/test-strcmp.c
 @@ -156,6 +156,10 @@ do_test (size_t align1, size_t align2, size_t len, int max_char,
@@ -7762,7 +8578,7 @@ index 76ccff46e2..ca52827b11 100644
    s1[len + 1] = 23;
 diff --git a/string/test-strncasecmp-nonarray.c b/string/test-strncasecmp-nonarray.c
 new file mode 100644
-index 0000000000..d68e58d5ec
+index 00000000..d68e58d5
 --- /dev/null
 +++ b/string/test-strncasecmp-nonarray.c
 @@ -0,0 +1,4 @@
@@ -7771,7 +8587,7 @@ index 0000000000..d68e58d5ec
 +typedef char CHAR;
 +#include "test-Xncmp-nonarray.c"
 diff --git a/string/test-strncasecmp.c b/string/test-strncasecmp.c
-index 035c680532..6b00113e66 100644
+index 035c6805..6b00113e 100644
 --- a/string/test-strncasecmp.c
 +++ b/string/test-strncasecmp.c
 @@ -83,6 +83,9 @@ do_test (size_t align1, size_t align2, size_t n, size_t len, int max_char,
@@ -7814,7 +8630,7 @@ index 035c680532..6b00113e66 100644
  
    s1[len] = s2[len] = 0;
 diff --git a/string/test-strncmp.c b/string/test-strncmp.c
-index 54ada39eb2..9da0f21f60 100644
+index 54ada39e..9da0f21f 100644
 --- a/string/test-strncmp.c
 +++ b/string/test-strncmp.c
 @@ -190,6 +190,9 @@ do_test_n (size_t align1, size_t align2, size_t len, size_t n, int n_in_bounds,
@@ -7860,7 +8676,7 @@ index 54ada39eb2..9da0f21f60 100644
    s1[len] = 0;
    s2[len] = 0;
 diff --git a/sysdeps/aarch64/dl-trampoline.S b/sysdeps/aarch64/dl-trampoline.S
-index b40d8bb31b..412fb85906 100644
+index b40d8bb3..412fb859 100644
 --- a/sysdeps/aarch64/dl-trampoline.S
 +++ b/sysdeps/aarch64/dl-trampoline.S
 @@ -321,7 +321,9 @@ _dl_runtime_profile:
@@ -7875,7 +8691,7 @@ index b40d8bb31b..412fb85906 100644
  	cfi_endproc
  	.size _dl_runtime_profile, .-_dl_runtime_profile
 diff --git a/sysdeps/aarch64/fpu/Makefile b/sysdeps/aarch64/fpu/Makefile
-index 67952cc5f2..28ef77be88 100644
+index 67952cc5..28ef77be 100644
 --- a/sysdeps/aarch64/fpu/Makefile
 +++ b/sysdeps/aarch64/fpu/Makefile
 @@ -45,20 +45,15 @@ double-sve-funcs = $(libmvec-supported-funcs)
@@ -7920,7 +8736,7 @@ index 67952cc5f2..28ef77be88 100644
  CFLAGS-test-float-sve-wrappers.c = $(sve-cflags)
  CFLAGS-test-double-sve-wrappers.c = $(sve-cflags)
 diff --git a/sysdeps/aarch64/fpu/sve/log1pf.c b/sysdeps/aarch64/fpu/sve/log1pf.c
-index 450892cedf..3982911808 100644
+index 450892ce..39829118 100644
 --- a/sysdeps/aarch64/fpu/sve/log1pf.c
 +++ b/sysdeps/aarch64/fpu/sve/log1pf.c
 @@ -27,11 +27,11 @@ special_case (svfloat32_t x, svfloat32_t y, svbool_t pg, svbool_t special,
@@ -7948,7 +8764,7 @@ index 450892cedf..3982911808 100644
  
    if (__glibc_unlikely (svptest_any (pg, special)))
 diff --git a/sysdeps/aarch64/fpu/sve/pow.c b/sysdeps/aarch64/fpu/sve/pow.c
-index 463a8cff0c..6c72c7ef35 100644
+index 463a8cff..6c72c7ef 100644
 --- a/sysdeps/aarch64/fpu/sve/pow.c
 +++ b/sysdeps/aarch64/fpu/sve/pow.c
 @@ -102,8 +102,8 @@ svfloat64_t SV_NAME_D2 (pow) (svfloat64_t x, svfloat64_t y, const svbool_t pg)
@@ -7973,7 +8789,7 @@ index 463a8cff0c..6c72c7ef35 100644
        vix = svsub_m (x_is_subnormal, vix, 52ULL << 52);
      }
 diff --git a/sysdeps/aarch64/fpu/sve/powf.c b/sysdeps/aarch64/fpu/sve/powf.c
-index 44a70105af..9dcf54e286 100644
+index 44a70105..9dcf54e2 100644
 --- a/sysdeps/aarch64/fpu/sve/powf.c
 +++ b/sysdeps/aarch64/fpu/sve/powf.c
 @@ -85,8 +85,8 @@ svfloat32_t SV_NAME_F2 (pow) (svfloat32_t x, svfloat32_t y, const svbool_t pg)
@@ -7998,7 +8814,7 @@ index 44a70105af..9dcf54e286 100644
        vix = svsub_m (x_is_subnormal, vix, d->subnormal_bias);
      }
 diff --git a/sysdeps/aarch64/fpu/sve/sv_log1p_inline.h b/sysdeps/aarch64/fpu/sve/sv_log1p_inline.h
-index 1b2c542851..2e17280cf6 100644
+index 1b2c5428..2e17280c 100644
 --- a/sysdeps/aarch64/fpu/sve/sv_log1p_inline.h
 +++ b/sysdeps/aarch64/fpu/sve/sv_log1p_inline.h
 @@ -102,10 +102,7 @@ sv_log1p_inline (svfloat64_t x, const svbool_t pg)
@@ -8014,7 +8830,7 @@ index 1b2c542851..2e17280cf6 100644
    /* No shortcut.  */
    cm = svdiv_x (pg, c, m);
 diff --git a/sysdeps/aarch64/fpu/sve/tanf.c b/sysdeps/aarch64/fpu/sve/tanf.c
-index 60d93fd7e2..4a627d31e0 100644
+index 60d93fd7..4a627d31 100644
 --- a/sysdeps/aarch64/fpu/sve/tanf.c
 +++ b/sysdeps/aarch64/fpu/sve/tanf.c
 @@ -47,8 +47,10 @@ static const struct data
@@ -8039,7 +8855,7 @@ index 60d93fd7e2..4a627d31e0 100644
    svfloat32_t inv_y = svdivr_x (pg, y, 1.0f);
    return svsel (pred_alt, inv_y, y);
 diff --git a/sysdeps/alpha/Makefile b/sysdeps/alpha/Makefile
-index 60a369e255..faa59ab27a 100644
+index 60a369e2..faa59ab2 100644
 --- a/sysdeps/alpha/Makefile
 +++ b/sysdeps/alpha/Makefile
 @@ -53,6 +53,20 @@ CFLAGS-s_lrint.c += -mieee-with-inexact
@@ -8064,7 +8880,7 @@ index 60a369e255..faa59ab27a 100644
  
  # Build everything with full IEEE math support, and with dynamic rounding;
 diff --git a/sysdeps/alpha/fpu/bits/fenv.h b/sysdeps/alpha/fpu/bits/fenv.h
-index b1135f1f0a..530f298914 100644
+index b1135f1f..530f2989 100644
 --- a/sysdeps/alpha/fpu/bits/fenv.h
 +++ b/sysdeps/alpha/fpu/bits/fenv.h
 @@ -121,7 +121,7 @@ typedef unsigned long int fenv_t;
@@ -8077,7 +8893,7 @@ index b1135f1f0a..530f298914 100644
  /* Floating-point environment with (processor-dependent) non-IEEE floating
     point.  In this case, mapping denormals to zero.  */
 diff --git a/sysdeps/arm/Makefile b/sysdeps/arm/Makefile
-index 0bb1b6e05b..9042315492 100644
+index 0bb1b6e0..90423154 100644
 --- a/sysdeps/arm/Makefile
 +++ b/sysdeps/arm/Makefile
 @@ -10,6 +10,11 @@ shared-only-routines += aeabi_unwind_cpp_pr1
@@ -8093,7 +8909,7 @@ index 0bb1b6e05b..9042315492 100644
  
  ifeq ($(build-shared),yes)
 diff --git a/sysdeps/generic/dl-cache.h b/sysdeps/generic/dl-cache.h
-index 972ab32b86..b1de245438 100644
+index 972ab32b..b1de2454 100644
 --- a/sysdeps/generic/dl-cache.h
 +++ b/sysdeps/generic/dl-cache.h
 @@ -321,6 +321,9 @@ cache_extension_load (const struct cache_file_new *cache,
@@ -8106,8 +8922,96 @@ index 972ab32b86..b1de245438 100644
    if (cache->extension_offset == 0)
      /* No extensions present.  This is not a format error.  */
      return true;
+diff --git a/sysdeps/ieee754/dbl-64/e_gamma_r.c b/sysdeps/ieee754/dbl-64/e_gamma_r.c
+index 997c63a7..a94381ce 100644
+--- a/sysdeps/ieee754/dbl-64/e_gamma_r.c
++++ b/sysdeps/ieee754/dbl-64/e_gamma_r.c
+@@ -3,7 +3,7 @@
+ Copyright (c) 2024-2025 Alexei Sibidanov <sibid@uvic.ca>.
+ 
+ The original version of this file was copied from the CORE-MATH
+-project (file src/binary64/tgamma/tgamma.c, revision 0f185e23).
++project (file src/binary64/tgamma/tgamma.c, revision c537979a).
+ 
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+@@ -772,13 +772,14 @@ __ieee754_gamma_r (double x, int *signgamp)
+   double fx = floor (x);
+   /* compute k only after the overflow check, otherwise the cast to integer
+      might overflow */
+-  int64_t k = fx;
++  int64_t k;
+   if (__glibc_unlikely (fx == x))
+     { /* x is integer */
+-      if (x == 0.0f)
++      if (x == 0.0)
+ 	return __math_divzero (0);
+-      if (x < 0.0f)
++      if (x < 0.0)
+ 	return __math_invalid (0);
++      k = fx;
+       double t0h = 1, t0l = 0, x0 = 1;
+       for (int i = 1; i < k; i++, x0 += 1.0)
+ 	t0h = mulddd2 (x0, t0h, t0l, &t0l);
+@@ -789,6 +790,7 @@ __ieee754_gamma_r (double x, int *signgamp)
+     { /* negative non-integer */
+       /* For x <= -184, x non-integer, |gamma(x)| < 2^-1078.  */
+       static const double sgn[2] = { 0x1p-1022, -0x1p-1022 };
++      k = fx < (double) INT64_MIN ? INT64_MIN : fx;
+       return __math_erange (0x1p-1022 * sgn[k & 1]);
+     }
+ 
+@@ -810,7 +812,7 @@ __ieee754_gamma_r (double x, int *signgamp)
+ 	  rh = -rh;
+ 	  rl = -rl;
+ 	}
+-      double eps = rh * (0x1.eb2049057bc61p-68 - x * 0x1.61019f74442b7p-73);
++      double eps = rh * (0x1.48ad3caefe28p-67 - x * 0x1.61019f74442b7p-73);
+       uint64_t th;
+       if (__glibc_likely (ip >= -170))
+ 	{
+@@ -855,7 +857,7 @@ __ieee754_gamma_r (double x, int *signgamp)
+       double ll = 0, lh = as_lgamma_asym (x, &ll);
+       int e;
+       lh = as_expd (lh, &ll, &e);
+-      double eps = lh * (0x1.2e3b40a0e9b4fp-69 + x * 0x1.6aad80c11872cp-73);
++      double eps = lh * (0x1.2e3b40a0e9b4fp-69 + x * 0x1.bce27bce24d11p-73);
+       double ub = lh + (ll + eps), lb = lh + (ll - eps);
+       if (ub != lb)
+ 	return as_tgamma_accurate (x);
+diff --git a/sysdeps/ieee754/dbl-64/e_lgamma_r.c b/sysdeps/ieee754/dbl-64/e_lgamma_r.c
+index aab7b4d1..ce184f04 100644
+--- a/sysdeps/ieee754/dbl-64/e_lgamma_r.c
++++ b/sysdeps/ieee754/dbl-64/e_lgamma_r.c
+@@ -4,7 +4,7 @@ value.
+ Copyright (c) 2025 Alexei Sibidanov <sibid@uvic.ca>
+ 
+ The original version of this file was copied from the CORE-MATH
+-project (file src/binary64/lgamma/lgamma.c, revision 0413bb7e).
++project (file src/binary64/lgamma/lgamma.c, revision c537979a).
+ 
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+@@ -1349,7 +1349,7 @@ __ieee754_lgamma_r (double x, int *signgamp)
+ 	      z = ax - 2;
+ 	      fh = mulddd2 (z, fh, fl, &fl);
+ 	    }
+-	  eps = fabs (fh) * 8.3e-20 + 1e-24;
++	  eps = fabs (fh) * 8.7e-20 + 1e-24;
+ 	}
+       if (t >> 63)
+ 	{ // x<0 so use reflection formula
+@@ -1359,7 +1359,7 @@ __ieee754_lgamma_r (double x, int *signgamp)
+ 	  ll += sl / sh;
+ 	  fh = -sumdd (fh, fl, lh, ll, &fl);
+ 	  fl = -fl;
+-	  eps += fabs (lh) * 4e-22;
++	  eps += fabs (lh) * 8e-22;
+ 	  int64_t k = fx;
+ 	  *signgamp = 1 - 2 * (k & 1);
+ 	}
 diff --git a/sysdeps/ieee754/dbl-64/e_sinh.c b/sysdeps/ieee754/dbl-64/e_sinh.c
-index 1643f3f504..638e3d6a6d 100644
+index 1643f3f5..638e3d6a 100644
 --- a/sysdeps/ieee754/dbl-64/e_sinh.c
 +++ b/sysdeps/ieee754/dbl-64/e_sinh.c
 @@ -213,7 +213,7 @@ __sinh (double x)
@@ -8120,7 +9024,7 @@ index 1643f3f504..638e3d6a6d 100644
  	    return as_sinh_database (x, th);
  	  return th;
 diff --git a/sysdeps/ieee754/dbl-64/e_sinh_data.c b/sysdeps/ieee754/dbl-64/e_sinh_data.c
-index ca61e311f1..d4fd41d934 100644
+index ca61e311..d4fd41d9 100644
 --- a/sysdeps/ieee754/dbl-64/e_sinh_data.c
 +++ b/sysdeps/ieee754/dbl-64/e_sinh_data.c
 @@ -35,12 +35,13 @@ const double __sinh_data_ch[][2] =
@@ -8147,7 +9051,7 @@ index ca61e311f1..d4fd41d934 100644
      { 0x1.c089fcf166171p+4, 0x1.5c452e0e37569p+39, 0x1.4p-69 },
      { 0x1.e42a98b3a0be5p+4, 0x1.938768ca4f8aap+42, 0x1.6dp-62 },
 diff --git a/sysdeps/ieee754/dbl-64/e_sinh_data.h b/sysdeps/ieee754/dbl-64/e_sinh_data.h
-index 16f7e0da5a..c34848fd54 100644
+index 16f7e0da..c34848fd 100644
 --- a/sysdeps/ieee754/dbl-64/e_sinh_data.h
 +++ b/sysdeps/ieee754/dbl-64/e_sinh_data.h
 @@ -29,7 +29,7 @@ SOFTWARE.
@@ -8159,8 +9063,61 @@ index 16f7e0da5a..c34848fd54 100644
  #define DB __sinh_data_db
  
  #endif
+diff --git a/sysdeps/ieee754/dbl-64/s_erfc.c b/sysdeps/ieee754/dbl-64/s_erfc.c
+index d240263c..0fc60af1 100644
+--- a/sysdeps/ieee754/dbl-64/s_erfc.c
++++ b/sysdeps/ieee754/dbl-64/s_erfc.c
+@@ -1,10 +1,10 @@
+ /* Correctly-rounded complementary error function for the binary64 format
+ 
+-Copyright (c) 2022-2025 Alexei Sibidanov, Paul Zimmermann, Tom Hubrecht and
++Copyright (c) 2022-2026 Alexei Sibidanov, Paul Zimmermann, Tom Hubrecht and
+ Claude-Pierre Jeannerod.
+ 
+ The original version of this file was copied from the CORE-MATH
+-project (file src/binary64/erfc/erfc.c, revision 55e9869e).
++project (file src/binary64/erfc/erfc.c, revision ac1993d8).
+ 
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+@@ -43,6 +43,7 @@ SOFTWARE.
+ */
+ 
+ #include <array_length.h>
++#include <fenv.h>
+ #include <math.h>
+ #include <stdint.h>
+ #include <errno.h>
+@@ -266,6 +267,11 @@ erfc_asympt_fast (double *h, double *l, double x)
+       return 1.0;
+     }
+ 
++#ifdef FE_UNDERFLOW
++  /* is underflow raised at input */
++  int underflow = __fetestexcept (FE_UNDERFLOW);
++#endif
++
+   /* first approximate exp(-x^2): */
+   double eh, el, uh, ul;
+   a_mul (&uh, &ul, x, x);
+@@ -370,6 +376,15 @@ erfc_asympt_fast (double *h, double *l, double x)
+      (1+2^-71.804)*(1+2^-74.139)*(1+2^-97.9)*(1+2^-67.184)*(1+2^-80)-1
+      < 2^-67.115
+   */
++
++#ifdef FE_UNDERFLOW
++  /* we have underflow iff x >= 0x1.a8b12fc6e4892p+4, whatever the rounding
++     mode, so since x < 0x1.9db1bb14e15cap+4 here any underflow raised by
++     the computation above is spurious */
++  if (underflow == 0 && __fetestexcept (FE_UNDERFLOW))
++    __feclearexcept (FE_UNDERFLOW);
++#endif
++
+   // avoid a spurious underflow in 0x1.d9p-68 * h
+   if (*h >= 0x1.151b9a3fdd5c9p-955)
+     return 0x1.d9p-68 * *h; /* 2^-67.115 < 0x1.d9p-68 */
 diff --git a/sysdeps/ieee754/dbl-64/s_tanh.c b/sysdeps/ieee754/dbl-64/s_tanh.c
-index 2029de8fa5..ef80b9edb6 100644
+index 2029de8f..ef80b9ed 100644
 --- a/sysdeps/ieee754/dbl-64/s_tanh.c
 +++ b/sysdeps/ieee754/dbl-64/s_tanh.c
 @@ -283,4 +283,6 @@ __tanh (double x)
@@ -8173,7 +9130,7 @@ index 2029de8fa5..ef80b9edb6 100644
 diff --git a/sysdeps/ieee754/ldbl-opt/configure b/sysdeps/ieee754/ldbl-opt/configure
 old mode 100644
 new mode 100755
-index bc6552da0b..7769cc9781
+index bc6552da..7769cc97
 --- a/sysdeps/ieee754/ldbl-opt/configure
 +++ b/sysdeps/ieee754/ldbl-opt/configure
 @@ -13,17 +13,10 @@ CFLAGS="$CFLAGS -mlong-double-128"
@@ -8195,7 +9152,7 @@ index bc6552da0b..7769cc9781
  if ac_fn_c_try_compile "$LINENO"
  then :
 diff --git a/sysdeps/ieee754/ldbl-opt/configure.ac b/sysdeps/ieee754/ldbl-opt/configure.ac
-index 70e3b32dc6..1c500ad581 100644
+index 70e3b32d..1c500ad5 100644
 --- a/sysdeps/ieee754/ldbl-opt/configure.ac
 +++ b/sysdeps/ieee754/ldbl-opt/configure.ac
 @@ -6,7 +6,7 @@ AC_CACHE_CHECK(whether $CC $CFLAGS supports -mlong-double-128,
@@ -8208,7 +9165,7 @@ index 70e3b32dc6..1c500ad581 100644
  # error "compiler did not predefine __LONG_DOUBLE_128__ as expected"
  #endif
 diff --git a/sysdeps/loongarch/__longjmp.S b/sysdeps/loongarch/__longjmp.S
-index 191f03320a..302cb6894a 100644
+index 191f0332..302cb689 100644
 --- a/sysdeps/loongarch/__longjmp.S
 +++ b/sysdeps/loongarch/__longjmp.S
 @@ -23,9 +23,9 @@
@@ -8224,7 +9181,7 @@ index 191f03320a..302cb6894a 100644
  	REG_L ra, a0, 0*SZREG
  	REG_L sp, a0, 1*SZREG
 diff --git a/sysdeps/loongarch/setjmp.S b/sysdeps/loongarch/setjmp.S
-index 591e0d2709..58c1ee02b2 100644
+index 591e0d27..58c1ee02 100644
 --- a/sysdeps/loongarch/setjmp.S
 +++ b/sysdeps/loongarch/setjmp.S
 @@ -31,9 +31,9 @@ END (setjmp)
@@ -8240,7 +9197,7 @@ index 591e0d2709..58c1ee02b2 100644
  #else
  	REG_S ra, a0, 0*SZREG
 diff --git a/sysdeps/m68k/m680x0/fpu/e_fmod.c b/sysdeps/m68k/m680x0/fpu/e_fmod.c
-index 9ad6924422..faac7c79e3 100644
+index 9ad69244..faac7c79 100644
 --- a/sysdeps/m68k/m680x0/fpu/e_fmod.c
 +++ b/sysdeps/m68k/m680x0/fpu/e_fmod.c
 @@ -33,7 +33,7 @@ __fmod (double x, double y)
@@ -8253,7 +9210,7 @@ index 9ad6924422..faac7c79e3 100644
  strong_alias (__fmod, __ieee754_fmod)
  libm_alias_finite (__ieee754_fmod, __fmod)
 diff --git a/sysdeps/m68k/m680x0/fpu/e_fmodf.c b/sysdeps/m68k/m680x0/fpu/e_fmodf.c
-index a3bd24b71f..98797e0887 100644
+index a3bd24b7..98797e08 100644
 --- a/sysdeps/m68k/m680x0/fpu/e_fmodf.c
 +++ b/sysdeps/m68k/m680x0/fpu/e_fmodf.c
 @@ -34,7 +34,7 @@ __fmodf (float x, float y)
@@ -8267,7 +9224,7 @@ index a3bd24b71f..98797e0887 100644
  versioned_symbol (libm, __fmodf, fmodf, GLIBC_2_43);
 diff --git a/sysdeps/m68k/m680x0/fpu/w_fmod_compat.c b/sysdeps/m68k/m680x0/fpu/w_fmod_compat.c
 deleted file mode 100644
-index 57f38091e6..0000000000
+index 57f38091..00000000
 --- a/sysdeps/m68k/m680x0/fpu/w_fmod_compat.c
 +++ /dev/null
 @@ -1,15 +0,0 @@
@@ -8287,7 +9244,7 @@ index 57f38091e6..0000000000
 -#include <w_fmod_template.c>
 -#endif
 diff --git a/sysdeps/mach/hurd/i386/localplt.data b/sysdeps/mach/hurd/i386/localplt.data
-index 2befcd3748..5b9413422d 100644
+index 2befcd37..5b941342 100644
 --- a/sysdeps/mach/hurd/i386/localplt.data
 +++ b/sysdeps/mach/hurd/i386/localplt.data
 @@ -25,14 +25,14 @@ ld.so: __writev
@@ -8308,7 +9265,7 @@ index 2befcd3748..5b9413422d 100644
  ld.so: __errno_location
  ld.so: _dl_init_first
 diff --git a/sysdeps/mach/hurd/i386/longjmp-ts.c b/sysdeps/mach/hurd/i386/longjmp-ts.c
-index 93450e86b4..340104b832 100644
+index 93450e86..340104b8 100644
 --- a/sysdeps/mach/hurd/i386/longjmp-ts.c
 +++ b/sysdeps/mach/hurd/i386/longjmp-ts.c
 @@ -38,7 +38,6 @@ _hurd_longjmp_thread_state (void *state, jmp_buf env, int val)
@@ -8321,7 +9278,7 @@ index 93450e86b4..340104b832 100644
  }
 diff --git a/sysdeps/mach/hurd/kernel_stat.h b/sysdeps/mach/hurd/kernel_stat.h
 new file mode 100644
-index 0000000000..aa8c26b1d9
+index 00000000..aa8c26b1
 --- /dev/null
 +++ b/sysdeps/mach/hurd/kernel_stat.h
 @@ -0,0 +1,23 @@
@@ -8349,7 +9306,7 @@ index 0000000000..aa8c26b1d9
 +   trailing spare space (see _SPARE_SIZE in bits/stat.h).  */
 +#define XSTAT_IS_XSTAT64 0
 diff --git a/sysdeps/mach/hurd/x86/Makefile b/sysdeps/mach/hurd/x86/Makefile
-index 97e3287c87..1d94f3a1c1 100644
+index 97e3287c..1d94f3a1 100644
 --- a/sysdeps/mach/hurd/x86/Makefile
 +++ b/sysdeps/mach/hurd/x86/Makefile
 @@ -3,11 +3,7 @@ sysdep_routines += ioperm
@@ -8366,7 +9323,7 @@ index 97e3287c87..1d94f3a1c1 100644
  endif
  
 diff --git a/sysdeps/mach/hurd/x86_64/localplt.data b/sysdeps/mach/hurd/x86_64/localplt.data
-index fda28cd983..cc39118d12 100644
+index fda28cd9..cc39118d 100644
 --- a/sysdeps/mach/hurd/x86_64/localplt.data
 +++ b/sysdeps/mach/hurd/x86_64/localplt.data
 @@ -24,14 +24,14 @@ ld.so: __writev
@@ -8387,7 +9344,7 @@ index fda28cd983..cc39118d12 100644
  ld.so: __errno_location
  ld.so: _dl_init_first
 diff --git a/sysdeps/powerpc/Makefile b/sysdeps/powerpc/Makefile
-index 5cdb64f29b..ba78637930 100644
+index 5cdb64f2..ba786379 100644
 --- a/sysdeps/powerpc/Makefile
 +++ b/sysdeps/powerpc/Makefile
 @@ -4,7 +4,7 @@ endif
@@ -8413,7 +9370,7 @@ index 5cdb64f29b..ba78637930 100644
  
 diff --git a/sysdeps/powerpc/dl-reloc_overflow.c b/sysdeps/powerpc/dl-reloc_overflow.c
 new file mode 100644
-index 0000000000..bf6355a43a
+index 00000000..bf6355a4
 --- /dev/null
 +++ b/sysdeps/powerpc/dl-reloc_overflow.c
 @@ -0,0 +1,40 @@
@@ -8458,7 +9415,7 @@ index 0000000000..bf6355a43a
 +  _dl_signal_exception (0, &exc, NULL);
 +}
 diff --git a/sysdeps/powerpc/ldsodefs.h b/sysdeps/powerpc/ldsodefs.h
-index 0803b9f8a2..9fee2141c6 100644
+index 0803b9f8..9fee2141 100644
 --- a/sysdeps/powerpc/ldsodefs.h
 +++ b/sysdeps/powerpc/ldsodefs.h
 @@ -66,4 +66,12 @@ struct La_ppc64v2_retval;
@@ -8475,7 +9432,7 @@ index 0803b9f8a2..9fee2141c6 100644
 +
  #endif
 diff --git a/sysdeps/powerpc/powerpc32/__longjmp-common.S b/sysdeps/powerpc/powerpc32/__longjmp-common.S
-index eb228bf4fe..f1da933704 100644
+index eb228bf4..f1da9337 100644
 --- a/sysdeps/powerpc/powerpc32/__longjmp-common.S
 +++ b/sysdeps/powerpc/powerpc32/__longjmp-common.S
 @@ -30,13 +30,13 @@ ENTRY (__longjmp_symbol)
@@ -8507,7 +9464,7 @@ index eb228bf4fe..f1da933704 100644
  #endif
  	/* longjmp/longjmp_target probe expects longjmp first argument (4@3),
 diff --git a/sysdeps/powerpc/powerpc32/dl-machine.c b/sysdeps/powerpc/powerpc32/dl-machine.c
-index 7127ebc32c..91cc0eeba2 100644
+index 7127ebc3..91cc0eeb 100644
 --- a/sysdeps/powerpc/powerpc32/dl-machine.c
 +++ b/sysdeps/powerpc/powerpc32/dl-machine.c
 @@ -23,7 +23,6 @@
@@ -8550,7 +9507,7 @@ index 7127ebc32c..91cc0eeba2 100644
  __process_machine_rela (struct link_map *map,
  			const Elf32_Rela *reloc,
 diff --git a/sysdeps/powerpc/powerpc32/dl-machine.h b/sysdeps/powerpc/powerpc32/dl-machine.h
-index e07a44a5a5..75d5089445 100644
+index e07a44a5..75d50894 100644
 --- a/sysdeps/powerpc/powerpc32/dl-machine.h
 +++ b/sysdeps/powerpc/powerpc32/dl-machine.h
 @@ -277,12 +277,6 @@ extern void __process_machine_rela (struct link_map *map,
@@ -8567,7 +9524,7 @@ index e07a44a5a5..75d5089445 100644
     LOADADDR is the load address of the object; INFO is an array indexed
     by DT_* of the .dynamic section info.  */
 diff --git a/sysdeps/powerpc/powerpc32/fpu/__longjmp-common.S b/sysdeps/powerpc/powerpc32/fpu/__longjmp-common.S
-index c5acc1610c..8e383cc997 100644
+index c5acc161..8e383cc9 100644
 --- a/sysdeps/powerpc/powerpc32/fpu/__longjmp-common.S
 +++ b/sysdeps/powerpc/powerpc32/fpu/__longjmp-common.S
 @@ -114,13 +114,13 @@ L(no_vmx):
@@ -8599,7 +9556,7 @@ index c5acc1610c..8e383cc997 100644
  #endif
  	/* longjmp/longjmp_target probe expects longjmp first argument (4@3),
 diff --git a/sysdeps/powerpc/powerpc64/__longjmp-common.S b/sysdeps/powerpc/powerpc64/__longjmp-common.S
-index 99b2718677..fe8488fcac 100644
+index 99b27186..fe8488fc 100644
 --- a/sysdeps/powerpc/powerpc64/__longjmp-common.S
 +++ b/sysdeps/powerpc/powerpc64/__longjmp-common.S
 @@ -115,19 +115,15 @@ L(no_vmx):
@@ -8629,7 +9586,7 @@ index 99b2718677..fe8488fcac 100644
  	ld r2,(JB_GPR2*8)(r3)
  	ld r0,(JB_LR*8)(r3)
 diff --git a/sysdeps/powerpc/powerpc64/dl-machine.c b/sysdeps/powerpc/powerpc64/dl-machine.c
-index 29fd15c8c7..ea454da436 100644
+index 29fd15c8..ea454da4 100644
 --- a/sysdeps/powerpc/powerpc64/dl-machine.c
 +++ b/sysdeps/powerpc/powerpc64/dl-machine.c
 @@ -16,51 +16,18 @@
@@ -8690,7 +9647,7 @@ index 29fd15c8c7..ea454da436 100644
  }
  #endif
 diff --git a/sysdeps/powerpc/powerpc64/dl-machine.h b/sysdeps/powerpc/powerpc64/dl-machine.h
-index f1ce639843..32d790b8bd 100644
+index f1ce6398..32d790b8 100644
 --- a/sysdeps/powerpc/powerpc64/dl-machine.h
 +++ b/sysdeps/powerpc/powerpc64/dl-machine.h
 @@ -443,7 +443,8 @@ elf_machine_runtime_setup (struct link_map *map, struct r_scope_elem *scope[],
@@ -8716,7 +9673,7 @@ index f1ce639843..32d790b8bd 100644
  elf_machine_rela_relative (Elf64_Addr l_addr, const Elf64_Rela *reloc,
  			   void *const reloc_addr_arg)
 diff --git a/sysdeps/powerpc/powerpc64/le/Makefile b/sysdeps/powerpc/powerpc64/le/Makefile
-index b77775cf95..5f6c8a0afd 100644
+index b77775cf..5f6c8a0a 100644
 --- a/sysdeps/powerpc/powerpc64/le/Makefile
 +++ b/sysdeps/powerpc/powerpc64/le/Makefile
 @@ -237,4 +237,20 @@ ifeq (no,$(build-hardcoded-path-in-tests))
@@ -8742,7 +9699,7 @@ index b77775cf95..5f6c8a0afd 100644
  endif # $(subdir) == elf
 diff --git a/sysdeps/powerpc/powerpc64/le/tst-localentry-callee-v0.S b/sysdeps/powerpc/powerpc64/le/tst-localentry-callee-v0.S
 new file mode 100644
-index 0000000000..cafd828441
+index 00000000..cafd8284
 --- /dev/null
 +++ b/sysdeps/powerpc/powerpc64/le/tst-localentry-callee-v0.S
 @@ -0,0 +1,36 @@
@@ -8784,7 +9741,7 @@ index 0000000000..cafd828441
 +	.size	LOCALENTRY_SYMBOL, .-LOCALENTRY_SYMBOL
 diff --git a/sysdeps/powerpc/powerpc64/le/tst-localentry-callee.S b/sysdeps/powerpc/powerpc64/le/tst-localentry-callee.S
 new file mode 100644
-index 0000000000..a1b8f6ff4e
+index 00000000..a1b8f6ff
 --- /dev/null
 +++ b/sysdeps/powerpc/powerpc64/le/tst-localentry-callee.S
 @@ -0,0 +1,35 @@
@@ -8825,7 +9782,7 @@ index 0000000000..a1b8f6ff4e
 +	.size	LOCALENTRY_SYMBOL, .-LOCALENTRY_SYMBOL
 diff --git a/sysdeps/powerpc/powerpc64/le/tst-localentry-mod.c b/sysdeps/powerpc/powerpc64/le/tst-localentry-mod.c
 new file mode 100644
-index 0000000000..497070f9b0
+index 00000000..497070f9
 --- /dev/null
 +++ b/sysdeps/powerpc/powerpc64/le/tst-localentry-mod.c
 @@ -0,0 +1,27 @@
@@ -8858,7 +9815,7 @@ index 0000000000..497070f9b0
 +}
 diff --git a/sysdeps/powerpc/powerpc64/le/tst-localentry-name.h b/sysdeps/powerpc/powerpc64/le/tst-localentry-name.h
 new file mode 100644
-index 0000000000..0587f914cc
+index 00000000..0587f914
 --- /dev/null
 +++ b/sysdeps/powerpc/powerpc64/le/tst-localentry-name.h
 @@ -0,0 +1,41 @@
@@ -8905,7 +9862,7 @@ index 0000000000..0587f914cc
 +#endif
 diff --git a/sysdeps/powerpc/powerpc64/le/tst-localentry.c b/sysdeps/powerpc/powerpc64/le/tst-localentry.c
 new file mode 100644
-index 0000000000..f3619ead26
+index 00000000..f3619ead
 --- /dev/null
 +++ b/sysdeps/powerpc/powerpc64/le/tst-localentry.c
 @@ -0,0 +1,40 @@
@@ -8950,7 +9907,7 @@ index 0000000000..f3619ead26
 +
 +#include <support/test-driver.c>
 diff --git a/sysdeps/powerpc/powerpc64/power8/strcasecmp.S b/sysdeps/powerpc/powerpc64/power8/strcasecmp.S
-index 3c45e9ea50..8de75fb7e5 100644
+index 3c45e9ea..8de75fb7 100644
 --- a/sysdeps/powerpc/powerpc64/power8/strcasecmp.S
 +++ b/sysdeps/powerpc/powerpc64/power8/strcasecmp.S
 @@ -355,6 +355,14 @@ L(bytebybyte):
@@ -9014,7 +9971,7 @@ index 3c45e9ea50..8de75fb7e5 100644
  	subf	r0, rLWR2, rLWR1
 diff --git a/sysdeps/powerpc/tst-reloc-overflow-lib.c b/sysdeps/powerpc/tst-reloc-overflow-lib.c
 new file mode 100644
-index 0000000000..217e5bb591
+index 00000000..217e5bb5
 --- /dev/null
 +++ b/sysdeps/powerpc/tst-reloc-overflow-lib.c
 @@ -0,0 +1,21 @@
@@ -9041,7 +9998,7 @@ index 0000000000..217e5bb591
 +int OVERFLOW_SYMBOL = 42;
 diff --git a/sysdeps/powerpc/tst-reloc-overflow-mod.S b/sysdeps/powerpc/tst-reloc-overflow-mod.S
 new file mode 100644
-index 0000000000..5595ac20c4
+index 00000000..5595ac20
 --- /dev/null
 +++ b/sysdeps/powerpc/tst-reloc-overflow-mod.S
 @@ -0,0 +1,29 @@
@@ -9076,7 +10033,7 @@ index 0000000000..5595ac20c4
 +	.size	refword, 2
 diff --git a/sysdeps/powerpc/tst-reloc-overflow-name.h b/sysdeps/powerpc/tst-reloc-overflow-name.h
 new file mode 100644
-index 0000000000..7eb010f774
+index 00000000..7eb010f7
 --- /dev/null
 +++ b/sysdeps/powerpc/tst-reloc-overflow-name.h
 @@ -0,0 +1,41 @@
@@ -9123,7 +10080,7 @@ index 0000000000..7eb010f774
 +#endif
 diff --git a/sysdeps/powerpc/tst-reloc-overflow.c b/sysdeps/powerpc/tst-reloc-overflow.c
 new file mode 100644
-index 0000000000..99d3289330
+index 00000000..99d32893
 --- /dev/null
 +++ b/sysdeps/powerpc/tst-reloc-overflow.c
 @@ -0,0 +1,40 @@
@@ -9168,7 +10125,7 @@ index 0000000000..99d3289330
 +
 +#include <support/test-driver.c>
 diff --git a/sysdeps/unix/sysdep.h b/sysdeps/unix/sysdep.h
-index a6ce5348ec..f0f271ec02 100644
+index a6ce5348..f0f271ec 100644
 --- a/sysdeps/unix/sysdep.h
 +++ b/sysdeps/unix/sysdep.h
 @@ -154,42 +154,31 @@
@@ -9284,7 +10241,7 @@ index a6ce5348ec..f0f271ec02 100644
  /* Issue a cancellable syscall defined by syscall number NAME plus any other
     argument required.  If an error occurs its value is returned as an negative
 diff --git a/sysdeps/unix/sysv/linux/Makefile b/sysdeps/unix/sysv/linux/Makefile
-index 14a56d5cc3..9a343695e5 100644
+index 14a56d5c..9a343695 100644
 --- a/sysdeps/unix/sysv/linux/Makefile
 +++ b/sysdeps/unix/sysv/linux/Makefile
 @@ -432,6 +432,7 @@ sysdep_headers += \
@@ -9378,7 +10335,7 @@ index 14a56d5cc3..9a343695e5 100644
  	  $(evaluate-test)
  endif # [madvise]
 diff --git a/sysdeps/unix/sysv/linux/alpha/makecontext.S b/sysdeps/unix/sysv/linux/alpha/makecontext.S
-index b0479315d5..1de0dd2653 100644
+index b0479315..1de0dd26 100644
 --- a/sysdeps/unix/sysv/linux/alpha/makecontext.S
 +++ b/sysdeps/unix/sysv/linux/alpha/makecontext.S
 @@ -38,6 +38,9 @@ ENTRY(__makecontext)
@@ -9392,7 +10349,7 @@ index b0479315d5..1de0dd2653 100644
  	ldah	$3, $jumptable($29)	!gprelhigh
  	cmple	$18, 6, $1
 diff --git a/sysdeps/unix/sysv/linux/bits/fcntl-linux-fortify.h b/sysdeps/unix/sysv/linux/bits/fcntl-linux-fortify.h
-index 4c8f3a874e..b12b5b75da 100644
+index 4c8f3a87..b12b5b75 100644
 --- a/sysdeps/unix/sysv/linux/bits/fcntl-linux-fortify.h
 +++ b/sysdeps/unix/sysv/linux/bits/fcntl-linux-fortify.h
 @@ -25,7 +25,7 @@
@@ -9405,7 +10362,7 @@ index 4c8f3a874e..b12b5b75da 100644
  #if !__fortify_use_clang
  __errordecl (__openat2_invalid_size,
 diff --git a/sysdeps/unix/sysv/linux/bits/fcntl-linux.h b/sysdeps/unix/sysv/linux/bits/fcntl-linux.h
-index 587b815124..6aaa6cc4e7 100644
+index 587b8151..6aaa6cc4 100644
 --- a/sysdeps/unix/sysv/linux/bits/fcntl-linux.h
 +++ b/sysdeps/unix/sysv/linux/bits/fcntl-linux.h
 @@ -485,7 +485,7 @@ extern int open_by_handle_at (int __mountdirfd, struct file_handle *__handle,
@@ -9418,7 +10375,7 @@ index 587b815124..6aaa6cc4e7 100644
  #endif	/* use GNU */
  
 diff --git a/sysdeps/unix/sysv/linux/epoll_pwait2.c b/sysdeps/unix/sysv/linux/epoll_pwait2.c
-index 4da03e3e69..76ec1f8a71 100644
+index 4da03e3e..76ec1f8a 100644
 --- a/sysdeps/unix/sysv/linux/epoll_pwait2.c
 +++ b/sysdeps/unix/sysv/linux/epoll_pwait2.c
 @@ -17,7 +17,7 @@
@@ -9431,7 +10388,7 @@ index 4da03e3e69..76ec1f8a71 100644
  int
  __epoll_pwait2_time64 (int fd, struct epoll_event *ev, int maxev,
 diff --git a/sysdeps/unix/sysv/linux/loongarch/dl-cache.h b/sysdeps/unix/sysv/linux/loongarch/dl-cache.h
-index 955f0dc68f..e52c6e2090 100644
+index 955f0dc6..e52c6e20 100644
 --- a/sysdeps/unix/sysv/linux/loongarch/dl-cache.h
 +++ b/sysdeps/unix/sysv/linux/loongarch/dl-cache.h
 @@ -33,6 +33,8 @@
@@ -9453,7 +10410,7 @@ index 955f0dc68f..e52c6e2090 100644
        };								\
        const size_t lib_len = sizeof ("/lib") - 1;			\
 diff --git a/sysdeps/unix/sysv/linux/loongarch/pointer_guard-asm.h b/sysdeps/unix/sysv/linux/loongarch/pointer_guard-asm.h
-index 75498545cb..006b713f9c 100644
+index 75498545..006b713f 100644
 --- a/sysdeps/unix/sysv/linux/loongarch/pointer_guard-asm.h
 +++ b/sysdeps/unix/sysv/linux/loongarch/pointer_guard-asm.h
 @@ -24,24 +24,40 @@
@@ -9512,7 +10469,7 @@ index 75498545cb..006b713f9c 100644
  
  #endif /* POINTER_GUARD_ASM_H */
 diff --git a/sysdeps/unix/sysv/linux/powerpc/configure b/sysdeps/unix/sysv/linux/powerpc/configure
-index ef2055db92..eb8578404f 100644
+index ef2055db..eb857840 100644
 --- a/sysdeps/unix/sysv/linux/powerpc/configure
 +++ b/sysdeps/unix/sysv/linux/powerpc/configure
 @@ -12,18 +12,12 @@ else case e in #(
@@ -9536,7 +10493,7 @@ index ef2055db92..eb8578404f 100644
  if ac_fn_c_try_compile "$LINENO"
  then :
 diff --git a/sysdeps/unix/sysv/linux/powerpc/configure.ac b/sysdeps/unix/sysv/linux/powerpc/configure.ac
-index 42347a66fc..ca0f82da08 100644
+index 42347a66..ca0f82da 100644
 --- a/sysdeps/unix/sysv/linux/powerpc/configure.ac
 +++ b/sysdeps/unix/sysv/linux/powerpc/configure.ac
 @@ -6,7 +6,8 @@ AC_CACHE_CHECK(whether $CC $CFLAGS -mlong-double-128 uses IBM extended format,
@@ -9550,7 +10507,7 @@ index 42347a66fc..ca0f82da08 100644
  # error "compiler doesn't implement IBM extended format of long double"
  #endif
 diff --git a/sysdeps/unix/sysv/linux/powerpc/pointer_guard-asm.h b/sysdeps/unix/sysv/linux/powerpc/pointer_guard-asm.h
-index 962ad10e59..cb3e031467 100644
+index 962ad10e..cb3e0314 100644
 --- a/sysdeps/unix/sysv/linux/powerpc/pointer_guard-asm.h
 +++ b/sysdeps/unix/sysv/linux/powerpc/pointer_guard-asm.h
 @@ -65,10 +65,6 @@
@@ -9576,7 +10533,7 @@ index 962ad10e59..cb3e031467 100644
  
  #endif /* POINTER_GUARD_ASM_H */
 diff --git a/sysdeps/unix/sysv/linux/recvmmsg.c b/sysdeps/unix/sysv/linux/recvmmsg.c
-index 6fbe4b80aa..6a89f914c2 100644
+index 6fbe4b80..6a89f914 100644
 --- a/sysdeps/unix/sysv/linux/recvmmsg.c
 +++ b/sysdeps/unix/sysv/linux/recvmmsg.c
 @@ -16,7 +16,7 @@
@@ -9589,7 +10546,7 @@ index 6fbe4b80aa..6a89f914c2 100644
  
  static int
 diff --git a/sysdeps/unix/sysv/linux/sh/Makefile b/sysdeps/unix/sysv/linux/sh/Makefile
-index dd3b382ac1..8c4cb73824 100644
+index dd3b382a..8c4cb738 100644
 --- a/sysdeps/unix/sysv/linux/sh/Makefile
 +++ b/sysdeps/unix/sysv/linux/sh/Makefile
 @@ -6,7 +6,9 @@ ifeq ($(subdir),stdlib)
@@ -9604,7 +10561,7 @@ index dd3b382ac1..8c4cb73824 100644
  endif
  
 diff --git a/sysdeps/unix/sysv/linux/sigtimedwait.c b/sysdeps/unix/sysv/linux/sigtimedwait.c
-index a4fa8e9e8e..c2c5e2c0f2 100644
+index a4fa8e9e..c2c5e2c0 100644
 --- a/sysdeps/unix/sysv/linux/sigtimedwait.c
 +++ b/sysdeps/unix/sysv/linux/sigtimedwait.c
 @@ -16,7 +16,7 @@
@@ -9617,7 +10574,7 @@ index a4fa8e9e8e..c2c5e2c0f2 100644
  int
  __sigtimedwait64 (const sigset_t *set, siginfo_t *info,
 diff --git a/sysdeps/unix/sysv/linux/sparc/termios_arch.h b/sysdeps/unix/sysv/linux/sparc/termios_arch.h
-index ce8369847d..b230424943 100644
+index ce836984..b2304249 100644
 --- a/sysdeps/unix/sysv/linux/sparc/termios_arch.h
 +++ b/sysdeps/unix/sysv/linux/sparc/termios_arch.h
 @@ -17,7 +17,10 @@
@@ -9633,7 +10590,7 @@ index ce8369847d..b230424943 100644
  
  #define _HAVE_STRUCT_OLD_TERMIOS 1
 diff --git a/sysdeps/unix/sysv/linux/sys/pidfd.h b/sysdeps/unix/sysv/linux/sys/pidfd.h
-index 93c7defcac..e6c22d61c0 100644
+index 93c7defc..e6c22d61 100644
 --- a/sysdeps/unix/sysv/linux/sys/pidfd.h
 +++ b/sysdeps/unix/sysv/linux/sys/pidfd.h
 @@ -17,6 +17,7 @@
@@ -9661,7 +10618,7 @@ index 93c7defcac..e6c22d61c0 100644
 +
  #endif /* _PIDFD_H  */
 diff --git a/sysdeps/unix/sysv/linux/sysdep-cancel.h b/sysdeps/unix/sysv/linux/sysdep-cancel.h
-index 7fd8258ba5..4b7278915a 100644
+index 7fd8258b..4b727891 100644
 --- a/sysdeps/unix/sysv/linux/sysdep-cancel.h
 +++ b/sysdeps/unix/sysv/linux/sysdep-cancel.h
 @@ -21,5 +21,66 @@
@@ -9733,7 +10690,7 @@ index 7fd8258ba5..4b7278915a 100644
  #endif
 diff --git a/sysdeps/unix/sysv/linux/tst-tcgetattr-stack.c b/sysdeps/unix/sysv/linux/tst-tcgetattr-stack.c
 new file mode 100644
-index 0000000000..b3cace6e85
+index 00000000..b3cace6e
 --- /dev/null
 +++ b/sysdeps/unix/sysv/linux/tst-tcgetattr-stack.c
 @@ -0,0 +1,68 @@
@@ -9806,7 +10763,7 @@ index 0000000000..b3cace6e85
 +
 +#include <support/test-driver.c>
 diff --git a/sysdeps/unix/sysv/linux/x86_64/Makefile b/sysdeps/unix/sysv/linux/x86_64/Makefile
-index 6938382801..528fd951b2 100644
+index 69383828..528fd951 100644
 --- a/sysdeps/unix/sysv/linux/x86_64/Makefile
 +++ b/sysdeps/unix/sysv/linux/x86_64/Makefile
 @@ -10,7 +10,9 @@ ifeq ($(subdir),csu)
@@ -9821,7 +10778,7 @@ index 6938382801..528fd951b2 100644
  endif
  
 diff --git a/sysdeps/x86/Makefile b/sysdeps/x86/Makefile
-index 232e388d32..b4434deb0c 100644
+index 232e388d..b4434deb 100644
 --- a/sysdeps/x86/Makefile
 +++ b/sysdeps/x86/Makefile
 @@ -1,5 +1,12 @@
@@ -9847,7 +10804,7 @@ index 232e388d32..b4434deb0c 100644
  endif
  
 diff --git a/sysdeps/x86/dl-cacheinfo.h b/sysdeps/x86/dl-cacheinfo.h
-index 674545c796..2d6b979215 100644
+index 674545c7..2d6b9792 100644
 --- a/sysdeps/x86/dl-cacheinfo.h
 +++ b/sysdeps/x86/dl-cacheinfo.h
 @@ -1,5 +1,6 @@
@@ -9874,7 +10831,7 @@ index 674545c796..2d6b979215 100644
  
    tunable_size = TUNABLE_GET (x86_memset_non_temporal_threshold, long int, NULL);
 diff --git a/sysdeps/x86_64/Makefile b/sysdeps/x86_64/Makefile
-index ff0463d7ca..dfb344d74a 100644
+index ff0463d7..dfb344d7 100644
 --- a/sysdeps/x86_64/Makefile
 +++ b/sysdeps/x86_64/Makefile
 @@ -467,10 +467,12 @@ $(objpfx)tst-shstk-legacy-1e-static.out: \
@@ -9891,7 +10848,7 @@ index ff0463d7ca..dfb344d74a 100644
  $(objpfx)tst-shstk-legacy-1g.out: \
    $(..)/sysdeps/x86_64/tst-shstk-legacy-1g.sh $(objpfx)tst-shstk-legacy-1g
 diff --git a/sysdeps/x86_64/fpu/multiarch/s_tanh-fma.c b/sysdeps/x86_64/fpu/multiarch/s_tanh-fma.c
-index 1b808b1227..1e6b33740a 100644
+index 1b808b12..1e6b3374 100644
 --- a/sysdeps/x86_64/fpu/multiarch/s_tanh-fma.c
 +++ b/sysdeps/x86_64/fpu/multiarch/s_tanh-fma.c
 @@ -1,10 +1,4 @@
@@ -9906,7 +10863,7 @@ index 1b808b1227..1e6b33740a 100644
  #define SECTION __attribute__ ((section (".text.fma")))
  
 diff --git a/sysdeps/x86_64/fpu/multiarch/s_tanh.c b/sysdeps/x86_64/fpu/multiarch/s_tanh.c
-index ec8826f634..9048c977c1 100644
+index ec8826f6..9048c977 100644
 --- a/sysdeps/x86_64/fpu/multiarch/s_tanh.c
 +++ b/sysdeps/x86_64/fpu/multiarch/s_tanh.c
 @@ -25,10 +25,9 @@ extern double __redirect_tanh (double);

@@ -5,7 +5,7 @@ let glibc = import "../glibc/build.ncl" in
 let go = import "../go/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let version = "1.16.0" in
+let version = "1.16.1" in
 {
   name = "spire",
 
@@ -13,7 +13,7 @@ let version = "1.16.0" in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/spiffe/spire/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "5a3423c403f5bbe8bbd4595e56715e06610598854af364ad298ca6717473d9b3",
+      sha256 = "98ed82ee219db35c71916fa9617da05a8cc57bd99f01f0bdf69497ba9e2d85b3",
       extract = true,
       strip_prefix = "spire-%{version}",
     } | Source,

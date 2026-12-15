@@ -2,7 +2,7 @@ let { Attrs, BuildSpec, Local, OutputBin, Source, Test, .. } = import "minimal.n
 let bash = import "../bash/build.ncl" in
 let go = import "../go/build.ncl" in
 
-let version = "1.37.3" in
+let version = "1.37.4" in
 
 {
   name = "kubectl",
@@ -11,7 +11,7 @@ let version = "1.37.3" in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/kubernetes/kubernetes/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "e855a5151a209537df57e10c13eb07ab164e2fc50137a6649e99e5366bc0bb57",
+      sha256 = "d60674e847e545c45746bbb87cff08136254af81485319ba14093c94e73abeea",
       extract = true,
       strip_prefix = "kubernetes-%{version}",
     } | Source,

@@ -3,20 +3,16 @@ let base-bootstrap = import "../base-bootstrap/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let make = import "../make/build.ncl" in
-let patch = import "../patch/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
 let glibc = import "../glibc/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
 
-let version = "3.54.1" in
+let version = "3.55.0" in
 {
   name = "sqlite",
   build_deps = [
     { file = "build.sh" } | Local,
-    # CVE-2026-119586: upstream check-in d684ccc9ec4e41d8 re-targeted at the
-    # amalgamated shell.c (provenance + adaptation in the patch header).
-    { file = "CVE-2026-119586-recover-tail.patch" } | Local,
     {
       # ⚠ Nothing below derives from `version` above: the mirrored archive name
       # carries the zero-padded release number (major, then two digits per
@@ -24,12 +20,11 @@ let version = "3.54.1" in
       # sha256 is its own copy. A bump must change all three together — this
       # line was left on 3500400 while version+sha256 moved to 3.53.3, so every
       # build failed HashMismatch until the 3.53.3 archive was mirrored.
-      url = "gs://minimal-staging-archives/sqlite-autoconf-3540100.tar.gz",
-      sha256 = "926ef8d3eab93fbf6e06011901273eec076b25594a4e1cdadd50c987f4f6d64e"
+      url = "gs://minimal-staging-archives/sqlite-autoconf-3550000.tar.gz",
+      sha256 = "1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8"
     } | Source,
     base-bootstrap,
     make,
-    patch,
     toolchain,
   ],
   runtime_deps = [

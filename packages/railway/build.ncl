@@ -1,33 +1,23 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, OutputBin, Source, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
-let patch = import "../patch/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "5.77.3" in
+let version = "5.84.0" in
 {
   name = "railway",
   build_deps = [
     { file = "build.sh" } | Local,
-    # CVE-2026-111943 (eMudhra intermediate key compromise): pins rustls-webpki
-    # 0.103.16 (RUSTSEC-2026-0382, distrusts the 8 intermediates) and
-    # webpki-roots / webpki-root-certs 1.0.10 (RUSTSEC-2026-0383, drops emSign ECC
-    # Root CA - G3) in upstream's Cargo.lock. Lock-only: version + checksum lines
-    # (plus whatever cargo had to move with them). Drop on the first upstream
-    # release whose Cargo.lock already has those versions; a version bump that
-    # keeps it fails at `patch` rather than silently shipping the old lock.
-    { file = "cve-2026-111943-webpki-lock.patch" } | Local,
     {
       url = "gs://minimal-staging-archives/railwayapp/cli/v%{version}.tar.gz",
-      sha256 = "034f221835bac27ed1301e5e1d94d0999be2afba093d2fdf2264cfedea708b46",
+      sha256 = "86eaba8df26a6037d7224b9311613c2faef0d21830749a9b4af51b8210f4fd19",
       extract = true,
       strip_prefix = "cli-%{version}",
     } | Source,
     base,
-    patch,
     rust,
     toolchain,
   ],

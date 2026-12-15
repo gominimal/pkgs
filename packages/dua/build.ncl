@@ -8,14 +8,14 @@ let toolchain = import "../toolchain/build.ncl" in
 let make = import "../make/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
-let version = "3.1.1" in
+let version = "3.2.0" in
 {
   name = "dua",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/Byron/dua-cli/v%{version}.tar.gz",
-      sha256 = "772c589e0c7b016446b2261849d4b9d629197bd37193d2ca62935f145a54143a",
+      sha256 = "d7ad7bb2c70ce81ec4758e1076c27a33fce0ceaf3cc03278f821572cd2763c34",
       extract = true,
       strip_prefix = "dua-cli-%{version}",
     } | Source,

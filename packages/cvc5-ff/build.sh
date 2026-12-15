@@ -33,6 +33,24 @@ make -C "$CADICAL/build" -j"$(nproc)" libcadical.a
 cp "$CADICAL/build/libcadical.a" "$DEPS/lib/"
 cp "$CADICAL/src/cadical.hpp" "$CADICAL/src/tracer.hpp" "$DEPS/include/cadical/"
 
+# --- SymFPU, carrying cvc5's own patches, into $DEPS --------------------------
+# Since 1.5.0, FindSymFPU.cmake accepts a system SymFPU only if it carries
+# cvc5's patches (cmake/deps-utils/symfpu-*.patch: encoding fixes for the
+# experimental FP formats, and SYMFPU_CVC5_PATCH_LEVEL, which it checks), and
+# upstream SymFPU ships none of them. Copy the fleet's headers and apply the
+# patches from this cvc5 tarball, so the patch set moves with cvc5's version.
+# CMAKE_PREFIX_PATH=$DEPS makes find_path pick $DEPS/include ahead of
+# /usr/include; the configure.log check below makes sure it did. If the
+# unpatched copy ever shadows it at compile time, cvc5's sources #error on the
+# missing SYMFPU_CVC5_PATCH_LEVEL rather than build against it.
+mkdir -p "$DEPS/include"
+cp -R /usr/include/symfpu "$DEPS/include/"
+chmod -R u+w "$DEPS/include/symfpu"
+for p in "$SRC"/cmake/deps-utils/symfpu-*.patch; do
+  [ -e "$p" ] || continue
+  patch -p1 -d "$DEPS/include/symfpu" -i "$p"
+done
+
 # --- cvc5 -------------------------------------------------------------------
 # FindCoCoA.cmake reads the CoCoALib version from a `COCOALIB_VERSION=` line
 # in CoCoA/library.H, a line CoCoALib's generated unified header does not
@@ -54,7 +72,7 @@ grep -qF 'REGEX "^// Unified header file for CoCoALib version [0-9.]+$"' cmake/F
 #    go in a private directory. cvc5 sets the binary's RUNPATH to
 #    $ORIGIN/../$CMAKE_INSTALL_LIBDIR itself.
 cmake -S "$SRC" -B build -G Ninja \
-  -DCMAKE_BUILD_TYPE=Production \
+  -DCMAKE_BUILD_TYPE=Unrestricted \
   -DCMAKE_INSTALL_PREFIX=/usr \
   -DCMAKE_INSTALL_LIBDIR=lib/cvc5-ff \
   -DCMAKE_PREFIX_PATH="$DEPS" \
@@ -80,7 +98,7 @@ cat configure.log
 
 # Every dependency is the one we supply ("Found", not "Building").
 grep -F -- '-- Found CaDiCaL' configure.log
-grep -F -- '-- Found SymFPU' configure.log
+grep -F -- "-- Found SymFPU: $DEPS/include" configure.log
 grep -F -- '-- Found Poly 0.2.1' configure.log
 grep -F -- '-- Found CoCoA 0.99850' configure.log
 

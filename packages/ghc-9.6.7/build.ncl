@@ -1,3 +1,4 @@
+# pkgmgr: bootstrap_rung = "ghc"
 let { subsetOf, Attrs, BuildSpec, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let { target, .. } = import "config.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in

@@ -6,7 +6,7 @@ let toolchain = import "../toolchain/build.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "0.51.3" in
+let version = "0.51.4" in
 {
   name = "ast-grep",
 
@@ -14,7 +14,7 @@ let version = "0.51.3" in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/ast-grep/ast-grep/archive/refs/tags/%{version}.tar.gz",
-      sha256 = "2a40a15fe439f24e24a88d2dd0bd3433a47bbd5032d43f6a4aa2522e397e8def",
+      sha256 = "b6a87a22016482fdb4e5850c06235c48bb30d16c21ff13947b867a800820396d",
       extract = true,
       strip_prefix = "ast-grep-%{version}",
     } | Source,
