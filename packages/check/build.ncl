@@ -1,5 +1,6 @@
 let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
+let which = import "../which/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let autoconf = import "../autoconf/build.ncl" in
@@ -22,7 +23,8 @@ let version = "0.15.2" in
       url = "gs://minimal-staging-archives/check-%{version}.tar.gz",
       sha256 = "a8de4e0bacfb4d76dd1c618ded263523b53b85d92a146d8835eb1a52932fa20a",
     } | Source,
-    base,
+    base-build,
+    which, # the build runs `which` (gominimal/pkgs#2031)
     toolchain,
     coreutils,
     automake,

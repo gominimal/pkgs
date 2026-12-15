@@ -1,5 +1,5 @@
 let { Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let diffutils = import "../diffutils/build.ncl" in
 let bash = import "../bash/build.ncl" in
@@ -23,7 +23,7 @@ let version = "2.0.0" in
       url = "https://github.com/google/google-java-format/releases/download/v%{version}/google-java-format-%{version}-all-deps.jar",
       sha256 = "c78feb48c549fa7114b7ea11db3b456808f7b371ffe84e6643a44dd2f9588639",
     } | Source,
-    base,
+    base-build,
   ],
   runtime_deps = [
     bash, # usr/bin/google-java-format is a /bin/sh wrapper

@@ -1,6 +1,7 @@
 # ocaml/ocaml-re — pure-OCaml regex library (github release, gs://-mirrored). Dep of calendar → easy_logging → charon-ml on the OCaml→aeneas spine.
 let { Attrs, BuildSpec, Local, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let ocaml = import "../ocaml/build.ncl" in
 let dune = import "../dune/build.ncl" in
 let ocamlfind = import "../ocamlfind/build.ncl" in
@@ -19,7 +20,7 @@ let version = "1.12.0" in
       extract = true,
       strip_prefix = "ocaml-re-1.12.0",
     } | Source,
-    base,
+    base-build,
     ocaml,
     dune,
     ocamlfind,

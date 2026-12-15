@@ -1,7 +1,7 @@
 # Imported from Wolfi `zeromq` by `pkgmgr import-wolfi` (cmake build),
 # with outputs + runtime_deps refined from a verified `minimal package` build.
 let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let grep = import "../grep/build.ncl" in
@@ -19,7 +19,7 @@ let version = "4.3.5" in
   build_deps = [
     { file = "build.sh" } | Local,
     { file = "0001-cmake-add-curve_keygen-binary.patch" } | Local,
-    base,
+    base-build,
     cmake,
     ninja,
     pkgconf,

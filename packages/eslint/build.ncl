@@ -1,7 +1,7 @@
 # Imported from Wolfi `eslint` by `pkgmgr import-wolfi` (node build),
 # with outputs refined from a verified `minimal package` build.
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let node-lts = import "../node-lts/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let version = "10.17.0" in
@@ -9,7 +9,7 @@ let version = "10.17.0" in
   name = "eslint",
   build_deps = [
     { file = "build.sh" } | Local,
-    base,
+    base-build,
     node-lts,
   ],
   runtime_deps = [coreutils, subsetOf node-lts ["node"]],

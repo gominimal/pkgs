@@ -1,6 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let { target, .. } = import "config.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let bash = import "../bash/build.ncl" in
@@ -61,7 +61,7 @@ in
           sha256 = dotnet_arm64_sha256,
         } | Source,
     } target,
-    base,
+    base-build,
     binutils, # readelf: the no-OpenSSL-3 check in build.sh
     jq, # reads the runner's deps.json / runtimeconfig.json
   ],

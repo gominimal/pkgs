@@ -1,5 +1,5 @@
 let { subsetOf, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
 let ninja = import "../ninja/build.ncl" in
@@ -37,7 +37,7 @@ let version = "21.1.8" in
       url = "gs://minimal-staging-archives/third-party-%{version}.src.tar.xz",
       sha256 = "7fe99424384aea529ffaeec9cc9dfb8b451fd1852c03fc109e426fe208a1f1a7"
     } | Source,
-    base,
+    base-build,
     cmake,
     ninja,
     python,

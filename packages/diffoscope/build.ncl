@@ -1,6 +1,6 @@
 let { BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let uv = import "../uv/build.ncl" in
 let python = import "../python/build.ncl" in
@@ -15,7 +15,7 @@ let version = "342" in
       url = "gs://minimal-staging-archives/diffoscope-%{version}.tar.gz",
       sha256 = "46eff3ae757d6eaae79c88d64db67796cdbb094dca0b516dc93972f0a0d924c1"
     } | Source,
-    base,
+    base-build,
     toolchain,
     uv,
   ],

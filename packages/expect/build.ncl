@@ -1,5 +1,5 @@
 let { standaloneTest, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let patch = import "../patch/build.ncl" in
 let python = import "../python/build.ncl" in
 let make = import "../make/build.ncl" in
@@ -24,7 +24,7 @@ let version = "5.45.4" in
     { file = "debian-40-tcl9.patch" } | Local,
     { file = "debian-41-uninitialized.patch" } | Local,
     { file = "expect-5.45.4-gcc15-residual.patch" } | Local,
-    base,
+    base-build,
     make,
     patch,
     python,

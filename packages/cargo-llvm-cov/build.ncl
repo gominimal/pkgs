@@ -5,7 +5,7 @@
 # looks for them in `$(rustc --print target-libdir)/../bin` (rustup's
 # llvm-tools component), else takes LLVM_COV and LLVM_PROFDATA.
 let { subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let rust = import "../rust/build.ncl" in
@@ -27,7 +27,7 @@ let version = "0.9.4" in
       # a .crate is a gzipped tar; build.sh unpacks it (Source extraction keys on the extension)
       extract = false,
     } | Source,
-    base,
+    base-build,
     rust,
     toolchain,
   ],

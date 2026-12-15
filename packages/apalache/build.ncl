@@ -26,7 +26,7 @@
 # The version is the one quint pins: `apalache_pin` in packages/quint/build.ncl
 # (quint's DEFAULT_APALACHE_VERSION_TAG), so `quint verify` can use this install.
 let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash = import "../bash/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
@@ -45,7 +45,7 @@ let version = "0.62.4" in
       sha256 = "b781b53bba32fac14ac2e02b0332e1dc2edc64cb7b850c0608d8142cc7aa2ef4",
       extract = false,
     } | Source,
-    base,
+    base-build,
   ],
   runtime_deps = [
     bash, # the launcher is `#!/usr/bin/env bash`

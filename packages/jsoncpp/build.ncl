@@ -2,6 +2,7 @@
 # with outputs + runtime_deps refined from a verified `minimal package` build.
 let { subsetOf, Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
 let ninja = import "../ninja/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
@@ -13,7 +14,7 @@ let version = "1.9.8" in
   name = "jsoncpp",
   build_deps = [
     { file = "build.sh" } | Local,
-    base,
+    base-build,
     cmake,
     ninja,
     pkgconf,

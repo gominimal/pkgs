@@ -4,7 +4,7 @@ let { subsetOf, Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, ..
   import "minimal.ncl"
 in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let make = import "../make/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
@@ -20,7 +20,7 @@ let version = "2.4" in
       extract = true,
       strip_prefix = "buddy-%{version}",
     } | Source,
-    base,
+    base-build,
     make,
     toolchain,
   ],

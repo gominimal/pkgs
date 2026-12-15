@@ -1,5 +1,5 @@
 let { standaloneTest, BuildSpec, Local, OutputBin, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let libusb = import "../libusb/build.ncl" in
 let make = import "../make/build.ncl" in
@@ -18,7 +18,7 @@ let version = "0.11" in
       extract = true,
       strip_prefix = "dfu-util-%{version}",
     } | Source,
-    base,
+    base-build,
     libusb,
     make,
     pkgconf,

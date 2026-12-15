@@ -1,6 +1,7 @@
 let { Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
+let which = import "../which/build.ncl" in
 let make = import "../make/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -21,7 +22,8 @@ let version = "1.8.0" in
       extract = true,
       strip_prefix = "libbpf-%{version}",
     } | Source,
-    base,
+    base-build,
+    which, # the build runs `which` (gominimal/pkgs#2031)
     make,
     pkgconf,
     toolchain,

@@ -1,6 +1,6 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-language-server = import "../bash-language-server/build.ncl" in
 let emacs = import "../emacs/build.ncl" in
 let git = import "../git/build.ncl" in
@@ -162,7 +162,7 @@ let typescript-language-server = import "../typescript-language-server/build.ncl
       sha256 = "66f55e0dfa9d654484146c405261d667196d3b20872fa3f7813d5125a82d6de8",
       extract = true,
     } | Source,
-    base,
+    base-build,
     emacs,
     toolchain,
   ],

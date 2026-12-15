@@ -1,5 +1,5 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let patch = import "../patch/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -29,7 +29,7 @@ let version = "0.46.1" in
       extract = true,
       strip_prefix = "zellij-%{version}",
     } | Source,
-    base,
+    base-build,
     patch,
     rust,
     toolchain,

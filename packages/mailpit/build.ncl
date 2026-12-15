@@ -1,5 +1,5 @@
 let { Attrs, BuildSpec, Local, Needs, OutputBin, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let grep = import "../grep/build.ncl" in
@@ -22,7 +22,7 @@ let version = "1.35.1" in
       extract = true,
       strip_prefix = "mailpit-%{version}",
     } | Source,
-    base,
+    base-build,
     go,
     node-lts,
   ],

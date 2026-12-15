@@ -1,5 +1,5 @@
 let { standaloneTest, Attrs, BuildSpec, Local, Needs, OutputBin, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bun = import "../bun/build.ncl" in
 let git = import "../git/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
@@ -14,7 +14,7 @@ let version = "2.5.1" in
       url = "https://github.com/anomalyco/opencode/archive/refs/tags/v%{version}.tar.gz",
       sha256 = "b1caaf0d861e96c3e40bbb1063ed12c80d2042062d89899f53b9e2e2f5cd3aa7",
     } | Source,
-    base,
+    base-build,
     bun,
   ],
 

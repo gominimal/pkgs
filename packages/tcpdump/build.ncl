@@ -1,7 +1,7 @@
 let { Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let libcap-ng = import "../libcap-ng/build.ncl" in
@@ -38,7 +38,7 @@ let expected = "1.000000 IP 10.0.0.1.1234 > 10.0.0.2.9999: UDP, length 2" in
       extract = true,
       strip_prefix = "tcpdump-%{version}",
     } | Source,
-    base,
+    base-build,
     libcap-ng,
     libpcap,
     make,

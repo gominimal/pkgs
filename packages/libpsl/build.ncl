@@ -1,5 +1,5 @@
 let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let libidn2 = import "../libidn2/build.ncl" in
 let libunistring = import "../libunistring/build.ncl" in
 let meson = import "../meson/build.ncl" in
@@ -15,7 +15,7 @@ let version = "0.23.3" in
       url = "gs://minimal-staging-archives/libpsl-%{version}.tar.gz",
       sha256 = "93941f85a1e7bd593fa94f299233cb5dfc91cd144fd9a78a6ceb75001c5b03be"
     } | Source,
-    base,
+    base-build,
     meson,
     ninja,
     pkgconf,

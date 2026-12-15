@@ -4,7 +4,7 @@ let coreutils = import "../coreutils/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let python = import "../python/build.ncl" in
 
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let meson = import "../meson/build.ncl" in
 let ninja = import "../ninja/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
@@ -123,7 +123,7 @@ let httplib_version = "0.67.0" in
       sha256 = "be711ddaf7a3655d8f23aa5655709250b24d247aedd4b2629989d18b6164e5be",
       extract = false,
     } | Source,
-    base,
+    base-build,
     meson,
     ninja,
     pkgconf,

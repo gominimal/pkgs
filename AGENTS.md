@@ -207,9 +207,10 @@ entry in `build_deps` if you have a dependency in `runtime_deps`.
 Any package listed in `build_deps` that itself has `runtime_deps` (transitive `runtime_deps`) will also be
 injected into the build environment.
 
-There are two common packages worth noting: `base` and `toolchain`.
+There are three common packages worth noting: `base-build`, `base` and `toolchain`.
 
- * `base` - Contains bash,glibc,coreutils,grep,awk etc. All the standard basic linux CLI stuff you expect.
+ * `base-build` - Contains bash,glibc,coreutils,grep,awk etc. All the standard basic linux CLI stuff a build needs. Use it in `build_deps`.
+ * `base` - `base-build` plus the interactive tools a person reaches for in a box (`ps`, `top`, `pgrep`, `killall`, `which`, ...), from procps-ng, psmisc and which. Every box starts from it. Use it in `runtime_deps` and `test_deps`, not `build_deps`: a build that runs one of those tools lists its package (`which`, or `subsetOf procps-ng ["sbins"]` for `sysctl`) in `build_deps` (gominimal/pkgs#2031).
  * `toolchain` - Contains gcc/g++/binutils etc. The 'basic' C toolchain.
 
 These should be used where possible in lieu of exhaustively listing dependencies.
@@ -764,7 +765,7 @@ done
 ```
 
 ```nickel
-  build_deps = [{ file = "build.sh" } | Local, base, node-lts],
+  build_deps = [{ file = "build.sh" } | Local, base-build, node-lts],
   runtime_deps = [coreutils, subsetOf node-lts ["node"]],  # coreutils: `#!/usr/bin/env node`
   outputs = {
     my-tool = { glob = "usr/bin/my-tool" } | OutputBin,

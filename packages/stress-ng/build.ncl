@@ -1,7 +1,7 @@
 # Imported from Wolfi `stress-ng` by `pkgmgr import-wolfi` (Makefile build),
 # with outputs + runtime_deps refined from a verified `minimal package` build.
 let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let make = import "../make/build.ncl" in
@@ -21,7 +21,7 @@ let version = "0.22.03" in
   name = "stress-ng",
   build_deps = [
     { file = "build.sh" } | Local,
-    base,
+    base-build,
     make,
     pkgconf,
     toolchain,

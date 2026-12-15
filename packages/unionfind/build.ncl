@@ -8,6 +8,7 @@
 # our ocaml is 5.3.0, so the newest release FTBFS here (Unbound module Atomic.Loc).
 let { Attrs, BuildSpec, Local, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let ocaml = import "../ocaml/build.ncl" in
 let dune = import "../dune/build.ncl" in
 let ocamlfind = import "../ocamlfind/build.ncl" in
@@ -25,7 +26,7 @@ let version = "20220122" in
       extract = true,
       strip_prefix = "unionfind-20220122-77e9aa955eab31718cc912ea212d32ff087f16ed", # gitlab sha-suffixed top-dir (minimal-supply-chain#347),
     } | Source,
-    base,
+    base-build,
     ocaml,
     dune,
     ocamlfind,

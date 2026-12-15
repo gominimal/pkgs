@@ -1,6 +1,6 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let { target, .. } = import "config.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
 let curl = import "../curl/build.ncl" in
@@ -27,7 +27,7 @@ let version = "1.100.1" in
         extract = true,
         strip_prefix = "rustc-%{version}-src",
       } | Source,
-      base,
+      base-build,
       cmake,
       curl,
       # the stage0 cargo is dynamically linked against libssh2.so.1

@@ -12,7 +12,7 @@ let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Sourc
   import "minimal.ncl"
 in
 let { target, .. } = import "config.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
@@ -64,7 +64,7 @@ in
       sha256 = "cd272bc7b901f15464a44cbae891c3c7fd1847d6309eb7546fbf785bcadc8d7c",
       extract = false,
     } | Source,
-    base,
+    base-build,
     toolchain,
   ],
   runtime_deps = [

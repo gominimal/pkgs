@@ -1,5 +1,5 @@
 let { Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let grep = import "../grep/build.ncl" in
@@ -26,7 +26,7 @@ let version = "0.11.4" in
       url = "https://github.com/mthmulders/mcs/releases/download/v%{version}/mcs-%{version}.jar",
       sha256 = "e447ea0e3a5ae12816767aaf39913e1bf62541331d148d44141e64cbfbc2df5c",
     } | Source,
-    base,
+    base-build,
   ],
   runtime_deps = [
     bash, # usr/bin/mcs is a /bin/sh wrapper

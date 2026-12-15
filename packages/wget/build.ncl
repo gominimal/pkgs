@@ -1,5 +1,5 @@
 let { standaloneTest, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let make = import "../make/build.ncl" in
 let patch = import "../patch/build.ncl" in
@@ -40,7 +40,7 @@ let version = "1.25.0" in
     # can point the data connection anywhere (SSRF). Upstream 4f85853f6418
     # (2026-07-05); Debian carries it as 1.25.0-3.
     { file = "CVE-2026-15146.patch" } | Local,
-    base,
+    base-build,
     toolchain,
     make,
     patch,

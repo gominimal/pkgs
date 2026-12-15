@@ -2,7 +2,7 @@ let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, ..
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let c-ares = import "../c-ares/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
@@ -65,7 +65,7 @@ in
       extract = true,
       strip_prefix = "nghttp2-%{version}",
     } | Source,
-    base,
+    base-build,
     cmake,
     ninja,
     pkgconf,

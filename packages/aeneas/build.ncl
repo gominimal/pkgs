@@ -14,7 +14,7 @@
 # aeneas's OCaml side, which links charon-ml at build time and shells out to the
 # charon binary at runtime.
 let { Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let ocaml = import "../ocaml/build.ncl" in
 let dune = import "../dune/build.ncl" in
@@ -42,7 +42,7 @@ let version = "20261030" in
       extract = true,
       strip_prefix = "AeneasVerif-aeneas-ab34bd2", # github sha-suffixed top-dir
     } | Source,
-    base,
+    base-build,
     ocaml,
     dune,
     ocamlfind,

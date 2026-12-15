@@ -1,5 +1,5 @@
 let { standaloneTest, Attrs, BuildSpec, Local, Needs, OutputBin, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bun = import "../bun/build.ncl" in
 
 let git = import "../git/build.ncl" in
@@ -16,7 +16,7 @@ let version = "0.26.0" in
       extract = true,
       strip_prefix = "hunk-%{version}",
     } | Source,
-    base,
+    base-build,
     bun,
   ],
 

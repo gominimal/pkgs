@@ -1,5 +1,5 @@
 let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let make = import "../make/build.ncl" in
 let patch = import "../patch/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -16,7 +16,7 @@ let version = "1.4.8" in
       sha256 = "67e07c21b770a6d884c5e50ba1d2cfc90732ea57459367d8732ec7ecbeb3be5f",
       extract = true,
     } | Source,
-    base,
+    base-build,
     make,
     patch,
     toolchain,

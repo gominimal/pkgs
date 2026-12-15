@@ -1,5 +1,5 @@
 let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let make = import "../make/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
@@ -20,7 +20,7 @@ let version = "1.13.2" in
       extract = true,
       strip_prefix = "HexPatch-%{version}",
     } | Source,
-    base,
+    base-build,
     rust,
     make,
     cmake,

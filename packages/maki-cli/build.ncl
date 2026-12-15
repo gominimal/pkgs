@@ -1,5 +1,6 @@
 let { subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash = import "../bash/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
@@ -23,7 +24,7 @@ let version = "0.7.4" in
       extract = true,
       strip_prefix = "maki-%{version}",
     } | Source,
-    base,
+    base-build,
     make,
     perl,
     rust,

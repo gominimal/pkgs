@@ -1,5 +1,5 @@
 let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let make = import "../make/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -15,7 +15,7 @@ let version = "9.2.1514" in
       url = "gs://minimal-staging-archives/vim-%{version}.tar.gz",
       sha256 = "64e9ac6cd9e3901dd52580ea813cb6e3ff4ae4ecb8eec02a291425777fac0a6b"
     } | Source,
-    base,
+    base-build,
     make,
     pkgconf,
     toolchain,

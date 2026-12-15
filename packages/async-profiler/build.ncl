@@ -3,7 +3,7 @@ let { Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .
 # the JVM that writes flame graphs, collapsed stacks and JFR. Built from source
 # (see build.sh): the native agent libasyncProfiler.so, the asprof attach
 # launcher, the jfrconv converter and the Java API jar.
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let grep = import "../grep/build.ncl" in
@@ -25,7 +25,7 @@ let version = "4.6" in
       extract = true,
       strip_prefix = "async-profiler-%{version}",
     } | Source,
-    base,
+    base-build,
     toolchain,
     make,
   ],

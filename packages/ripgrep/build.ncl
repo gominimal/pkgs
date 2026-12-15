@@ -1,5 +1,5 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
@@ -17,7 +17,7 @@ let version = "16.0.0" in
       extract = true,
       strip_prefix = "ripgrep-%{version}",
     } | Source,
-    base,
+    base-build,
     rust,
     toolchain,
   ],

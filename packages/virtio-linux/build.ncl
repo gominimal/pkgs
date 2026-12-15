@@ -1,7 +1,7 @@
 let { Attrs, BuildSpec, Local, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bc = import "../bc/build.ncl" in
 let bison = import "../bison/build.ncl" in
 let elfutils = import "../elfutils/build.ncl" in
@@ -25,7 +25,7 @@ let version = "6.12.120" in
       extract = true,
       strip_prefix = "linux-%{version}",
     } | Source,
-    base,
+    base-build,
     bc,
     bison,
     elfutils,

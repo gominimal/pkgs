@@ -1,6 +1,7 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
 let ninja = import "../ninja/build.ncl" in
@@ -34,7 +35,7 @@ let version = "6.12.1" in
       extract = true,
       strip_prefix = "qtdeclarative-everywhere-src-%{version}",
     } | Source,
-    base,
+    base-build,
     toolchain,
     cmake,
     ninja,

@@ -8,7 +8,7 @@
 # tarball; the 338-crate dependency set is vendored (charon-vendor-*.tar.gz) so
 # the build is hermetic + offline (no `needs { internet }`).
 let { subsetOf, Attrs, BuildSpec, Local, OutputBin, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
@@ -48,7 +48,7 @@ let version = "0.1.304" in
       sha256 = "4380fe1dbde99cd50b6a452e07021f4474e8a7d290ffff7776f274cb78f952a4",
       extract = false,
     } | Source,
-    base,
+    base-build,
     rust-nightly-charon,
     gcc,
     toolchain,

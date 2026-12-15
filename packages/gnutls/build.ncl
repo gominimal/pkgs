@@ -1,5 +1,5 @@
 let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let gmp = import "../gmp/build.ncl" in
@@ -24,7 +24,7 @@ let api = std.string.join "." (std.array.slice 0 2 (std.string.split "." version
       extract = true,
       strip_prefix = "gnutls-%{version}",
     } | Source,
-    base,
+    base-build,
     make,
     pkgconf,
     toolchain,

@@ -1,5 +1,5 @@
 let { Attrs, BuildSpec, Local, Needs, OutputBin, OutputLib, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let make = import "../make/build.ncl" in
@@ -21,7 +21,7 @@ let version = "9.20.31" in
       url = "https://downloads.isc.org/isc/bind9/%{version}/bind-%{version}.tar.xz",
       sha256 = "9bfecd503ec79209d321053689c794da9f8dba993a24e9cd6bd7aa87cdf4122f",
     } | Source,
-    base,
+    base-build,
     toolchain,
     make,
     pkgconf,

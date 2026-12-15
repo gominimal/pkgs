@@ -1,5 +1,5 @@
 let { standaloneTest, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, OutputLib, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let make = import "../make/build.ncl" in
 let libpsl = import "../libpsl/build.ncl" in
 let openssl = import "../openssl/build.ncl" in
@@ -20,7 +20,7 @@ let version = "8.24.0" in
       extract = true,
       strip_prefix = "curl-%{version}",
     } | Source,
-    base,
+    base-build,
     make,
     perl,
     pkgconf,

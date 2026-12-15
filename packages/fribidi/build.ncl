@@ -1,5 +1,5 @@
 let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let ninja = import "../ninja/build.ncl" in
 let meson = import "../meson/build.ncl" in
@@ -18,7 +18,7 @@ let version = "1.0.18" in
       extract = true,
       strip_prefix = "fribidi-%{version}",
     } | Source,
-    base,
+    base-build,
     meson,
     ninja,
     pkgconf,

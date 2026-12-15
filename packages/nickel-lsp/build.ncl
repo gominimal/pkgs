@@ -1,5 +1,5 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, OutputBin, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let patch = import "../patch/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
@@ -21,7 +21,7 @@ let version = "1.18.0" in
       extract = true,
       strip_prefix = "nickel-%{version}",
     } | Source,
-    base,
+    base-build,
     patch,
     rust,
     toolchain,

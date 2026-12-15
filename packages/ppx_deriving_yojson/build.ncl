@@ -1,6 +1,7 @@
 # Auto-bootstrapped from https://github.com/ocaml-ppx/ppx_deriving_yojson by `pkgmgr bootstrap` (ocaml/dune build).
 let { Attrs, BuildSpec, Local, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let ocaml = import "../ocaml/build.ncl" in
 let dune = import "../dune/build.ncl" in
 let yojson = import "../yojson/build.ncl" in
@@ -21,7 +22,7 @@ let version = "3.10.0" in
       extract = true,
       strip_prefix = "ppx_deriving_yojson-%{version}",
     } | Source,
-    base,
+    base-build,
     ocaml,
     dune,
     yojson,

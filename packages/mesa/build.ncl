@@ -1,6 +1,6 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let meson = import "../meson/build.ncl" in
@@ -40,7 +40,7 @@ let version = "26.3.1" in
       extract = true,
       strip_prefix = "mesa-%{version}",
     } | Source,
-    base,
+    base-build,
     meson,
     ninja,
     pkgconf,

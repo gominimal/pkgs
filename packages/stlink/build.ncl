@@ -1,5 +1,5 @@
 let { standaloneTest, subsetOf, BuildSpec, Local, OutputBin, OutputLib, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
@@ -20,7 +20,7 @@ let version = "1.9.0" in
       extract = true,
       strip_prefix = "stlink-%{version}",
     } | Source,
-    base,
+    base-build,
     cmake,
     libusb,
     make,

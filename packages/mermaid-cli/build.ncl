@@ -1,5 +1,6 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let curl = import "../curl/build.ncl" in
 let gh = import "../gh/build.ncl" in
 let node-lts = import "../node-lts/build.ncl" in
@@ -31,7 +32,7 @@ let version = "12.2.0" in
       url = "https://github.com/mermaid-js/mermaid-cli/archive/refs/tags/%{version}.tar.gz",
       sha256 = "a09035e3eb7904c8e9a7de767cc49ce868945354484a9ef17ad2d683a024c5bd",
     } | Source,
-    base,
+    base-build,
     curl,
     gh,
     node-lts,

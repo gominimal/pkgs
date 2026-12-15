@@ -1,7 +1,7 @@
 # Imported from Wolfi `lsof` by `pkgmgr import wolfi` (autotools build).
 # TODO: REVIEWER — verify deps/outputs/runtime_deps + the build.sh opts.
 let { Attrs, BuildSpec, Local, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let grep = import "../grep/build.ncl" in
@@ -19,7 +19,7 @@ let version = "4.99.7" in
   name = "lsof",
   build_deps = [
     { file = "build.sh" } | Local,
-    base,
+    base-build,
     autoconf,
     groff,
     automake,

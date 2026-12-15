@@ -1,7 +1,7 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } =
   import "minimal.ncl"
 in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -59,7 +59,7 @@ let mimalloc = "2.5.2" in
       sha256 = "5cf9d2a10fae5551b764e888a623da411c6c6beb0221b847f83492ab1932bdab",
       extract = false,
     } | Source,
-    base,
+    base-build,
     toolchain,
     meson,
     ninja,

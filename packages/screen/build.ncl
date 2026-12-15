@@ -1,6 +1,6 @@
 let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, .. } = import "minimal.ncl" in
 let sed = import "../sed/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let make = import "../make/build.ncl" in
 
@@ -20,7 +20,7 @@ let version = "5.0.3" in
       strip_prefix = "screen-%{version}",
     } | Source,
     sed,
-    base,
+    base-build,
     toolchain,
     make,
   ],

@@ -1,5 +1,5 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let openssl = import "../openssl/build.ncl" in
@@ -18,7 +18,7 @@ let version = "55.0" in
       extract = true,
       strip_prefix = "cloud-hypervisor-%{version}",
     } | Source,
-    base,
+    base-build,
     openssl,
     rust,
     toolchain,

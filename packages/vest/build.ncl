@@ -1,5 +1,5 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputBin, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let rust = import "../rust/build.ncl" in
@@ -30,7 +30,7 @@ let commit = "2c7a32e304d7b1bfd8a93fa0dd48367b3f3126bc" in
       sha256 = "ff12a07a4c1643e21e122a0626d8b6c0b82a6e8d6e6a460cc62681418db8a44c",
       extract = false,
     } | Source,
-    base,
+    base-build,
     rust,
     toolchain,
   ],

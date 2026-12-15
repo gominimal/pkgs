@@ -14,7 +14,7 @@
 # version still downloads, as upstream does.
 let { subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let apalache = import "../apalache/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
@@ -49,7 +49,7 @@ let apalache_version = apalache.attrs.upstream_version in
       # a GitHub archive under a renamed file; build.sh unpacks it
       extract = false,
     } | Source,
-    base,
+    base-build,
     node-lts,
     rust,
     toolchain,

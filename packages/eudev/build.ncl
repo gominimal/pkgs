@@ -1,6 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let gperf = import "../gperf/build.ncl" in
 let make = import "../make/build.ncl" in
@@ -18,7 +18,7 @@ let version = "3.3.2" in
       extract = true,
       strip_prefix = "eudev-%{version}",
     } | Source,
-    base,
+    base-build,
     gperf,
     make,
     # 3.2.15's shipped configure aborts with "pkg-config not found" without
