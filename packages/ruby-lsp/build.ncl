@@ -21,6 +21,8 @@ let version = "0.26.11" in
   # nor toolchain carries make.
   build_deps = [
     { file = "build.sh" } | Local,
+    # Pins the composed bundle's ruby-lsp to this version (#799).
+    { file = "pin-composed-ruby-lsp.rb" } | Local,
     {
       url = "https://rubygems.org/downloads/ruby-lsp-%{version}.gem",
       sha256 = "4cc8f1587237ff8c9031680b5491df901a82559eeaa1ae96863ffe700b32583d",
@@ -73,9 +75,9 @@ let version = "0.26.11" in
     # which requires (1) the wrapper to select a writable GEM_HOME under
     # XDG_CACHE_HOME rather than the read-only vendored store, and (2) a
     # runtime env that can compile native-extension gems (prism, debug,
-    # io-console, ...). The full composed startup needs rubygems.org and
-    # floats to the newest release, so it is deliberately not tested here;
-    # these two offline checks cover the failure modes we actually hit.
+    # io-console, ...). The full composed startup needs rubygems.org for the
+    # project's own gems, so it is not run here; these two offline checks
+    # cover the failure modes we actually hit.
     composed_bundle_prereqs =
       {
         class = 'Standalone,
@@ -83,6 +85,20 @@ let version = "0.26.11" in
         cmds = [
           ["/bin/bash", "-c", "export XDG_CACHE_HOME=/tmp/xdg; ruby-lsp --version && test -d /tmp/xdg/ruby-lsp/gems"],
           ["/bin/bash", "-c", "cd $(mktemp -d) && printf 'void Init_t(void) {}\\n' > t.c && printf 'require \"mkmf\"\\ncreate_makefile(\"t\")\\n' > extconf.rb && ruby extconf.rb && make && test -f t.so"],
+        ],
+      } | Test,
+
+    # The composed Gemfile pins ruby-lsp to the packaged version instead of
+    # upstream's ">= 0.18.0", which made every session run whatever
+    # rubygems.org served that day (#799). Writes the Gemfile for an empty
+    # project offline and checks the line; the negative control is the
+    # unpinned form, which must be absent.
+    composed_bundle_pins_ruby_lsp =
+      {
+        class = 'Standalone,
+        test_deps = [],
+        cmds = [
+          ["/bin/bash", "-c", "cd $(mktemp -d) && mkdir .ruby-lsp && ruby -I /usr/lib/ruby-lsp/gems/gems/ruby-lsp-%{version}/lib -e 'require \"ruby_lsp/setup_bundler\"; RubyLsp::SetupBundler.new(Dir.pwd, launcher: true).send(:write_custom_gemfile)' && grep -qxF 'gem \"ruby-lsp\", \"= %{version}\", require: false, group: :development' .ruby-lsp/Gemfile && ! grep -qF '>= 0.18.0' .ruby-lsp/Gemfile"],
         ],
       } | Test,
   },

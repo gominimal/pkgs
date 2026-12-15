@@ -14,6 +14,12 @@ export GEM_PATH="$GEMS"
 # beat gemrc, keeping this vendored install self-contained.
 gem install --local --no-document --bindir "$GEMS/bin" "ruby-lsp-$MINIMAL_ARG_VERSION.gem"
 
+# Pin the per-project composed bundle to this version (gominimal/pkgs#799; the
+# script says why). It fails the build if upstream's line moved.
+ruby pin-composed-ruby-lsp.rb \
+  "$GEMS/gems/ruby-lsp-$MINIMAL_ARG_VERSION/lib/ruby_lsp/setup_bundler.rb" \
+  "$MINIMAL_ARG_VERSION"
+
 # Drop install residue that is either non-reproducible (gem_make.out and
 # mkmf.log record a per-run temp dir name like .gem.20260823-3-k0190w)
 # or dead weight at runtime (the downloaded .gem archives and the native
@@ -28,7 +34,7 @@ find "$GEMS/gems" -path '*/ext/*' -name '*.o' -delete
 # without a network, but point GEM_HOME at a writable per-user dir.
 # ruby-lsp always starts through a per-project "composed bundle"
 # (ruby-lsp-launcher writes a private Gemfile and runs `bundle install`,
-# pulling the project's gems plus the newest ruby-lsp), and bundler's
+# pulling the project's gems plus this ruby-lsp, pinned above), and bundler's
 # default install target is GEM_HOME — with the read-only vendored store
 # there it dies at startup with Bundler::ReadOnlyFileSystemError, which
 # eglot reports as "server died". Composed installs land in the cache
