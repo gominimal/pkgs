@@ -20,8 +20,11 @@ let toolchain = import "../toolchain/build.ncl" in
 # are compiled from source (sharp against the system libvips). The Cursor SDK
 # platform packages are dropped because they ship prebuilt binaries, so the
 # optional Cursor coding-agent integration is unavailable.
-# sharp-package-lock.json pins the sharp build inputs; regenerate it with
-# `npm install --package-lock-only --ignore-scripts` when sharp_version moves.
+# sharp-package-lock.json pins the sharp build inputs. When sharp_version moves,
+# update sharp-package.json, copy both files to an empty directory as
+# package.json and package-lock.json, run
+# `npm install --package-lock-only --ignore-scripts` there, and copy
+# package-lock.json back.
 let version = "0.34.98" in
 let sharp_version = "0.35.5" in
 {
