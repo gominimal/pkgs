@@ -6,6 +6,8 @@ let ruby = import "../ruby/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
 let version = "0.26.11" in
+# For tests: inside `tests`, `version` names the version test, not this string.
+let pinned_version = version in
 {
   name = "ruby-lsp",
   # Shopify's Ruby language server, vendored into its own gem dir at
@@ -98,7 +100,7 @@ let version = "0.26.11" in
         class = 'Standalone,
         test_deps = [],
         cmds = [
-          ["/bin/bash", "-c", "cd $(mktemp -d) && mkdir .ruby-lsp && ruby -I /usr/lib/ruby-lsp/gems/gems/ruby-lsp-%{version}/lib -e 'require \"ruby_lsp/setup_bundler\"; RubyLsp::SetupBundler.new(Dir.pwd, launcher: true).send(:write_custom_gemfile)' && grep -qxF 'gem \"ruby-lsp\", \"= %{version}\", require: false, group: :development' .ruby-lsp/Gemfile && ! grep -qF '>= 0.18.0' .ruby-lsp/Gemfile"],
+          ["/bin/bash", "-c", "cd $(mktemp -d) && mkdir .ruby-lsp && ruby -I /usr/lib/ruby-lsp/gems/gems/ruby-lsp-%{pinned_version}/lib -e 'require \"ruby_lsp/setup_bundler\"; RubyLsp::SetupBundler.new(Dir.pwd, launcher: true).send(:write_custom_gemfile)' && grep -qxF 'gem \"ruby-lsp\", \"= %{pinned_version}\", require: false, group: :development' .ruby-lsp/Gemfile && ! grep -qF '>= 0.18.0' .ruby-lsp/Gemfile"],
         ],
       } | Test,
   },
