@@ -7,14 +7,14 @@ let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let mpfr = import "../mpfr/build.ncl" in
 
-let version = "5.4.1" in
+let version = "5.4.2" in
 {
   name = "gawk-bootstrap",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/gawk-%{version}.tar.xz",
-      sha256 = "07f6f7342b7febe4313fc2c2542ad93d64fe20ad8717200109f105a826f5fd37"
+      sha256 = "b95e4909533b5f988c6b5e5539b3b3ddf76e7d7df02ca2e5b5b7d6f62db78e6a"
     } | Source,
     base-bootstrap,
     make,
@@ -26,6 +26,9 @@ let version = "5.4.1" in
   ],
 
   cmd = "./build.sh",
+  build_args = {
+    include version,
+  },
   # Only usr/bin/awk. packages/gawk owns every other gawk path and takes its
   # awk from here, so no box holds two copies of one path (gominimal/pkgs#973).
   outputs = {
