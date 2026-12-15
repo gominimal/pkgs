@@ -17,6 +17,8 @@ let ripgrep = import "../ripgrep/build.ncl" in
 # source: OpenTUI 0.4.3 (anomalyco/opentui) requires zig 0.15.2 and its build
 # gate and uucode dependency reject the packaged zig 0.17. The npm lockfile
 # pins its version and integrity hash.
+# Tracking issue for the source build:
+# https://github.com/gominimal/pkgs/issues/2052
 let version = "3.0.76" in
 {
   name = "cline-cli",
