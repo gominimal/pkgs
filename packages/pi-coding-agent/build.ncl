@@ -1,0 +1,74 @@
+let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
+let base = import "../base/build.ncl" in
+let bash = import "../bash/build.ncl" in
+let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
+let coreutils = import "../coreutils/build.ncl" in
+let node-lts = import "../node-lts/build.ncl" in
+
+# pi is the Pi coding agent (pi.dev), published to npm as
+# @earendil-works/pi-coding-agent. It is installed from the sha256-pinned
+# registry tarball (the Source below) rather than built from the GitHub
+# monorepo, whose build needs the tsgo native TS compiler and a multi-package
+# workspace, neither of which is warranted for an npm artifact. The tarball
+# ships an npm-shrinkwrap.json, so installing it locks the transitive
+# dependency tree and keeps the build reproducible. The `#!/usr/bin/env node`
+# shebang of the installed bin is served by coreutils(env) + node. usr/bin/pi is
+# a bash wrapper that adds the Minimal extension and skill when
+# /usr/share/pi/minimal exists.
+let version = "1.9.1" in
+{
+  name = "pi-coding-agent",
+  build_deps = [
+    { file = "build.sh" } | Local,
+    {
+      url = "https://registry.npmjs.org/@earendil-works/pi-coding-agent/-/pi-coding-agent-%{version}.tgz",
+      sha256 = "35f8dcc9b9b33cdde3411fa2ce8068a9914217a3445a5fbb33d825e68e4f3aa4",
+    } | Source,
+    base,
+    node-lts,
+  ],
+  runtime_deps = [
+    bash,
+    coreutils,
+    subsetOf node-lts ["node"],
+  ],
+  needs =
+    {
+      dns = {},
+      internet = {},
+    } | Needs,
+
+  cmd = "./build.sh",
+  build_args = {
+    include version,
+  },
+
+  outputs = {
+    pi = { glob = "usr/bin/pi" } | OutputBin,
+    libexec = { glob = "usr/libexec/pi/**", allow_executable = true } | OutputData,
+  },
+
+  attrs =
+    {
+      upstream_version = version,
+      license_spdx = "MIT",
+      source_provenance = {
+        category = 'GithubRepo,
+        owner = "earendil-works",
+        repo = "pi",
+      },
+    } | Attrs,
+
+  tests = {
+    smoketest = standaloneTest "/usr/bin/pi --version",
+    # With no /usr/share/pi/minimal the wrapper adds no flags.
+    no_minimal_dir =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap],
+        cmds = [
+          ["/bin/bash", "-c", "set -e; test ! -d /usr/share/pi/minimal; /usr/bin/pi --version"],
+        ],
+      } | Test,
+  },
+} | BuildSpec
