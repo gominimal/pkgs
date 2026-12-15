@@ -5,6 +5,7 @@ let ca-certificates = import "../ca-certificates/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let git = import "../git/build.ncl" in
 let glib = import "../glib/build.ncl" in
+let grep = import "../grep/build.ncl" in
 let libvips = import "../libvips/build.ncl" in
 let make = import "../make/build.ncl" in
 let node-lts = import "../node-lts/build.ncl" in
@@ -88,7 +89,7 @@ let sharp_version = "0.35.5" in
     wrapper_env =
       {
         class = 'Standalone,
-        test_deps = [],
+        test_deps = [grep],
         cmds = [
           ["/usr/bin/grep", "-q", "LETTA_CODE_TELEM:=0", "/usr/bin/letta"],
           ["/usr/bin/grep", "-q", "DISABLE_AUTOUPDATER:=1", "/usr/bin/letta"],
