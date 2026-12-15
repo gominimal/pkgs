@@ -8,6 +8,8 @@ let version = "4.173.1" in
   name = "wrangler",
   build_deps = [
     { file = "build.sh" } | Local,
+    { file = "package.json" } | Local,
+    { file = "package-lock.json" } | Local,
     base,
     node-lts,
   ],
