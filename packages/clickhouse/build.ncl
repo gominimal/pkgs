@@ -6,7 +6,7 @@ let cmake = import "../cmake/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let grep = import "../grep/build.ncl" in
-let llvm-22 = import "../llvm-22/build.ncl" in
+let llvm = import "../llvm/build.ncl" in
 let nasm = import "../nasm/build.ncl" in
 let ninja = import "../ninja/build.ncl" in
 let patch = import "../patch/build.ncl" in
@@ -15,7 +15,7 @@ let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
 # ClickHouse, built from source with upstream's own release toolchain shape:
-# clang/lld 22 (upstream's CI compiler), the hermetic glibc-2.17 sysroot and
+# clang/lld (the default llvm, 23; upstream's CI uses 22), the hermetic glibc-2.17 sysroot and
 # libc++ that ship in its contrib/ submodules, and the release flags of
 # ci/jobs/build_clickhouse.py. build.sh lists each deviation and why.
 #
@@ -51,7 +51,7 @@ let commit = "e082e00958a4ed09ed98e5fd9b127e90d5273a01" in
     } | Source,
     base,
     cmake,
-    llvm-22,
+    llvm,
     nasm,
     ninja,
     patch, # applies chdig-system-trust-store.patch (build.sh)
