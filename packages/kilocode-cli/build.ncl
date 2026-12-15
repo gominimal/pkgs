@@ -8,7 +8,7 @@ let glibc = import "../glibc/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let ripgrep = import "../ripgrep/build.ncl" in
 
-let version = "7.8.40" in
+let version = "7.9.0" in
 # models.dev commit whose catalog is embedded in the binary at build time.
 let models_dev_rev = "5671206159abb8ce8b6765674a23c4ad0bb72674" in
 {
@@ -17,7 +17,7 @@ let models_dev_rev = "5671206159abb8ce8b6765674a23c4ad0bb72674" in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/Kilo-Org/kilocode/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "dea1103ebbb9b015a22b1bb8fcb6ccd07fc51f7d06f9b4973f4590bba3795656",
+      sha256 = "6a2db96f329faadc91656181505d6c65400c5559245d289110aecba26529c7fc",
     } | Source,
     {
       url = "https://github.com/anomalyco/models.dev/archive/%{models_dev_rev}.tar.gz",
