@@ -49,7 +49,7 @@ let cadical_commit = "a384d221a920d473b770df6a7221f35fc5d99e90" in
       extract = false,
     } | Source,
     base-build,
-    subsetOf procps-ng ["sbins"], # the build runs `sysctl` (gominimal/pkgs#2031)
+    procps-ng, # the build runs `sysctl` (gominimal/pkgs#2031); a subsetOf input in build_deps is not supported yet
     toolchain,
     cmake,
     # CaDiCaL's makefile.

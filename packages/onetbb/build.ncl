@@ -22,7 +22,7 @@ let version = "2023.2.0" in
       strip_prefix = "oneTBB-%{version}",
     } | Source,
     base-build,
-    subsetOf procps-ng ["sbins"], # the build runs `sysctl` (gominimal/pkgs#2031)
+    procps-ng, # the build runs `sysctl` (gominimal/pkgs#2031); a subsetOf input in build_deps is not supported yet
     make,
     cmake,
     ninja,
