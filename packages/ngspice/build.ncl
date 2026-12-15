@@ -1,5 +1,5 @@
 let { BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let gawk = import "../gawk/build.ncl" in
@@ -24,7 +24,7 @@ let version = "46" in
       extract = true,
       strip_prefix = "ngspice-%{version}",
     } | Source,
-    base,
+    base-build,
     bison,
     flex,
     make,

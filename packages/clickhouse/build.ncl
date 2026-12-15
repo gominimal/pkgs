@@ -1,5 +1,5 @@
 let { Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
@@ -49,7 +49,7 @@ let commit = "e082e00958a4ed09ed98e5fd9b127e90d5273a01" in
       extract = true,
       strip_prefix = "clickhouse-%{version}",
     } | Source,
-    base,
+    base-build,
     cmake,
     llvm-22,
     nasm,

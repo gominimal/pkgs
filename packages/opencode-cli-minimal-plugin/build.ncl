@@ -1,5 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let opencode-cli = import "../opencode-cli/build.ncl" in
 
 # No release tag of minimal-skills holds the OpenCode files yet, so the pin is
@@ -16,7 +17,7 @@ let commit = "a7d1e9462dcb91338403ba7c0ab141cc3ab1c37b" in
       extract = true,
       strip_prefix = "minimal-skills-%{commit}",
     } | Source,
-    base,
+    base-build,
   ],
 
   # OpenCode loads plugins and skills from /etc/opencode, so the files take

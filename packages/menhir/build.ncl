@@ -8,7 +8,7 @@
 # library linking exception — so a parser generated + linked against menhirLib is
 # NOT itself forced to GPL. The binary is build-time-only here.
 let { Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let ocaml = import "../ocaml/build.ncl" in
 let dune = import "../dune/build.ncl" in
@@ -27,7 +27,7 @@ let version = "20240715" in
       extract = true,
       strip_prefix = "menhir-%{version}",
     } | Source,
-    base,
+    base-build,
     ocaml,
     dune,
     ocamlfind,

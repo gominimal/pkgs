@@ -1,5 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let llvm = import "../llvm/build.ncl" in
 let make = import "../make/build.ncl" in
 
@@ -22,7 +23,7 @@ let tag = "wasi-sdk-21" in
       extract = true,
       strip_prefix = "wasi-libc-%{tag}",
     } | Source,
-    base,
+    base-build,
     llvm, # clang, llvm-ar, llvm-nm
     make,
   ],

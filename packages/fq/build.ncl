@@ -1,5 +1,5 @@
 let { standaloneTest, Attrs, BuildSpec, Local, Needs, OutputBin, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let gzip = import "../gzip/build.ncl" in
@@ -10,7 +10,7 @@ let version = "0.18.0" in
   name = "fq",
   build_deps = [
     { file = "build.sh" } | Local,
-    base,
+    base-build,
     go,
     toolchain,
     {

@@ -1,6 +1,6 @@
 let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, Source, Test, .. } = import "minimal.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let make = import "../make/build.ncl" in
 let patch = import "../patch/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -28,7 +28,7 @@ let version = "3.02" in
     # `git format-patch` of that commit, applied fail-closed in build.sh.
     # Drop it at the first release that contains 8890d723.
     { file = "CVE-2026-6067.patch" } | Local,
-    base,
+    base-build,
     make,
     patch,
     toolchain,

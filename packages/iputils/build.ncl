@@ -1,7 +1,7 @@
 # Imported from Wolfi `iputils` by `pkgmgr import wolfi` (meson build).
 # TODO: REVIEWER — verify deps/outputs/runtime_deps + the build.sh opts.
 let { Attrs, BuildSpec, Local, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let libcap = import "../libcap/build.ncl" in
@@ -18,7 +18,7 @@ let version = "20250605" in
     # Not "build.sh": the upstream tarball ships its own build.sh at the top level,
     # and the two collide when the sandbox links the build inputs together.
     { file = "minimal-build.sh" } | Local,
-    base,
+    base-build,
     libxslt,
     meson,
     ninja,

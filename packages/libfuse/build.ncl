@@ -1,5 +1,5 @@
 let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let make = import "../make/build.ncl" in
 let ninja = import "../ninja/build.ncl" in
@@ -18,7 +18,7 @@ let version = "3.18.3" in
       extract = true,
       strip_prefix = "fuse-%{version}",
     } | Source,
-    base,
+    base-build,
     toolchain,
     make,
     ninja,

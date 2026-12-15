@@ -3,6 +3,7 @@ let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, ..
 in
 let { target, .. } = import "config.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -85,7 +86,7 @@ in
       "rustc-dev"
       "d392d050c615f9aa85b46e6267c1d2a72ca41d8b2216a13895c872a2ee18cac6"
       "43e8dac7efe0c7063323510ab902fd5df8bcefe8198d2b7971d6ded58c4e26f3",
-    base,
+    base-build,
     toolchain,
     # Verus's build scripts read version info from git (see build.sh).
     git,

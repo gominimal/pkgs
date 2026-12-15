@@ -1,5 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let claude-code = import "../claude-code/build.ncl" in
 let jq = import "../jq/build.ncl" in
 
@@ -17,7 +18,7 @@ let version = "0.6.0" in
       # top-level directory, so this is the bare version, not the tag.
       strip_prefix = "minimal-skills-%{version}",
     } | Source,
-    base,
+    base-build,
   ],
 
   # The plugin is only meaningful alongside claude-code, whose /usr/bin/claude

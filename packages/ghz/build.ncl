@@ -1,5 +1,5 @@
 let { Attrs, BuildSpec, Local, Needs, OutputBin, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let go = import "../go/build.ncl" in
@@ -19,7 +19,7 @@ let version = "0.121.0" in
       sha256 = "d92ed00a2cd1be3b14fe680e1615e9dace4fd4cf6d679811173ae7f2611ad762",
       extract = true,
     } | Source,
-    base,
+    base-build,
     go,
   ],
   runtime_deps = [],

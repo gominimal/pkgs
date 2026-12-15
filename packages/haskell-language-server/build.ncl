@@ -1,7 +1,7 @@
 let { Attrs, BuildSpec, Local, Needs, OutputBin, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 
 let alex = import "../alex/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let cabal = import "../cabal/build.ncl" in
 let ghc = import "../ghc/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
@@ -23,7 +23,7 @@ let version = "2.15.0.0" in
       extract = true,
       strip_prefix = "haskell-language-server-%{version}",
     } | Source,
-    base,
+    base-build,
     ghc,
     cabal,
     alex,

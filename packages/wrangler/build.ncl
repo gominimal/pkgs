@@ -1,5 +1,5 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let node-lts = import "../node-lts/build.ncl" in
 
@@ -8,7 +8,7 @@ let version = "4.173.1" in
   name = "wrangler",
   build_deps = [
     { file = "build.sh" } | Local,
-    base,
+    base-build,
     node-lts,
   ],
   runtime_deps = [

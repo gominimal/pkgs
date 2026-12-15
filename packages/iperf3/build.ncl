@@ -2,7 +2,7 @@ let { Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let make = import "../make/build.ncl" in
@@ -43,7 +43,7 @@ in
       extract = true,
       strip_prefix = "iperf-%{version}",
     } | Source,
-    base,
+    base-build,
     make,
     openssl,
     pkgconf,

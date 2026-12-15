@@ -1,5 +1,5 @@
 let { subsetOf, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let findutils = import "../findutils/build.ncl" in
@@ -50,7 +50,7 @@ let build_date = "20261016" in
       url = "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_%{version}_build/ghidra_%{version}_PUBLIC_%{build_date}.zip",
       sha256 = "2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67",
     } | Source,
-    base,
+    base-build,
     python, # `python3 -m zipfile` does the extraction
     # The natives upstream does not publish for linux_arm_64 are compiled from
     # the source in the zip above — plain g++/gcc and make, no Gradle, no

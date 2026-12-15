@@ -1,5 +1,5 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputBin, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -40,7 +40,7 @@ let version = "6.11.0" in
       sha256 = "282b1c9422fde8631cb721b86450ae94df4e8de0545c17a69a301aaa4bf92fcf",
       extract = false,
     } | Source,
-    base,
+    base-build,
     toolchain,
     cmake,
     ninja,

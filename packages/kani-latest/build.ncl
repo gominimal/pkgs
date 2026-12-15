@@ -3,6 +3,7 @@ let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, ..
 in
 let { target, .. } = import "config.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -97,7 +98,7 @@ in
       sha256 = "5d631fdd8b62d5be94c9d7a9eebba032e0be1c06c3d86ea8a1b7b8144a6bffdc",
       extract = false,
     } | Source,
-    base,
+    base-build,
     toolchain,
     # The bundler copies these from PATH; build.sh swaps the copies for links.
     cbmc,

@@ -2,7 +2,7 @@ let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, ..
 let make = import "../make/build.ncl" in
 let openssl = import "../openssl/build.ncl" in
 let python = import "../python/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
@@ -81,7 +81,7 @@ let esbuild_version = "0.28.2" in
       sha256 = (import "../amaro-wasm/versions.ncl").tag_sha256."%{amaro}",
       extract = false,
     } | Source,
-    base,
+    base-build,
     node-26-12-1,
     esbuild,
     llvm, # clang + wasm-ld for the llhttp wasm

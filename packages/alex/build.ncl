@@ -1,5 +1,6 @@
 let { standaloneTest, BuildSpec, Local, OutputBin, OutputData, Source, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash = import "../bash/build.ncl" in
 let ghc-bootstrap = import "../ghc-bootstrap/build.ncl" in
 let gmp = import "../gmp/build.ncl" in
@@ -16,7 +17,7 @@ let version = "3.5.4.2" in
       sha256 = "df481dc960e2c59a30395f7335031fd4ef8773b8a42894a4f2320e00ff474418",
       extract = true,
     } | Source,
-    base,
+    base-build,
     bash,
     ghc-bootstrap,
     toolchain,

@@ -1,5 +1,5 @@
 let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let bash = import "../bash/build.ncl" in
@@ -15,7 +15,7 @@ let version = "2026.01" in
       url = "https://github.com/hugsy/gef/archive/refs/tags/%{version}.tar.gz",
       sha256 = "6e58afbda13ef976aa46a2f138b5422829a0d3c4b71246f4546cbd7383ce2e76",
     } | Source,
-    base,
+    base-build,
   ],
   runtime_deps = [
     bash,

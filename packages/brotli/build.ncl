@@ -1,7 +1,7 @@
 # Imported from Wolfi `brotli` by `pkgmgr import-wolfi` (cmake build),
 # with outputs + runtime_deps refined from a verified `minimal package` build.
 let { Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let diffutils = import "../diffutils/build.ncl" in
@@ -15,7 +15,7 @@ let version = "1.2.1" in
   name = "brotli",
   build_deps = [
     { file = "build.sh" } | Local,
-    base,
+    base-build,
     cmake,
     ninja,
     pkgconf,

@@ -1,6 +1,7 @@
 let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let make = import "../make/build.ncl" in
 let ruby = import "../ruby/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -37,7 +38,7 @@ let version = "0.26.11" in
       url = "https://rubygems.org/downloads/rbs-4.1.3.gem",
       sha256 = "0c4474a9751cdc14364bfad0b3e53678323bbdc2c31683b0445932867dbab8c4",
     } | Source,
-    base,
+    base-build,
     make,
     ruby,
     toolchain,

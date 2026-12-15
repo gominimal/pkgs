@@ -1,7 +1,8 @@
 let { Attrs, BuildSpec, Local, OutputBin, Source, Test, .. } = import "minimal.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
+let which = import "../which/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let gawk = import "../gawk/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
@@ -36,7 +37,8 @@ in
       extract = true,
       strip_prefix = "valkey-%{version}",
     } | Source,
-    base,
+    base-build,
+    which, # the build runs `which` (gominimal/pkgs#2031)
     make,
     toolchain,
   ],

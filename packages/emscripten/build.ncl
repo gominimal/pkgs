@@ -1,5 +1,5 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let findutils = import "../findutils/build.ncl" in
 let grep = import "../grep/build.ncl" in
@@ -41,7 +41,7 @@ let version = "6.0.3" in
       extract = true,
       strip_prefix = "emscripten-%{version}",
     } | Source,
-    base,
+    base-build,
   ],
 
   # Emscripten ships no compiled binaries of its own: it is Python and JS

@@ -1,5 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let emscripten = import "../emscripten/build.ncl" in
 let make = import "../make/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
@@ -29,7 +30,7 @@ let version = "6.2" in
       extract = true,
       strip_prefix = "raylib-%{version}",
     } | Source,
-    base,
+    base-build,
     emscripten, # wasm32 build of the same source, for vendor:raylib on wasm
     make,
     pkgconf,

@@ -1,6 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputBin, Source, Test, .. } = import "minimal.ncl" in
 let { target, .. } = import "config.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
 
@@ -38,7 +38,7 @@ in
           sha256 = arm64_sha256,
         } | Source,
     } target,
-    base,
+    base-build,
   ],
 
   # The agent is a statically linked Go binary; ca-certificates is needed at

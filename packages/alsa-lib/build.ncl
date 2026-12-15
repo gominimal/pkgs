@@ -1,7 +1,7 @@
 let { Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let { target, .. } = import "config.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let make = import "../make/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let patch = import "../patch/build.ncl" in
@@ -40,7 +40,7 @@ let version = "1.2.16.1" in
     # upstream release contains the fix, withdraw that statement in the same
     # change.
     { file = "CVE-2026-90781-numid.patch" } | Local,
-    base,
+    base-build,
     make,
     patch,
     toolchain,

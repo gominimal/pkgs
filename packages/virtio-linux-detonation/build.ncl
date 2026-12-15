@@ -1,7 +1,8 @@
 let { Attrs, BuildSpec, Local, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
+let which = import "../which/build.ncl" in
 let bc = import "../bc/build.ncl" in
 let bison = import "../bison/build.ncl" in
 let dwarves = import "../dwarves/build.ncl" in
@@ -35,7 +36,8 @@ let version = "6.18.66" in
       extract = true,
       strip_prefix = "linux-%{version}",
     } | Source,
-    base,
+    base-build,
+    which, # the build runs `which` (gominimal/pkgs#2031)
     bc,
     bison,
     dwarves,

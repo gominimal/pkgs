@@ -1,7 +1,7 @@
 # Imported from Wolfi `jemalloc` by `pkgmgr import-wolfi` (autotools build),
 # with outputs + runtime_deps refined from a verified `minimal package` build.
 let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let grep = import "../grep/build.ncl" in
@@ -19,7 +19,7 @@ let version = "5.4.0" in
   name = "jemalloc",
   build_deps = [
     { file = "build.sh" } | Local,
-    base,
+    base-build,
     autoconf,
     automake,
     libtool,

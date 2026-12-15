@@ -1,5 +1,5 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
@@ -20,7 +20,7 @@ let version = "0.17.1" in
       url = "https://ziglang.org/download/%{version}/zig-%{version}.tar.xz",
       sha256 = "1e89bf06610b769a8c77676c6c8d54b093a0db60f4891f2f91014829012f0e24",
     } | Source,
-    base,
+    base-build,
     cmake,
     llvm-22,
     ninja,

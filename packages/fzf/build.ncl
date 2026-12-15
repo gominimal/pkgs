@@ -1,5 +1,5 @@
 let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let go = import "../go/build.ncl" in
 let make = import "../make/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -17,7 +17,7 @@ let version = "0.76.0" in
       extract = true,
       strip_prefix = "fzf-%{version}",
     } | Source,
-    base,
+    base-build,
     go,
     make,
     toolchain,

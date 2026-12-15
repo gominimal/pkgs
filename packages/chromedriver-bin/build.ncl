@@ -1,6 +1,6 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let { target, .. } = import "config.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let gawk = import "../gawk/build.ncl" in
 let grep = import "../grep/build.ncl" in
@@ -55,7 +55,7 @@ let browser_version = chromium-headless-shell-bin.attrs.upstream_version in
           sha256 = "635ee2464f17cc8c715b73e405b730484b2e8a72533c83b70f57564c3a9e1dbe",
         } | Source,
     } target,
-    base,
+    base-build,
     unzip,
   ],
   # DT_NEEDED of the 157.0.8103.78 binaries (re-read from both zips): libc/libdl/libpthread/libm,

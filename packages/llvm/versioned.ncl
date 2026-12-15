@@ -16,7 +16,7 @@
 # Upstream ships only the monorepo tarball for these releases (no per-project tarballs),
 # with a sigstore attestation (<tarball>.jsonl) and a GPG signature (<tarball>.sig).
 let { subsetOf, Local, OutputBin, OutputData, OutputLib, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
@@ -40,7 +40,7 @@ fun llvm_version llvm_sha256 =>
         url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-%{llvm_version}/llvm-project-%{llvm_version}.src.tar.xz",
         sha256 = llvm_sha256,
       } | Source,
-      base,
+      base-build,
       cmake,
       llvm-bootstrap,
       ninja,

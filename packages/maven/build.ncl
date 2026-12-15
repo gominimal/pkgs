@@ -1,5 +1,5 @@
 let { Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let grep = import "../grep/build.ncl" in
@@ -16,7 +16,7 @@ let version = "3.10.3" in
       url = "https://archive.apache.org/dist/maven/maven-3/%{version}/binaries/apache-maven-%{version}-bin.tar.gz",
       sha256 = "b1700e1b386c37af31b844749c33b478b7074646af6bd7f399eede47538176a1",
     } | Source,
-    base,
+    base-build,
   ],
   runtime_deps = [
     bash, # mvn is a shell script

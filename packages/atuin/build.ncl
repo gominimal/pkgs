@@ -1,5 +1,5 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, OutputBin, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 # atuin 18.19.0 pulls native-tls: reqwest 0.13.4 takes its default-tls
@@ -25,7 +25,7 @@ let version = "18.26.0" in
       extract = true,
       strip_prefix = "atuin-%{version}",
     } | Source,
-    base,
+    base-build,
     rust,
     toolchain,
     pkgconf,

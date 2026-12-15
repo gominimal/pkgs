@@ -1,5 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputData, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let lean = import "../lean/build.ncl" in
 let { target, .. } = import "config.ncl" in
 
@@ -96,7 +97,7 @@ in
     # The nine pinned sources (sources.ncl; `mathlib` imports the same file).
     @ (import "sources.ncl")
     @ [
-      base,
+      base-build,
       # lean is a runtime dep (below), so it is in this build too.
     ],
 

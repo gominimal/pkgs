@@ -2,7 +2,7 @@ let { subsetOf, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test
 
 let version = "1.86.0" in
 
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let binutils = import "../binutils/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
@@ -42,7 +42,7 @@ let python = import "../python/build.ncl" in
       sha256 = "6aaa807572edfe307eaddc15161ce684d02d054e3fca36b38993efc85575ddfa",
       extract = false,
     } | Source,
-    base,
+    base-build,
     toolchain,
     make,
     cmake,

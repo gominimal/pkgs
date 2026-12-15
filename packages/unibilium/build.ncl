@@ -1,6 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
 let ninja = import "../ninja/build.ncl" in
 let perl = import "../perl/build.ncl" in
@@ -20,7 +20,7 @@ let version = "2.1.4" in
       extract = true,
       strip_prefix = "unibilium-%{version}",
     } | Source,
-    base,
+    base-build,
     cmake,
     ninja,
     # 2.1.4 added doc/CMakeLists.txt, which generates man pages from POD and

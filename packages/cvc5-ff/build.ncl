@@ -1,5 +1,6 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputLib, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
+let procps-ng = import "../procps-ng/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let grep = import "../grep/build.ncl" in
@@ -53,7 +54,8 @@ let cadical_commit = "a384d221a920d473b770df6a7221f35fc5d99e90" in
       sha256 = "244f9f7ea2c9b870e94a44b28e903a3f79410201f5e8ac0b4eb2feb57422eeaa",
       extract = false,
     } | Source,
-    base,
+    base-build,
+    procps-ng, # the build runs `sysctl` (gominimal/pkgs#2031); a subsetOf input in build_deps is not supported yet
     toolchain,
     cmake,
     # CaDiCaL's makefile.

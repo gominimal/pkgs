@@ -1,6 +1,7 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
+let procps-ng = import "../procps-ng/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let make = import "../make/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
@@ -20,7 +21,8 @@ let version = "2023.2.0" in
       extract = true,
       strip_prefix = "oneTBB-%{version}",
     } | Source,
-    base,
+    base-build,
+    procps-ng, # the build runs `sysctl` (gominimal/pkgs#2031); a subsetOf input in build_deps is not supported yet
     make,
     cmake,
     ninja,

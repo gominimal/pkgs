@@ -1,5 +1,5 @@
 let { Attrs, BuildSpec, Local, OutputBin, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let sed = import "../sed/build.ncl" in
 let findutils = import "../findutils/build.ncl" in
@@ -32,7 +32,7 @@ let version = "1.2.1" in
       extract = true,
       strip_prefix = "xdg-utils-v%{version}",
     } | Source,
-    base,
+    base-build,
     make,
     toolchain,
   ],

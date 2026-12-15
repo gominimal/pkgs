@@ -1,6 +1,7 @@
 let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let { target, .. } = import "config.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let unzip = import "../unzip/build.ncl" in
 
 let bash = import "../bash/build.ncl" in
@@ -148,7 +149,7 @@ let browser_version = "159.0.8154.59" in
           sha256 = "d5ab64c278bdc6902aa45101a5b35901436e6f1334c4792a5272a1f1976f1359",
         } | Source,
     } target,
-    base,
+    base-build,
     unzip,
   ],
   runtime_deps = [

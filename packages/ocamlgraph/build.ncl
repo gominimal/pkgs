@@ -1,6 +1,7 @@
 # Auto-bootstrapped from https://github.com/backtracking/ocamlgraph by `pkgmgr bootstrap` (ocaml/dune build).
 let { Attrs, BuildSpec, Local, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let ocaml = import "../ocaml/build.ncl" in
 let dune = import "../dune/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -18,7 +19,7 @@ let version = "2.2.0" in
       extract = true,
       strip_prefix = "ocamlgraph-%{version}",
     } | Source,
-    base,
+    base-build,
     ocaml,
     dune,
     toolchain,

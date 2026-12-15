@@ -1,5 +1,5 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let grep = import "../grep/build.ncl" in
@@ -40,7 +40,7 @@ let version = "3.3.14" in
       url = "https://cache.ruby-lang.org/pub/ruby/3.3/ruby-%{version}.tar.gz",
       sha256 = "d0438ee291b0cacaf97c7a71df4c939d7f3265c8c2d1b8ffe27311f71fc680b0",
     } | Source,
-    base,
+    base-build,
     make,
     toolchain,
     pkgconf,

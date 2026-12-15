@@ -1,5 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
 let make = import "../make/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -16,7 +17,7 @@ let version = "1.34.9" in
       extract = true,
       strip_prefix = "c-ares-%{version}",
     } | Source,
-    base,
+    base-build,
     cmake,
     make,
     toolchain,

@@ -1,5 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
 # SymFPU: header-only C++ templates implementing the SMT-LIB floating-point
@@ -19,7 +20,7 @@ let version = "1.2.0" in
       extract = true,
       strip_prefix = "symfpu-symfpu-%{version}-dual-license",
     } | Source,
-    base,
+    base-build,
   ],
   runtime_deps = [],
 

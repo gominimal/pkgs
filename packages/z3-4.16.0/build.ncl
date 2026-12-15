@@ -1,5 +1,5 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputBin, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
@@ -23,7 +23,7 @@ let version = "4.16.0" in
       extract = true,
       strip_prefix = "z3-z3-%{version}",
     } | Source,
-    base,
+    base-build,
     cmake,
     ninja,
     # z3's CMake generates sources with python scripts.

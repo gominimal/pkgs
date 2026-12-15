@@ -2,7 +2,7 @@ let { Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bison = import "../bison/build.ncl" in
 let flex = import "../flex/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
@@ -27,7 +27,7 @@ let version = "1.11.1" in
       extract = true,
       strip_prefix = "libpcap-%{version}",
     } | Source,
-    base,
+    base-build,
     # The filter grammar (grammar.y.in, scanner.l) is generated at build time.
     bison,
     flex,

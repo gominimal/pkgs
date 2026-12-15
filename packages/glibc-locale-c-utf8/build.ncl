@@ -1,5 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputData, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
 # The C.UTF-8 locale. Minimal sessions run with LANG=C.UTF-8, but the glibc
@@ -20,7 +21,7 @@ let glibc = import "../glibc/build.ncl" in
   name = "glibc-locale-c-utf8",
   build_deps = [
     { file = "build.sh" } | Local,
-    base,
+    base-build,
     glibc,
   ],
   runtime_deps = [

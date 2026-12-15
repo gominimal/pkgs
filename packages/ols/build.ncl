@@ -1,5 +1,5 @@
 let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let grep = import "../grep/build.ncl" in
@@ -17,7 +17,7 @@ let version = "dev-2026-12" in
       sha256 = "c7f41c95bdd9ffe6b03391a785d49280352ef726285c94bc460ca68d58840850",
       extract = true,
     } | Source,
-    base,
+    base-build,
     util-linux,
   ],
 

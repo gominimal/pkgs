@@ -1,5 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let make = import "../make/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let patch = import "../patch/build.ncl" in
@@ -30,7 +31,7 @@ let abi = "5.1" in
       extract = true,
       strip_prefix = "lua-%{version}",
     } | Source,
-    base,
+    base-build,
     make,
     patch,
     toolchain,

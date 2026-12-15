@@ -1,7 +1,7 @@
 # Imported from Wolfi `git-lfs` by `pkgmgr import wolfi` (go build).
 # TODO: REVIEWER — verify outputs/runtime_deps + the build.sh.
 let { Attrs, BuildSpec, Local, Needs, OutputBin, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let git = import "../git/build.ncl" in
@@ -19,7 +19,7 @@ let version = "3.8.1" in
       extract = true,
       strip_prefix = "git-lfs-%{version}",
     } | Source,
-    base,
+    base-build,
     go,
     toolchain,
   ],

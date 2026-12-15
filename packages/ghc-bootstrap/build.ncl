@@ -1,6 +1,7 @@
 let { BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, .. } = import "minimal.ncl" in
 let { target, .. } = import "config.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash = import "../bash/build.ncl" in
 let gmp = import "../gmp/build.ncl" in
 let make = import "../make/build.ncl" in
@@ -30,7 +31,7 @@ let version = "9.8.1" in
           extract = false,
         } | Source,
     } target,
-    base,
+    base-build,
     bash,
     gmp,
     make,

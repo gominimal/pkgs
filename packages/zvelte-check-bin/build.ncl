@@ -1,6 +1,6 @@
 let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, Source, .. } = import "minimal.ncl" in
 let { target, .. } = import "config.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 
 # Imported from the Homebrew formula `ampcode/homebrew-tap/zvelte-check` by `pkgmgr import homebrew`.
 #
@@ -24,7 +24,7 @@ let target_suffix = match { { arch = 'Amd64, .. } => "x86_64", { arch = 'Arm64, 
           sha256 = "05a2661648952ba12b2da618242698c3065d2db375340cb605288a38f59c4105",
         } | Source,
     } target,
-    base,
+    base-build,
   ],
   # No runtime_deps: the installed binary is statically linked
   # (verified against the built tree, not assumed).

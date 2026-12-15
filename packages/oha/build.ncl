@@ -1,5 +1,5 @@
 let { subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
@@ -42,7 +42,7 @@ let version = "1.17.0" in
     # (RUSTSEC-2026-0542). Drop on the first upstream release that locks url >= 2.5.9
     # (the stale patch then fails at `patch`).
     { file = "rustsec-2026-0592-url-lock.patch" } | Local,
-    base,
+    base-build,
     rust,
     toolchain,
     cmake,

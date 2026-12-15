@@ -1,5 +1,5 @@
 let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let make = import "../make/build.ncl" in
 let acl = import "../acl/build.ncl" in
 let attr = import "../attr/build.ncl" in
@@ -16,7 +16,7 @@ let version = "4.20.4" in
       url = "gs://minimal-staging-archives/shadow-%{version}.tar.xz",
       sha256 = "639d03cd7821b4086deba50485a1b8041acbb0d1d3c33c20ebd4708e0eeb9bc7",
     } | Source,
-    base,
+    base-build,
     make,
     pkgconf,
     toolchain,

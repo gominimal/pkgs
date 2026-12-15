@@ -3,6 +3,7 @@ let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputLib, Source, Tes
 let { target, .. } = import "config.ncl" in
 
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let tar = import "../tar/build.ncl" in
 
@@ -25,7 +26,7 @@ let version = "3.19.4" in
           sha256 = "daf2d6378fb77f33276918503e2bef365c68f5b53961e0a6a66ae22657340e6d",
         } | Source,
     } target,
-    base,
+    base-build,
     tar,
   ],
 

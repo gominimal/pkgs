@@ -1,5 +1,5 @@
 let { standaloneTest, Attrs, BuildSpec, Local, Needs, OutputBin, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let go = import "../go/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
@@ -17,7 +17,7 @@ let version = "2.28.2" in
       extract = true,
       strip_prefix = "cloud-sql-proxy-%{version}",
     } | Source,
-    base,
+    base-build,
     go,
     toolchain,
   ],
