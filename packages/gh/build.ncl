@@ -4,14 +4,14 @@ let go = import "../go/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "2.107.0" in
+let version = "2.108.0" in
 {
   name = "gh",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/cli/cli/v%{version}.tar.gz",
-      sha256 = "ad3c9d7e9c307940753d0c7121563e33e5c1f7d5912f3a6cdba97c2cbce9b2b6",
+      sha256 = "930990fcedc2df8f434a0552c84619465bae4934713c04a5dc8286e5027d7b99",
       extract = true,
       strip_prefix = "cli-%{version}",
     } | Source,
