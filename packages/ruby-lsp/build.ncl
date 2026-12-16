@@ -90,17 +90,26 @@ let pinned_version = version in
         ],
       } | Test,
 
-    # The composed Gemfile pins ruby-lsp to the packaged version instead of
-    # upstream's ">= 0.18.0", which made every session run whatever
-    # rubygems.org served that day (#799). Writes the Gemfile for an empty
-    # project offline and checks the line; the negative control is the
-    # unpinned form, which must be absent.
+    # The composed Gemfile for an empty project pins ruby-lsp exactly to the
+    # packaged version, and the unpinned ">= 0.18.0" is absent.
     composed_bundle_pins_ruby_lsp =
       {
         class = 'Standalone,
         test_deps = [],
         cmds = [
           ["/bin/bash", "-c", "cd $(mktemp -d) && mkdir .ruby-lsp && ruby -I /usr/lib/ruby-lsp/gems/gems/ruby-lsp-%{pinned_version}/lib -e 'require \"ruby_lsp/setup_bundler\"; RubyLsp::SetupBundler.new(Dir.pwd, launcher: true).send(:write_custom_gemfile)' && grep -qxF 'gem \"ruby-lsp\", \"= %{pinned_version}\", require: false, group: :development' .ruby-lsp/Gemfile && ! grep -qF '>= 0.18.0' .ruby-lsp/Gemfile"],
+        ],
+      } | Test,
+
+    # The launcher runs the packaged ruby-lsp even when the cache holds a newer
+    # one (a fake 99.0.0 that prints "fake"). Without the wrapper's
+    # _<version>_ argument the binstub activates the fake.
+    launcher_ignores_newer_cached_ruby_lsp =
+      {
+        class = 'Standalone,
+        test_deps = [],
+        cmds = [
+          ["/bin/bash", "-c", "export XDG_CACHE_HOME=$(mktemp -d) && c=$XDG_CACHE_HOME/ruby-lsp/gems && mkdir -p $c/specifications $c/gems/ruby-lsp-99.0.0/exe && printf '#!/usr/bin/env ruby\\nputs \"fake\"\\n' > $c/gems/ruby-lsp-99.0.0/exe/ruby-lsp && chmod +x $c/gems/ruby-lsp-99.0.0/exe/ruby-lsp && printf 'Gem::Specification.new { |s| s.name = \"ruby-lsp\"; s.version = \"99.0.0\"; s.summary = \"t\"; s.authors = [\"t\"]; s.files = []; s.bindir = \"exe\"; s.executables = [\"ruby-lsp\"] }\\n' > $c/specifications/ruby-lsp-99.0.0.gemspec && out=$(ruby-lsp --version) && echo \"$out\" && ! echo \"$out\" | grep -q fake && echo \"$out\" | grep -qF %{pinned_version}"],
         ],
       } | Test,
   },

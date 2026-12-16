@@ -39,6 +39,10 @@ find "$GEMS/gems" -path '*/ext/*' -name '*.o' -delete
 # there it dies at startup with Bundler::ReadOnlyFileSystemError, which
 # eglot reports as "server died". Composed installs land in the cache
 # instead and are reused across projects.
+# The binstub activates the newest ruby-lsp on GEM_PATH, and the cache comes
+# first, so a ruby-lsp an older composed bundle left there would win (with its
+# own unpinned Gemfile). The leading _<version>_ argument makes the binstub
+# activate exactly the packaged version.
 mkdir -p "$OUTPUT_DIR/usr/bin"
 cat > "$OUTPUT_DIR/usr/bin/ruby-lsp" << 'EOF'
 #!/bin/sh
@@ -46,6 +50,8 @@ GEM_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/ruby-lsp/gems"
 mkdir -p "$GEM_CACHE"
 export GEM_HOME="$GEM_CACHE"
 export GEM_PATH="$GEM_CACHE:/usr/lib/ruby-lsp/gems"
-exec /usr/lib/ruby-lsp/gems/bin/ruby-lsp "$@"
+exec /usr/lib/ruby-lsp/gems/bin/ruby-lsp _@VERSION@_ "$@"
 EOF
+sed -i "s/@VERSION@/$MINIMAL_ARG_VERSION/" "$OUTPUT_DIR/usr/bin/ruby-lsp"
+grep -qF "_${MINIMAL_ARG_VERSION}_" "$OUTPUT_DIR/usr/bin/ruby-lsp"
 chmod +x "$OUTPUT_DIR/usr/bin/ruby-lsp"
