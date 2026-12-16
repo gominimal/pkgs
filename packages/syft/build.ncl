@@ -4,14 +4,14 @@ let go = import "../go/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "1.57.2" in
+let version = "1.58.0" in
 {
   name = "syft",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/anchore/syft/v%{version}.tar.gz",
-      sha256 = "1cf84a0b5481cc9b6bfa158e2cf1f51a69f4b3d2da1bb79be25511891f2dc473",
+      sha256 = "6c1029eee0ec6cc1f038b0114ede1d849a379b2127e41fd459577e643f1986b0",
       extract = true,
       strip_prefix = "syft-%{version}",
     } | Source,
