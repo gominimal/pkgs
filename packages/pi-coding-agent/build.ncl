@@ -15,14 +15,14 @@ let node-lts = import "../node-lts/build.ncl" in
 # shebang of the installed bin is served by coreutils(env) + node. usr/bin/pi is
 # a bash wrapper that adds the Minimal extension and skill when
 # /usr/share/pi/minimal exists.
-let version = "1.9.1" in
+let version = "1.10.0" in
 {
   name = "pi-coding-agent",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://registry.npmjs.org/@earendil-works/pi-coding-agent/-/pi-coding-agent-%{version}.tgz",
-      sha256 = "35f8dcc9b9b33cdde3411fa2ce8068a9914217a3445a5fbb33d825e68e4f3aa4",
+      sha256 = "a8b6f0e05aa30d86a01151faea1a5571b894783fb4c2aefc181005a119f2a7f4",
     } | Source,
     base,
     node-lts,
