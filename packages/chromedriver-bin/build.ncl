@@ -47,12 +47,12 @@ let browser_version = chromium-headless-shell-bin.attrs.upstream_version in
       { arch = 'Amd64, .. } =>
         {
           url = "https://storage.googleapis.com/chrome-for-testing-public/%{browser_version}/linux64/chromedriver-linux64.zip",
-          sha256 = "2c0b1f0fb3d0cbbdbb53616616c28826126e50edf83ef6f52f2688278f8c5c17",
+          sha256 = "a338d50cb169cf28bd6ad24b32384d4eac482bc24711ae150ddac052d9ada770",
         } | Source,
       { arch = 'Arm64, .. } =>
         {
           url = "https://storage.googleapis.com/chrome-for-testing-public/%{browser_version}/linux-arm64/chromedriver-linux-arm64.zip",
-          sha256 = "635ee2464f17cc8c715b73e405b730484b2e8a72533c83b70f57564c3a9e1dbe",
+          sha256 = "360b2d414c26ebac2c9af55e5530b77ab5d97518d6eb594f2fd03a4847fa5177",
         } | Source,
     } target,
     base,

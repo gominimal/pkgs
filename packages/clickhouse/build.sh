@@ -73,12 +73,13 @@ if grep -rnF 'webpki_roots::' "$chrs_dir/src" >&2; then
 fi
 
 # --- toolchain ---------------------------------------------------------------
-# Upstream's release toolchain is clang-22 + lld (ci/defs/defs.py). PreLoad.cmake
-# then selects the hermetic toolchain file, which compiles against the glibc
-# 2.17 sysroot in contrib/sysroot (not the build host's glibc) and links
-# ClickHouse's own libc++ from contrib/llvm-project.
-LLVM=/usr/lib/llvm-22/bin
-export PATH="$LLVM:$PATH"
+# The default llvm (23): clang + lld. Upstream's release toolchain for 26.8 is
+# clang-22 (ci/defs/defs.py); cmake/tools.cmake requires clang >= 21 and sets no
+# maximum, and WERROR=0 (below) keeps a newer compiler's new warnings from
+# failing the build. PreLoad.cmake then selects the hermetic toolchain file,
+# which compiles against the glibc 2.17 sysroot in contrib/sysroot (not the
+# build host's glibc) and links ClickHouse's own libc++ from contrib/llvm-project.
+LLVM=/usr/bin
 export CC="$LLVM/clang" CXX="$LLVM/clang++"
 
 # --- Rust ----------------------------------------------------------------------

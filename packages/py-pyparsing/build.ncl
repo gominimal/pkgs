@@ -7,14 +7,14 @@ let flit-core = import "../flit-core/build.ncl" in
 # Pure-Python PEG parser library. cvc5 needs it at BUILD time: its rewrite-rule
 # DSL compiler (src/rewriter/rw_parser.py) is written against pyparsing, and
 # CMake refuses to configure without it (check_python_module("pyparsing")).
-let version = "3.3.3" in
+let version = "3.3.4" in
 {
   name = "py-pyparsing",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://files.pythonhosted.org/packages/source/p/pyparsing/pyparsing-%{version}.tar.gz",
-      sha256 = "928ae7e20211f3b6f3915a72f06a0cfd29ab9d24279dd6346b6b1a7146397d36",
+      sha256 = "dc235457bb2f8ec8dd7c902195634c4287a65c7a8cd616570a530538299fc260",
       extract = true,
       strip_prefix = "pyparsing-%{version}",
     } | Source,
