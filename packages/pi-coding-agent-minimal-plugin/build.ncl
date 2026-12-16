@@ -50,5 +50,15 @@ let commit = "a7d1e9462dcb91338403ba7c0ab141cc3ab1c37b" in
           ["/bin/bash", "-c", "set -e; d=/usr/share/pi/minimal; test -s $d/extension.ts; test -s $d/primer.md; test -s $d/denial.md; grep -q 'before_agent_start' $d/extension.ts; grep -q 'tool_result' $d/extension.ts; grep -q 'name: minimal-sandbox' $d/skills/minimal-sandbox/SKILL.md; test ! -e $d/skills/minimal-setup; test ! -x $d/extension.ts; test -x /usr/bin/pi; grep -q 'min_dir=/usr/share/pi/minimal' /usr/bin/pi; grep -q 'min_dir/extension.ts' /usr/bin/pi; grep -q 'min_dir/skills/minimal-sandbox' /usr/bin/pi"],
         ],
       } | Test,
+    # The wrapper must see the subcommand behind --agent-dir. With the Minimal
+    # flags injected, pi takes `list` as a prompt.
+    subcommand_after_agent_dir =
+      {
+        class = 'Standalone,
+        test_deps = [base],
+        cmds = [
+          ["/bin/bash", "-c", "set -e; d=$(mktemp -d); /usr/bin/pi --agent-dir $d list | grep -q 'No packages installed'"],
+        ],
+      } | Test,
   },
 } | BuildSpec
