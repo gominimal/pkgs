@@ -10,7 +10,7 @@ let glibc = import "../glibc/build.ncl" in
 # small for the many closures that never load Fortran code. Depend on
 # `subsetOf gcc-runtime-fortran ["libgfortran"]`. Not on gcc's bootstrap cycle
 # (its only consumer, openblas, is not), so it needs no replace_on_cycle.
-# No upstream_version: this follows the gcc build dep and rebuilds with it.
+# Its version and identity are gcc's (attrs below), like gcc-runtime's.
 {
   name = "gcc-runtime-fortran",
   build_deps = [
@@ -48,6 +48,9 @@ let glibc = import "../glibc/build.ncl" in
   attrs =
     {
       license_spdx = "GPL-3.0-or-later WITH GCC-exception-3.1",
+      upstream_version = gcc.attrs.upstream_version,
+      repology_project = "gcc",
+      source_provenance = gcc.attrs.source_provenance,
     } | Attrs,
 
   tests = {

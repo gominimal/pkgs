@@ -10,7 +10,9 @@ let glibc = import "../glibc/build.ncl" in
 # subset fetches the whole compiler and its runtime_deps (see build.sh).
 # Output names match gcc's, so moving a consumer is a rename. (libstdcpp's glob
 # skips gcc's libstdc++.so.6.*-gdb.py debugger helper.)
-# No upstream_version: this follows the gcc build dep and rebuilds with it.
+# Its version and identity are gcc's (attrs below), so a scan of a closure that
+# holds only gcc-runtime still matches advisories against gcc's runtime
+# libraries. It rebuilds whenever gcc does.
 let outputs_common = {
   libgcc = { glob = "usr/lib/libgcc_s.so*", allow_data = true } | OutputLib, # libgcc_s.so is a linker-script stub
   libstdcpp = { glob = "usr/lib/libstdc++.so*" } | OutputLib,
@@ -48,6 +50,9 @@ in
       # with the GCC Runtime Library Exception 3.1. libquadmath (amd64):
       # LGPL-2.1-or-later.
       license_spdx = "GPL-3.0-or-later WITH GCC-exception-3.1 AND LGPL-2.1-or-later",
+      upstream_version = gcc.attrs.upstream_version,
+      repology_project = "gcc",
+      source_provenance = gcc.attrs.source_provenance,
     } | Attrs,
 
   # gcc-runtime is on no bootstrap cycle: gcc_runtime_guard rule 4 keeps it out

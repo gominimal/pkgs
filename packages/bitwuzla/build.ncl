@@ -10,8 +10,8 @@ let ninja = import "../ninja/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
 let patch = import "../patch/build.ncl" in
 let gmp = import "../gmp/build.ncl" in
-# gmpxx.h and libgmpxx: on this branch gmp is built --disable-cxx (it is in
-# gcc's build graph) and its C++ interface is the gmpxx package.
+# gmpxx.h and libgmpxx: gmp is built --disable-cxx because it is in gcc's
+# build graph, so its C++ interface is the gmpxx package.
 let gmpxx = import "../gmpxx/build.ncl" in
 let mpfr = import "../mpfr/build.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in

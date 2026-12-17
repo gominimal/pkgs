@@ -20,22 +20,26 @@ let glibc = import "../glibc/build.ncl" in
 # only runtime dependency is glibc: build.sh switches off every module that
 # links a library outside glibc (zlib, _bz2, _lzma, _zstd, _curses, readline,
 # ...; the build closure holds those libraries) and fails if any shipped ELF
-# NEEDs one. Keep version and source equal to packages/python: they are the same
-# CPython release, and the same VEX statements cover both.
-let version = "3.14.10" in
+# NEEDs one.
+#
+# Its version may differ from packages/python's. Each is bumped on its own,
+# because a bump here rebuilds glibc and everything above it, and a python bump
+# should not. Neither package's scan reads the other's version: each is matched
+# against advisories at its own.
+let version = "3.14.11" in
 {
   name = "python-bootstrap",
   build_deps = [
     { file = "build.sh" } | Local,
     # The same gh-143923 backport python carries (CVE-2025-15367). This package
-    # shares python's identity (pkg:github/python/cpython), so the not_affected
-    # VEX statement filed for python covers it too, and has to stay true here:
-    # drop the patch only together with python's, when a 3.14.x release lists
-    # gh-143923.
+    # shares python's identity (pkg:github/python/cpython), and VEX statements
+    # are version-blind, so python's not_affected statement covers this package
+    # too and has to stay true here: drop the patch only when this package's own
+    # version is a 3.14.x release whose changelog lists gh-143923.
     { file = "0003-gh-143923-poplib-reject-control-characters.patch" } | Local,
     {
       url = "gs://minimal-staging-archives/Python-%{version}.tar.xz",
-      sha256 = "de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032"
+      sha256 = "700b6544c39dab58dcde2d9358e77a3408995aa1bf9fa6eb51105432fe4e6335"
     } | Source,
     base,
     make,
