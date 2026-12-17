@@ -1,7 +1,5 @@
-let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
+let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
-let curl = import "../curl/build.ncl" in
-let gh = import "../gh/build.ncl" in
 let node-lts = import "../node-lts/build.ncl" in
 
 # chromium-headless-shell-bin provides the headless-shell binary (which
@@ -27,13 +25,9 @@ let version = "12.2.0" in
   name = "mermaid-cli",
   build_deps = [
     { file = "build.sh" } | Local,
-    {
-      url = "https://github.com/mermaid-js/mermaid-cli/archive/refs/tags/%{version}.tar.gz",
-      sha256 = "a09035e3eb7904c8e9a7de767cc49ce868945354484a9ef17ad2d683a024c5bd",
-    } | Source,
+    { file = "package.json" } | Local,
+    { file = "package-lock.json" } | Local,
     base,
-    curl,
-    gh,
     node-lts,
   ],
   runtime_deps = [
@@ -77,7 +71,7 @@ let version = "12.2.0" in
         test_deps = [base],
         cmds = [
           ["/bin/bash", "-c", "test -x /bin/mmdc"],
-          ["/bin/bash", "-c", "test -f /usr/libexec/mermaid-cli/lib/node_modules/@mermaid-js/mermaid-cli/src/cli.js"],
+          ["/bin/bash", "-c", "test -f /usr/libexec/mermaid-cli/node_modules/@mermaid-js/mermaid-cli/src/cli.js"],
           ["/bin/bash", "-c", "test -x /bin/chromium-headless-shell"],
           # CVE-2026-111943: mmdc must point Puppeteer at headless-shell, in
           # Puppeteer's "shell" mode, and that browser must be at least
