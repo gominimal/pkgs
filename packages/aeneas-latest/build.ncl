@@ -15,8 +15,7 @@ let aeneas_sha = "b434e6e83413c88a359dd15a2068885ccc4744c2" in
   name = "aeneas-latest",
   # The Lean side of aeneas — the `Aeneas` Lean library that every model
   # `aeneas -backend lean` emits `import`s — built for the lean we ship,
-  # against the `mathlib` package. Upstream targets the same Lean we ship
-  # (lean-toolchain = leanprover/lean4:v4.36.0, Mathlib v4.36.0).
+  # against the `mathlib` package.
   #
   # lean-compat.patch carries the source changes a newer Lean needs (Lean
   # 4.37 removed Environment.constants.find!). Each also builds on the Lean
