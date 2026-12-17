@@ -23,7 +23,27 @@ find prebuilt -name '*.go' -delete
             --disable-static \
             --disable-error-on-warning
 
-make -j"$(nproc)" > make.log 2>&1 || { tail -40 make.log >&2; echo "guile: make failed" >&2; exit 1; }
+# Reproducibility (https://bugs.gnu.org/20272): the Scheme modules are compiled
+# in three stages, and a stage0 or stage1 compile loads every module it needs
+# from that stage's own .go files when they already exist, or else from the
+# stage below (meta/build-env.in, GUILE_LOAD_COMPILED_PATH). Under a parallel
+# make, which modules exist at that moment varies, so the compiler that stage1
+# produces varies, and so does the code it compiles for stage2, the .go files
+# that are installed (ice-9/psyntax-pp.go differed between builds). Compile
+# stage0 and stage1 one module at a time. The C code (lib, libguile) and stage2,
+# which loads only from stage1, stay parallel. The first step is what the
+# top-level Makefile does before it recurses into lib/.
+jobs=$(nproc)
+{
+  make -C libguile scmconfig.h &&
+    make -j"$jobs" -C lib &&
+    make -j"$jobs" -C meta &&
+    make -j"$jobs" -C libguile &&
+    make -j"$jobs" -C module &&
+    make -j1 -C stage0 &&
+    make -j1 -C stage1 &&
+    make -j"$jobs"
+} > make.log 2>&1 || { tail -40 make.log >&2; echo "guile: make failed" >&2; exit 1; }
 # the bootstrap/ tree compiles the compiler with the interpreter before anything else is compiled
 grep -q 'BOOTSTRAP' make.log || { echo "guile: no BOOTSTRAP stage in the build" >&2; exit 1; }
 make DESTDIR="$OUTPUT_DIR" install
