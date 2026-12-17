@@ -16,6 +16,7 @@ let version = "9.8.1" in
 
   build_deps = [
     { file = "build.sh" } | Local,
+    { file = "sort-package-cache.hs" } | Local,
     match {
       { arch = 'Amd64, .. } =>
         {
