@@ -171,8 +171,15 @@ grep -q 'if (!minimal_upstream_ca_store() || !bundled.count(' packages/bun-usock
 
 # Initialize a git repo so nested dep version generation works
 # (it runs "git rev-parse HEAD" to get version strings for bundled packages)
+# The commit's hash is also bun's revision, embedded in the binary ("bun
+# --revision", e.g. "1.4.5-canary.1 (1102c2b41)"). The author, message and
+# (empty) tree are fixed, so pin both dates as well; otherwise the hash, and
+# with it the binary, changed on every build. "@<epoch> +0000" is git's raw
+# date format, which also accepts the sandbox's SOURCE_DATE_EPOCH of 0.
 git init -q
-git -c user.email=build@local -c user.name=build commit -q -m "v${MINIMAL_ARG_VERSION}" --allow-empty
+GIT_AUTHOR_DATE="@${SOURCE_DATE_EPOCH:-0} +0000" GIT_COMMITTER_DATE="@${SOURCE_DATE_EPOCH:-0} +0000" \
+  git -c user.email=build@local -c user.name=build commit -q -m "v${MINIMAL_ARG_VERSION}" --allow-empty
+[ "$(git log -1 --format='%at %ct')" = "${SOURCE_DATE_EPOCH:-0} ${SOURCE_DATE_EPOCH:-0}" ] || { echo "ERROR: bun's revision commit does not carry the fixed date" >&2; exit 1; }
 
 # Build via bun's own build orchestration (handles bun install, codegen, cmake
 # deps, the Rust crates, linking, and strip). Outputs the stripped binary at build/release/bun.
