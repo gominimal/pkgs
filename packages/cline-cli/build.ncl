@@ -19,14 +19,14 @@ let ripgrep = import "../ripgrep/build.ncl" in
 # pins its version and integrity hash.
 # Tracking issue for the source build:
 # https://github.com/gominimal/pkgs/issues/2052
-let version = "3.0.76" in
+let version = "3.0.77" in
 {
   name = "cline-cli",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/cline/cline/archive/refs/tags/cli-v%{version}.tar.gz",
-      sha256 = "a281366a59eb4d02b90c3188b8a9220d62ce89c996ed795862477b1838baf8f8",
+      sha256 = "f5c84e542e6113a66aff5ece3705da0c69f2200602b8e85dc4a3250712999cfd",
       extract = true,
       strip_prefix = "cline-cli-v%{version}",
     } | Source,
