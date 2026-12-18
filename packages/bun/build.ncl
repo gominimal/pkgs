@@ -28,11 +28,11 @@ let glibc = import "../glibc/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
 let openssl = import "../openssl/build.ncl" in
 
-let version = "1.4.5" in
+let version = "1.5.0" in
 let dl_base = "https://github.com/oven-sh/bun/releases/download/bun-v%{version}" in
 let { amd64_sha256, arm64_sha256 } = {
-  amd64_sha256 = "94559b3b528995a49452f9f2404cec74f2efd7d06e0a000a8cd214b02c3666eb",
-  arm64_sha256 = "18656a3bf0ea5641f5796ae4213b75255579a70a0fded2f337933785568cdf84",
+  amd64_sha256 = "a88270d43012c3dd0bf41f1977af753851c383b179c889ae1dba822c43533b8e",
+  arm64_sha256 = "24f0230bcb70747cf48920197a22ba4e057d67636381a3a764b6a77f7062f159",
 }
 in
 {
@@ -44,7 +44,7 @@ in
     { file = "system-ca-store-default.patch" } | Local,
     {
       url = "https://github.com/oven-sh/bun/archive/refs/tags/bun-v%{version}.tar.gz",
-      sha256 = "118dc25c12ec4ef3d95b597866a477079e170a071c79ccebca90954e05b0215e",
+      sha256 = "be9dd039f54e742b026598a6e2a7de29cdf6760505301261b61b94edd3f07355",
       extract = true,
       strip_prefix = "bun-bun-v%{version}",
     } | Source,
@@ -64,11 +64,11 @@ in
     toolchain,
     cmake,
     ninja,
-    # bun 1.4 assembles libjpeg-turbo's x86_64 SIMD (.asm) with nasm
+    # bun assembles libjpeg-turbo's x86_64 SIMD (.asm) with nasm
     # (scripts/build/deps/libjpeg-turbo.ts); compile.ts asserts "nasm not found in
     # toolchain" at the use site. Only x64 builds use it; declared on both arches.
     nasm,
-    # bun 1.4.x's configure accepts only clang / ld.lld of the pinned release series
+    # bun's configure accepts only clang / ld.lld of the pinned release series
     # (scripts/build/ci-images/spec.ts pins.llvm 23.1.1; tools.ts LLVM_VERSION_RANGE
     # >=23.1.0 <23.1.99) and searches /usr/lib/llvm-23/bin, so it builds on the prefixed
     # llvm-23 (pkgs#1057). It also refuses a rustc whose LLVM major differs from clang's
@@ -183,7 +183,7 @@ in
     # per mode (bun builds its store once per process), checked through
     # tls.connect against local `openssl s_server`s.
     #
-    # What builds the store (bun-v1.4.5 us_get_default_ca_store()). Every mode,
+    # What builds the store (bun-v1.5.0 us_get_default_ca_store()). Every mode,
     # stock or patched, adds what X509_STORE_set_default_paths would: all of
     # $SSL_CERT_FILE (else /etc/ssl/cert.pem) plus <subject-hash>.N lookups in
     # $SSL_CERT_DIR (else /etc/ssl/certs). On Minimal that IS the ca-certificates store, so a CA
@@ -196,16 +196,15 @@ in
     #     are added only when that loader finds nothing.
     #   - opt-outs, = upstream's store: the compiled-in roots, not the loader.
     #     The system store is still trusted, through the default paths above.
-    # tls.getCACertificates('default') cannot check any of this: it is built
-    # in JS (src/js/node/tls.ts) and always lists the compiled-in roots.
+    # tls.getCACertificates('default') names the same sources (Global.rs
+    # default_ca_certificate_types) but opens no connection, so the rows below
+    # check the store through tls.connect.
     #
     # Probes are CONSTRUCTED, not taken from real differences between the two
-    # stores. Up to bun-v1.3.14 we used a compiled-in-only root (DigiCert Global
-    # Root CA) and a ca-certificates-only one (Telia RSA TLS Root CA v3), but
-    # bun-v1.4.5's compiled-in roots (packages/bun-usockets/root_certs.der, 118)
-    # are exactly ca-certificates 2026.11.05's 118: both follow the same NSS
-    # release, so no real root tells them apart, and any later NSS or bun bump
-    # can open or close that gap again. So the store under test is built here:
+    # stores: bun's compiled-in roots (packages/bun-usockets/root_certs.txt) and
+    # ca-certificates follow the same NSS releases, so a real root that tells
+    # them apart can come and go with any NSS or bun bump. So the store under
+    # test is built here:
     #   sysx.pem  = /etc/ssl/certs/ca-certificates.crt minus R (by DER sha256),
     #               plus S. The "system store" rows run with SSL_CERT_FILE=sysx.pem
     #               and SSL_CERT_DIR=<empty dir>: with both set, bun's loader
@@ -248,7 +247,7 @@ in
     #   empty file + empty dir         default (fallback)     R=in  S=out
     #
     # Which rows catch which wrong bun:
-    #   - Unpatched bun-v1.4.5 trusts the compiled-in roots by default and
+    #   - Unpatched bun trusts the compiled-in roots by default and
     #     skips the loader: default gives R=in and T=out, so the sysx and
     #     SSL_CERT_DIR default rows BOTH fail.
     #   - A union patch (system roots on top of the compiled-in ones on the
