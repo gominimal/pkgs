@@ -10,14 +10,14 @@ let glibc = import "../glibc/build.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
 let zstd = import "../zstd/build.ncl" in
-let version = "0.17.7" in
+let version = "0.17.8" in
 {
   name = "ruff",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/astral-sh/ruff/%{version}.tar.gz",
-      sha256 = "ae77a6d547743f00b3ce034dac81b6ba0cbf5382abd77e99d2f9e326936f30d0",
+      sha256 = "53c5da87b7e8741be2d75889d4ad9481518e2877194fec9454d6f50446fe6965",
       extract = true,
       strip_prefix = "ruff-%{version}",
     } | Source,
