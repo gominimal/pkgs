@@ -1,9 +1,9 @@
-let { Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
+let { subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
@@ -37,7 +37,7 @@ let rattle_sha = "3237c1496bb7566637d2bacf51c67d8c984d4e56" in
   ],
   runtime_deps = [
     glibc,
-    gcc,
+    subsetOf gcc-runtime ["libgcc"],
   ],
   # cargo fetches the crates in antt/Cargo.lock (libc, mimalloc, serde_json,
   # num-bigint and their dependencies).
