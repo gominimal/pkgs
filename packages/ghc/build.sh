@@ -151,6 +151,11 @@ run_hadrian() {
   done
 }
 
+# Reproducibility: a package's cabal_macros.h lists the tools that exist when it is
+# configured, and the stage0 haddock is linked while the first stage1 packages are
+# being configured. Build it first, so every configure sees it.
+run_hadrian haddock0 _build/stage0/bin/haddock
+
 # Now we can run the build!
 run_hadrian build
 
