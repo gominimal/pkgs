@@ -9,7 +9,7 @@ let cmake = import "../cmake/build.ncl" in
 let make = import "../make/build.ncl" in
 let detbuild = import "../detbuild/build.ncl" in
 
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
 
@@ -36,7 +36,7 @@ let version = "1.8.1" in
 
   runtime_deps = [
     glibc,
-    subsetOf gcc ["libgcc"],
+    subsetOf gcc-runtime ["libgcc"],
     # Verifies TLS to upstream servers against /etc/ssl/certs at runtime.
     ca-certificates,
   ],

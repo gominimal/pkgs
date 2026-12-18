@@ -11,7 +11,7 @@ let ca-certificates = import "../ca-certificates/build.ncl" in
 let dbus = import "../dbus/build.ncl" in
 let fontconfig = import "../fontconfig/build.ncl" in
 let freetype = import "../freetype/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let harfbuzz = import "../harfbuzz/build.ncl" in
 let icu = import "../icu/build.ncl" in
@@ -95,7 +95,7 @@ let version = "6.12.1" in
     xcb-util-wm,
     zlib,
     zstd,
-    subsetOf gcc ["libgcc", "libstdcpp"],
+    subsetOf gcc-runtime ["libgcc", "libstdcpp"],
   ],
 
   cmd = "./build.sh",

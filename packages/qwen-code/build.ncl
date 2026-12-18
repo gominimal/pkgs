@@ -4,7 +4,7 @@ let bash = import "../bash/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let node-lts = import "../node-lts/build.ncl" in
 let pnpm = import "../pnpm/build.ncl" in
@@ -70,7 +70,7 @@ let version = "0.30.0" in
     coreutils,
     glibc,
     ripgrep,
-    subsetOf gcc ["libgcc"],
+    subsetOf gcc-runtime ["libgcc"],
     subsetOf node-lts ["node"],
   ],
   needs =

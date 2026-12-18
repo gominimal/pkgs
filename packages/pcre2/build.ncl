@@ -102,6 +102,11 @@ let version = "10.50" in
             } | Source,
         } target,
       ],
+      runtime_deps = [
+        bzip2,
+        glibc,
+        zlib,
+      ],
       outputs = {
         usr = { glob = "usr/**/*" } | OutputLib,
       },
