@@ -12,10 +12,11 @@ let py-pyparsing = import "../py-pyparsing/build.ncl" in
 let symfpu = import "../symfpu/build.ncl" in
 let patch = import "../patch/build.ncl" in
 let gmp = import "../gmp/build.ncl" in
+let gmpxx = import "../gmpxx/build.ncl" in
 let libpoly = import "../libpoly/build.ncl" in
 let cocoalib = import "../cocoalib/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 
 # cvc5 WITH finite fields (QF_FF): the `cvc5` package's build plus CoCoALib,
 # whose Groebner bases cvc5's finite-field solver runs on.
@@ -66,6 +67,7 @@ let cadical_commit = "a384d221a920d473b770df6a7221f35fc5d99e90" in
     # Applies cvc5's symfpu-*.patch to a copy of those headers (build.sh).
     patch,
     gmp,
+    gmpxx, # src/util includes gmpxx.h (header only: nothing links libgmpxx)
     libpoly,
     # Static (libcocoa.a, carrying cvc5's own patch), linked into libcvc5.
     cocoalib,
@@ -75,7 +77,7 @@ let cadical_commit = "a384d221a920d473b770df6a7221f35fc5d99e90" in
     glibc,
     gmp,
     subsetOf libpoly ["libs"],
-    subsetOf gcc ["libgcc", "libstdcpp"],
+    subsetOf gcc-runtime ["libgcc", "libstdcpp"],
   ],
 
   cmd = "./build.sh",
