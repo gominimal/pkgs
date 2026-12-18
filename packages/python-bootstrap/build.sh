@@ -4,10 +4,6 @@ set -e
 tar -xof "Python-${MINIMAL_ARG_VERSION}.tar.xz"
 cd "Python-${MINIMAL_ARG_VERSION}"
 
-# CVE-2025-15367 (gh-143923), the same backport as packages/python; see build.ncl.
-# -F0 refuses fuzzy hunks, so a context drift on a bump fails the build.
-patch -Np1 -F0 -i "../0003-gh-143923-poplib-reject-control-characters.patch"
-
 case $(uname -m) in
   x86_64)  MARCH="-march=x86-64-v3" ;;
   aarch64) MARCH="-march=armv8-a" ;;
