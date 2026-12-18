@@ -11,7 +11,7 @@ let openssl = import "../openssl/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let version = "3.22.1" in
+let version = "3.22.2" in
 
 # Start a server on loopback, wait until it accepts, run one client test against it and
 # require a non-zero receiver bitrate. `flags` are extra client options.
@@ -40,7 +40,7 @@ in
       # GitHub release asset (not the tag archive): it carries the generated configure.
       # Its sha256 matches the iperf-%{version}.tar.gz.sha256 published beside it.
       url = "https://github.com/esnet/iperf/releases/download/%{version}/iperf-%{version}.tar.gz",
-      sha256 = "de018b5252e2a7068c89fac8b35a295d83334f2b7814aa9532a2a8107b04a4a9",
+      sha256 = "b9c1cc6c7e16152e0fff7921bd3a88d9d242c4670edf4df6ef815e89d9b260a4",
       extract = true,
       strip_prefix = "iperf-%{version}",
     } | Source,
