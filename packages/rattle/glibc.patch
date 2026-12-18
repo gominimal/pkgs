@@ -1,0 +1,84 @@
+Build the bootstrap for the host's glibc, not musl.
+
+Upstream builds antt and the compiler's image with --target
+x86_64-unknown-linux-musl and links with rust-lld. Our rust has no musl
+target, and rattle's linker joins a dynamic image as well as a static one
+(compiler/backend/abi/ffi/README.md, "Building"), so this drops the target,
+links with gcc, and drops cargo's nightly-only trim-paths from the image's
+manifest.
+
+--- a/rattle/bootstrap/for-musl.sh
++++ b/rattle/bootstrap/for-musl.sh
+@@ -2,10 +2,7 @@
+ # Copyright 2026 Anthropic PBC
+ # SPDX-License-Identifier: Apache-2.0
+ 
+-# Cargo runs its compiler through this. It builds even build scripts for musl, since the toolchain has
+-# that library and its linker. The machine's own would need a C compiler.
++# Cargo runs its compiler through this. Minimal builds for the host's glibc, with gcc as the linker,
++# since its rust has no musl target; rattle's linker takes a dynamic image as well as a static one.
+ 
+-[[ " $* " != *" --emit="* || " $* " == *" --target"* ]] || set -- "$@" --target x86_64-unknown-linux-musl
+-
+-# antt words its linker option for a C compiler.
+-exec "${@/#link-arg=-Wl,/link-arg=}" -Clinker=rust-lld
++exec "$@" -Clinker=gcc
+--- a/rattle/bootstrap/image/Cargo.toml
++++ b/rattle/bootstrap/image/Cargo.toml
+@@ -1,11 +1,9 @@
+ # Copyright 2026 Anthropic PBC
+ # SPDX-License-Identifier: Apache-2.0
+ 
+-# antt, the facade over it and musl, as one static image. `rattle link --image` joins the compiler to it.
++# antt and the facade over it, as one image. `rattle link --image` joins the compiler to it.
+ # lay_out_image in ../steps.sh puts this beside the folders that it names.
+ 
+-cargo-features = ["trim-paths"]
+-
+ [package]
+ name = "antt-facade"
+ edition = "2024"
+@@ -31,7 +29,6 @@
+ [profile.release]
+ lto = "fat"
+ codegen-units = 1
+-trim-paths = "all"
+ # antt requires these two of any workspace that links it.
+ overflow-checks = true
+ package.antt-appendvec.debug-assertions = true
+--- a/rattle/bootstrap/steps.sh
++++ b/rattle/bootstrap/steps.sh
+@@ -12,9 +12,8 @@
+ unset CARGO_ENCODED_RUSTFLAGS
+ # These would choose another antt, or other limits than the compiler's.
+ unset ANTT TIME MAX_TYPE_DEPTH SEARCH_DEPTH MAX_MACRO_DEPTH
+-musl=x86_64-unknown-linux-musl
+ workspace=build/cargo/image
+-image=build/cargo/$musl/release/image
++image=build/cargo/release/image
+ 
+ name() {
+   echo "${1##*[/:]}"
+@@ -54,11 +53,10 @@
+ # Its copy of antt's lock file changes only in the allocator.
+ build_antt() {
+   install -D -m 644 ../antt/Cargo.lock build/cargo/antt/Cargo.lock
+-  env -C ../antt cargo build --release --package antt --target $musl "$@" \
++  env -C ../antt cargo build --release --package antt "$@" \
+     --config "resolver.lockfile-path='$PWD/build/cargo/antt/Cargo.lock'" \
+     --config "patch.crates-io.mimalloc.path='$PWD/bootstrap/image/for-antt'"
+   require_same_crates build/cargo/antt/Cargo.lock
+-  install -D build/cargo/$musl/release/antt build/cargo/release/antt
+ }
+ 
+ # Writes the three crates that are computed from other sources. Their build files do the same.
+@@ -226,8 +224,8 @@
+   cp build/stage2/{antt.shims,rattle.imports} $workspace
+   env -i -C ../antt PATH="$PATH" HOME="$HOME" ${CARGO_HOME:+"CARGO_HOME=$CARGO_HOME"} ${RUSTUP_HOME:+"RUSTUP_HOME=$RUSTUP_HOME"} \
+     RUSTFLAGS="$RUSTFLAGS" RUSTC_WRAPPER="$RUSTC_WRAPPER" \
+-    cargo rustc --release --offline --target $musl --target-dir "$CARGO_TARGET_DIR" \
+-    --manifest-path "$PWD/$workspace/Cargo.toml" --bin image -- -Lnative=. -Clink-arg=--build-id=sha1
++    cargo rustc --release --offline --target-dir "$CARGO_TARGET_DIR" \
++    --manifest-path "$PWD/$workspace/Cargo.toml" --bin image -- -Lnative=. -Clink-arg=-Wl,--build-id=sha1
+   require_same_crates $workspace/Cargo.lock
+ }
