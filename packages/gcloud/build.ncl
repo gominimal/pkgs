@@ -10,7 +10,7 @@ let python = import "../python/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let sqlite = import "../sqlite/build.ncl" in
 
-let version = "596.0.0" in
+let version = "596.0.1" in
 # Google's per-version GCS bucket; explicit per-version path. The
 # previous rapid-channel URL
 # (dl.google.com/dl/cloudsdk/channels/rapid/downloads) has the
@@ -21,8 +21,8 @@ let version = "596.0.0" in
 let dl_base = "https://storage.googleapis.com/cloud-sdk-release" in
 
 let { amd64_sha256, arm64_sha256 } = {
-  amd64_sha256 = "766c7843bb19bbdad8699531532af6a7d30b7b39709a245529f92b3410fc4ea8",
-  arm64_sha256 = "63ab26852e061b17ec864021e38ef86afc4ef0fe242fb98c786cee409851e353",
+  amd64_sha256 = "75a98e5fd27078170a9ad33ff87a630d1248595cacf91b464a9c341b2213de61",
+  arm64_sha256 = "e0fff126166fb79a68c069db7603c8614a934160ca2077330f822359b8323b00",
 }
 in
 
