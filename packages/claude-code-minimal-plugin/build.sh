@@ -26,4 +26,7 @@ cp -Rv skills/minimal-sandbox "$plugin_dir/skills/minimal-sandbox"
 cp -v sandbox/hooks.json "$plugin_dir/hooks/hooks.json"
 cp -v sandbox/session-primer.sh "$plugin_dir/hooks/session-primer.sh"
 cp -v sandbox/denial-triage.sh "$plugin_dir/hooks/denial-triage.sh"
+# Each script reads its text from the file beside it.
+cp -v sandbox/primer.md "$plugin_dir/hooks/primer.md"
+cp -v sandbox/denial.md "$plugin_dir/hooks/denial.md"
 chmod -v +x "$plugin_dir/hooks/session-primer.sh" "$plugin_dir/hooks/denial-triage.sh"
