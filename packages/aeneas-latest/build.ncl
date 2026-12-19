@@ -6,6 +6,7 @@ let mathlib = import "../mathlib/build.ncl" in
 let make = import "../make/build.ncl" in
 let jq = import "../jq/build.ncl" in
 let cadical = import "../cadical/build.ncl" in
+let patch = import "../patch/build.ncl" in
 
 # The date of the AeneasVerif/aeneas main commit this tracks (b434e6e8).
 let version = "20261127" in
@@ -14,17 +15,24 @@ let aeneas_sha = "b434e6e83413c88a359dd15a2068885ccc4744c2" in
   name = "aeneas-latest",
   # The Lean side of aeneas — the `Aeneas` Lean library that every model
   # `aeneas -backend lean` emits `import`s — built for the lean we ship,
-  # against the `mathlib` package. Upstream targets the same Lean we ship
-  # (lean-toolchain = leanprover/lean4:v4.36.0, Mathlib v4.36.0), so it
-  # builds unpatched.
+  # against the `mathlib` package.
+  #
+  # lean-compat.patch carries the source changes a newer Lean needs (Lean
+  # 4.37 removed Environment.constants.find!). Each also builds on the Lean
+  # the pinned commit targets, so it is applied on every build. Aeneas lags
+  # Lean releases by days to weeks, and this lets lean move first.
+  # `lean-toolchain` names the Lean this build targets. When it differs from
+  # the pinned source's own, the Local lake-manifest.json (Mathlib's tag for
+  # our lean, with Mathlib's Lake pins) replaces the source's; see build.sh.
   #
   # `lean`, `mathlib-oleans`, `mathlib` and this package move TOGETHER: a
   # Mathlib tag supports exactly one Lean, and Aeneas pins one Mathlib tag.
   # build.sh refuses a lean-toolchain mismatch, and refuses a `mathlib`
   # package whose tag or Lake dependency revisions differ from the pinned
   # Aeneas source's lake-manifest.json (`mathlib` itself refuses oleans not
-  # compiled from its sources). Bump lean only with an aeneas commit whose
-  # backends/lean/lean-toolchain names it (pkgs#999).
+  # compiled from its sources). Bump lean with an aeneas commit whose
+  # backends/lean/lean-toolchain names it, or with lean-compat.patch and the
+  # Local lean-toolchain and lake-manifest.json for it (pkgs#999).
   #
   # OFFLINE, no prebuilt. Mathlib comes from the `mathlib` package, compiled
   # from sha256-pinned sources (mathlib-oleans/build.ncl says why not
@@ -45,6 +53,8 @@ let aeneas_sha = "b434e6e83413c88a359dd15a2068885ccc4744c2" in
     # (data/toolchain_constraints.toml); build.sh refuses a copy that
     # differs from the tarball's.
     { file = "lake-manifest.json" } | Local,
+    { file = "lean-toolchain" } | Local,
+    { file = "lean-compat.patch" } | Local,
     {
       url = "gs://minimal-staging-archives/aeneas-latest/aeneas-b434e6e.tar.gz",
       sha256 = "2776b00c1ac864e7365daced22dc64f621a1db8efa4437ac6e5f9f9f082a8acd",
@@ -58,6 +68,7 @@ let aeneas_sha = "b434e6e83413c88a359dd15a2068885ccc4744c2" in
     # `--deps-json` header parse and the lake manifests with jq.
     make,
     jq,
+    patch,
     # `bv_decide` shells out to `cadical`; lean releases bundle it, ours
     # doesn't. The library build runs 60 solver call sites (Bvify's
     # `bv_decide` examples, and BvTac's `bv_tac` examples, Tests and simp
