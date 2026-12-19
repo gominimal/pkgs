@@ -4,10 +4,6 @@ set -e
 tar -xof "Python-${MINIMAL_ARG_VERSION}.tar.xz"
 cd "Python-${MINIMAL_ARG_VERSION}"
 
-# CVE-2025-15367 (gh-143923), the same backport as packages/python; see build.ncl.
-# -F0 refuses fuzzy hunks, so a context drift on a bump fails the build.
-patch -Np1 -F0 -i "../0003-gh-143923-poplib-reject-control-characters.patch"
-
 case $(uname -m) in
   x86_64)  MARCH="-march=x86-64-v3" ;;
   aarch64) MARCH="-march=armv8-a" ;;
@@ -23,7 +19,8 @@ export LDFLAGS="-Wl,--build-id=none"
 # The runtime closure is [glibc], but the build closure holds more: base brings
 # bzip2, xz, ncurses and readline, toolchain brings zlib and zstd. Configure
 # would find them and build modules that NEED a library no box has. So every
-# module that links a library outside glibc is switched off (py_cv_module_X=n/a)
+# module that links a library outside glibc is switched off (py_cv_module_X=n/a;
+# _remote_debugging links zstd since 3.15)
 # and binascii is kept off zlib (it uses zlib's crc32 when configure finds it).
 # glibc's build scripts need none of them; the NEEDED check below fails the
 # build if configure finds a library anyway.
@@ -31,6 +28,7 @@ py_cv_module_zlib=n/a \
 py_cv_module__bz2=n/a \
 py_cv_module__lzma=n/a \
 py_cv_module__zstd=n/a \
+py_cv_module__remote_debugging=n/a \
 py_cv_module__curses=n/a \
 py_cv_module__curses_panel=n/a \
 py_cv_module_readline=n/a \
