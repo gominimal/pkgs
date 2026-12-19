@@ -8,6 +8,8 @@ let version = "1.1.414" in
   name = "pyright",
   build_deps = [
     { file = "build.sh" } | Local,
+    { file = "package.json" } | Local,
+    { file = "package-lock.json" } | Local,
     base,
     node-lts,
   ],
