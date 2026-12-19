@@ -6,5 +6,5 @@ set -eu
 # backend (no build isolation, no network), then install it into $OUTPUT_DIR.
 # `--no-deps` on both steps: Minimal provides runtime deps as its own packages,
 # so pip must NOT resolve them from the (empty) index.
-pip3 wheel -w dist --no-build-isolation --no-deps --no-cache-dir "$(pwd)"
+pip3 wheel --no-index -w dist --no-build-isolation --no-deps --no-cache-dir "$(pwd)"
 pip3 install --no-index --find-links dist --no-deps --no-user --root "$OUTPUT_DIR" ddgr
