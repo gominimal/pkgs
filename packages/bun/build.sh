@@ -15,15 +15,12 @@ chmod +x "bun-linux-${BUN_ARCH}/bun"
 export PATH="$(pwd)/bun-linux-${BUN_ARCH}:$PATH"
 bun --version
 
-# Set compilers to use LLVM/Clang: LLVM 23 from the prefixed llvm-23. bun 1.4.x's
+# Set compilers to use LLVM/Clang: LLVM 23, the default llvm (/usr/bin). bun 1.4.x's
 # configure rejects any clang / ld.lld outside the pinned release series (23.1.x:
-# scripts/build/ci-images/spec.ts pins.llvm, tools.ts LLVM_VERSION_RANGE). Put the
-# prefix first so the bare `clang` used for CC / the cargo linker is the same LLVM 23
-# configure resolves.
-export PATH="/usr/lib/llvm-23/bin:$PATH"
+# scripts/build/ci-images/spec.ts pins.llvm, tools.ts LLVM_VERSION_RANGE).
 case "$(clang --version)" in
   *"clang version 23.1."*) ;;
-  *) echo "ERROR: bun 1.4.x needs clang 23.1.x first on PATH (llvm-23); got: $(clang --version | head -1)" >&2; exit 1 ;;
+  *) echo "ERROR: bun 1.4.x needs clang 23.1.x on PATH (the default llvm); got: $(clang --version | head -1)" >&2; exit 1 ;;
 esac
 sed -n '/^  llvm: {$/,/^  },$/p' scripts/build/ci-images/spec.ts | grep -qE '^    version: "23\.1\.[0-9]+",$' || { echo "ERROR: bun's pinned LLVM (scripts/build/ci-images/spec.ts pins.llvm) is no longer 23.1.x; move bun to the matching llvm line" >&2; exit 1; }
 # bun's link reads LLVM bitcode from clang and rustc, and configure refuses a rustc
