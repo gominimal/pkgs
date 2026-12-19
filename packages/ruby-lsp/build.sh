@@ -14,6 +14,12 @@ export GEM_PATH="$GEMS"
 # beat gemrc, keeping this vendored install self-contained.
 gem install --local --no-document --bindir "$GEMS/bin" "ruby-lsp-$MINIMAL_ARG_VERSION.gem"
 
+# Pin the per-project composed bundle to this version (gominimal/pkgs#799; the
+# script says why). It fails the build if upstream's line moved.
+ruby pin-composed-ruby-lsp.rb \
+  "$GEMS/gems/ruby-lsp-$MINIMAL_ARG_VERSION/lib/ruby_lsp/setup_bundler.rb" \
+  "$MINIMAL_ARG_VERSION"
+
 # Drop install residue that is either non-reproducible (gem_make.out and
 # mkmf.log record a per-run temp dir name like .gem.20260823-3-k0190w)
 # or dead weight at runtime (the downloaded .gem archives and the native
@@ -28,11 +34,15 @@ find "$GEMS/gems" -path '*/ext/*' -name '*.o' -delete
 # without a network, but point GEM_HOME at a writable per-user dir.
 # ruby-lsp always starts through a per-project "composed bundle"
 # (ruby-lsp-launcher writes a private Gemfile and runs `bundle install`,
-# pulling the project's gems plus the newest ruby-lsp), and bundler's
+# pulling the project's gems plus this ruby-lsp, pinned above), and bundler's
 # default install target is GEM_HOME — with the read-only vendored store
 # there it dies at startup with Bundler::ReadOnlyFileSystemError, which
 # eglot reports as "server died". Composed installs land in the cache
 # instead and are reused across projects.
+# The binstub activates the newest ruby-lsp on GEM_PATH, and the cache comes
+# first, so a ruby-lsp an older composed bundle left there would win (with its
+# own unpinned Gemfile). The leading _<version>_ argument makes the binstub
+# activate exactly the packaged version.
 mkdir -p "$OUTPUT_DIR/usr/bin"
 cat > "$OUTPUT_DIR/usr/bin/ruby-lsp" << 'EOF'
 #!/bin/sh
@@ -40,6 +50,8 @@ GEM_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/ruby-lsp/gems"
 mkdir -p "$GEM_CACHE"
 export GEM_HOME="$GEM_CACHE"
 export GEM_PATH="$GEM_CACHE:/usr/lib/ruby-lsp/gems"
-exec /usr/lib/ruby-lsp/gems/bin/ruby-lsp "$@"
+exec /usr/lib/ruby-lsp/gems/bin/ruby-lsp _@VERSION@_ "$@"
 EOF
+sed -i "s/@VERSION@/$MINIMAL_ARG_VERSION/" "$OUTPUT_DIR/usr/bin/ruby-lsp"
+grep -qF "_${MINIMAL_ARG_VERSION}_" "$OUTPUT_DIR/usr/bin/ruby-lsp"
 chmod +x "$OUTPUT_DIR/usr/bin/ruby-lsp"
