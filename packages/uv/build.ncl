@@ -13,7 +13,7 @@ let ca-certificates = import "../ca-certificates/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
 let zstd = import "../zstd/build.ncl" in
 
-let version = "0.13.17" in
+let version = "0.14.0" in
 {
   name = "uv",
   build_deps = [
@@ -24,7 +24,7 @@ let version = "0.13.17" in
     { file = "security-floors-lock.patch" } | Local,
     {
       url = "gs://minimal-staging-archives/uv-%{version}.tar.gz",
-      sha256 = "7571ba3b4ff03a0151f543f2f5ec3de24c4895c117724b55f909a9be6293016b"
+      sha256 = "7104c5c72c4d820f0f17827185eeae6e49130c734ee216d57f9dac8366ec0d45"
     } | Source,
     base,
     patch,
@@ -80,8 +80,8 @@ let version = "0.13.17" in
     # `system-certs = false`, and UV_NO_SYSTEM_CONFIG. (UV_SYSTEM_CERTS=false
     # is NOT one: uv only lets the variable turn the setting on.)
     # `--show-settings` prints the resolved settings and exits before doing
-    # any work, so this needs no network. Since 0.13.17 it reports the choice
-    # as `tls_ca_stores: System` or `Bundled`, not `system_certs`.
+    # any work, so this needs no network. It reports the choice as
+    # `stores: System` or `stores: Bundled` (the `certificates` block).
     system_certs =
       {
         class = 'Standalone,
@@ -96,17 +96,17 @@ let version = "0.13.17" in
               export XDG_CONFIG_HOME="$(mktemp -d)"
               cd "$(mktemp -d)"
               uv cache dir --show-settings > on
-              grep -q 'tls_ca_stores: System,' on
+              grep -q 'stores: System,' on
               uv cache dir --no-system-certs --show-settings > cli_off
-              grep -q 'tls_ca_stores: Bundled,' cli_off
+              grep -q 'stores: Bundled,' cli_off
               uv cache dir --tls-ca-store bundled --show-settings > store_off
-              grep -q 'tls_ca_stores: Bundled,' store_off
+              grep -q 'stores: Bundled,' store_off
               UV_NO_SYSTEM_CONFIG=1 uv cache dir --show-settings > no_config
-              grep -q 'tls_ca_stores: Bundled,' no_config
+              grep -q 'stores: Bundled,' no_config
               mkdir -p "$XDG_CONFIG_HOME/uv"
               echo 'system-certs = false' > "$XDG_CONFIG_HOME/uv/uv.toml"
               uv cache dir --show-settings > user_off
-              grep -q 'tls_ca_stores: Bundled,' user_off
+              grep -q 'stores: Bundled,' user_off
             "%
           ],
         ],
