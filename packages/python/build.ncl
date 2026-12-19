@@ -136,6 +136,42 @@ let version = "3.14.11" in
         ],
       } | Test,
 
+    # build.sh strips debug info from libpython and the lib-dynload extension
+    # modules. Load the stripped modules and use them: a compress/decompress
+    # round trip each, a hash, a TLS context and a C call through ctypes.
+    stripped_extensions_work =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap, coreutils],
+        cmds = [
+          [
+            "/bin/bash",
+            "-c",
+            m%"
+              cat > poc.py <<'PYEOF'
+              import bz2, ctypes, hashlib, lzma, ssl, sys, zlib
+
+              data = b'minimal ' * 1000
+              failures = []
+              for name, mod in (('bz2', bz2), ('lzma', lzma), ('zlib', zlib)):
+                  if mod.decompress(mod.compress(data)) != data:
+                      failures.append(name + ' round trip changed the data')
+              if hashlib.sha256(b'abc').hexdigest() != 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad':
+                  failures.append('sha256(abc) is wrong')
+              ssl.create_default_context()
+              if ctypes.CDLL(None).abs(-7) != 7:
+                  failures.append('ctypes call into libc returned the wrong value')
+
+              for f in failures:
+                  print('FAIL: ' + f, file=sys.stderr)
+              sys.exit(1 if failures else 0)
+              PYEOF
+              python3 poc.py
+            "%
+          ],
+        ],
+      } | Test,
+
     # zoneinfo resolves IANA zone names from the system tz database
     # (/usr/share/zoneinfo, from the tzdata package)
     smoketest_zoneinfo =

@@ -17,7 +17,7 @@ let zstd = import "../zstd/build.ncl" in
 let oniguruma = import "../oniguruma/build.ncl" in
 let bzip2 = import "../bzip2/build.ncl" in
 
-let version = "0.178.0" in
+let version = "0.179.0" in
 # V8 for codex-code-mode-host (Code Mode's JavaScript runtime). Cargo's v8 is a git
 # dependency on OpenAI's rusty_v8 fork with Chromium submodules, and its build script
 # downloads a prebuilt V8. Instead, build.sh points the [patch] at this pinned source
@@ -49,7 +49,7 @@ in
       { file = "build.sh" } | Local,
       {
         url = "https://github.com/openai/codex/archive/refs/tags/rust-v%{version}.tar.gz",
-        sha256 = "44a68c4466567396139c47c29b8e7f254f19eaf442e989246f3d06396720410a",
+        sha256 = "98ef2037f59f44e1f2063ec21db3db1ea317a92c73aba212ee05a7d3227f6f57",
         extract = true,
         strip_prefix = "codex-rust-v%{version}",
       } | Source,

@@ -123,17 +123,20 @@ unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS ARFLAGS
 
 # --- parallelism -------------------------------------------------------------
 # The cap comes from the build: nproc and /proc/meminfo describe the whole
-# builder (96 CPUs / 355 GB on a res-server, shared by several builds), not this
-# build's share. Like foundationdb, mono and or-tools, take a quarter of the
-# CPUs; also a quarter of available memory at 3.5 GiB per job (ClickHouse
-# translation units peak at 2-3.5 GB), and never more than 16 jobs. Links run
-# one at a time (the final link alone needs several GB).
+# builder, which several builds share, not this build's share. This build is
+# weighted build_cost_multiple = 12 (build.ncl), so a shared builder reserves
+# about half of a 48-core machine, or a third of a 96-thread one, for it. Take
+# half of the CPUs and at most 32 jobs, which stays near that share on every
+# size of builder; also at most half of available memory at 3.5 GiB per job
+# (ClickHouse translation units peak at 2-3.5 GB). Links run one at a time (the
+# final link alone needs several GB). The output does not depend on the job
+# count: 16 and 48 jobs give byte-identical trees.
 mem_mib=$(awk '/^MemAvailable:/ {print int($2/1024)}' /proc/meminfo)
 cpus=$(nproc)
-jobs=$(( cpus / 4 ))
-mem_jobs=$(( mem_mib / 4 / 3584 ))
+jobs=$(( cpus / 2 ))
+mem_jobs=$(( mem_mib / 2 / 3584 ))
 if (( mem_jobs < jobs )); then jobs=$mem_jobs; fi
-if (( jobs > 16 )); then jobs=16; fi
+if (( jobs > 32 )); then jobs=32; fi
 if (( jobs < 1 )); then jobs=1; fi
 echo "clickhouse: $cpus CPUs, ${mem_mib} MiB available -> $jobs compile jobs, 1 link job"
 
