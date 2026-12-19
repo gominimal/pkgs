@@ -1,0 +1,19 @@
+Source changes that let the Aeneas Lean library build on a Lean newer than the
+one its pinned commit targets (see build.ncl). Each hunk also builds on the
+older Lean, so this patch is applied on every build. build.sh fails if the
+pinned source already contains it, so it is dropped once upstream catches up.
+
+Lean 4.37 removed Environment.constants.find!; Environment.find? exists in
+both 4.36 and 4.37.
+
+--- a/AeneasMeta/Utils.lean
++++ b/AeneasMeta/Utils.lean
+@@ -74,7 +74,7 @@
+ meta def explore_decl (n : Name) : TermElabM Unit := do
+   logInfo m!"Name: {n}"
+   let env ← getEnv
+-  let decl := env.constants.find! n
++  let some decl := env.find? n | throwError m!"unknown constant: {n}"
+   match decl with
+   | .defnInfo val =>
+      logInfo m!"About to explore defn: {decl.name}"
