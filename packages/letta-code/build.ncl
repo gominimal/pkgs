@@ -25,7 +25,7 @@ let toolchain = import "../toolchain/build.ncl" in
 # package.json and package-lock.json, run
 # `npm install --package-lock-only --ignore-scripts` there, and copy
 # package-lock.json back.
-let version = "0.34.103" in
+let version = "0.34.104" in
 let sharp_version = "0.35.5" in
 {
   name = "letta-code",
@@ -35,7 +35,7 @@ let sharp_version = "0.35.5" in
     { file = "sharp-package-lock.json" } | Local,
     {
       url = "https://github.com/letta-ai/letta-code/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "e50358b2bd936b5e7f62e9b6228513889c24f33276ec212691cb7a4509ea1c8e",
+      sha256 = "7d425950cb2c9795ace33603a4abe8a1c0d584b84fb5e1585b96a79be9d0af43",
       extract = true,
       strip_prefix = "letta-code-%{version}",
     } | Source,
