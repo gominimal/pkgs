@@ -4,7 +4,6 @@ let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let make = import "../make/build.ncl" in
-let patch = import "../patch/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
 let glibc = import "../glibc/build.ncl" in
@@ -26,24 +25,17 @@ let glibc = import "../glibc/build.ncl" in
 # because a bump here rebuilds glibc and everything above it, and a python bump
 # should not. Neither package's scan reads the other's version: each is matched
 # against advisories at its own.
-let version = "3.14.11" in
+let version = "3.15.3" in
 {
   name = "python-bootstrap",
   build_deps = [
     { file = "build.sh" } | Local,
-    # The same gh-143923 backport python carries (CVE-2025-15367). This package
-    # shares python's identity (pkg:github/python/cpython), and VEX statements
-    # are version-blind, so python's not_affected statement covers this package
-    # too and has to stay true here: drop the patch only when this package's own
-    # version is a 3.14.x release whose changelog lists gh-143923.
-    { file = "0003-gh-143923-poplib-reject-control-characters.patch" } | Local,
     {
       url = "gs://minimal-staging-archives/Python-%{version}.tar.xz",
-      sha256 = "700b6544c39dab58dcde2d9358e77a3408995aa1bf9fa6eb51105432fe4e6335"
+      sha256 = "56662f9aa410e0477977b21dcda5f81884e5e0083c915e7259d2f4ccde4fb1a8"
     } | Source,
     base,
     make,
-    patch,
     toolchain,
   ],
   runtime_deps = [
