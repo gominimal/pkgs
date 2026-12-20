@@ -1,4 +1,5 @@
-let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, .. } = import "minimal.ncl" in
+let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, .. } = import "minimal.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let base = import "../base/build.ncl" in
 let meson = import "../meson/build.ncl" in
 let ninja = import "../ninja/build.ncl" in
@@ -11,14 +12,14 @@ let zlib = import "../zlib/build.ncl" in
 let util-linux = import "../util-linux/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "2.90.2" in
+let version = "2.90.3" in
 {
   name = "glib",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/glib-%{version}.tar.xz",
-      sha256 = "edf473b4f5ee70a31d2410622ee605dc4a2c8c46dbc0ec53c9abbaf3960232fd",
+      sha256 = "03210c169b2e5f122fd7e12070c7423f4fbf9139cecdeb9c6a11ef4d46773574",
       extract = true,
       strip_prefix = "glib-%{version}",
     } | Source,
@@ -30,6 +31,9 @@ let version = "2.90.2" in
     python,
   ],
   runtime_deps = [
+    # glibc dlopens libgcc_s.so.1 to unwind on pthread_exit and aborts without it.
+    # A dlopen is not DT_NEEDED, so missing-runtime_deps can't see it.
+    subsetOf gcc-runtime ["libgcc"],
     pcre2,
     libffi,
     zlib,

@@ -7,7 +7,7 @@ let ninja = import "../ninja/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
 let xorgproto = import "../xorgproto/build.ncl" in
 
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let qt6-base = import "../qt6-base/build.ncl" in
 
@@ -38,7 +38,7 @@ let version = "6.12.1" in
   runtime_deps = [
     qt6-base,
     glibc,
-    subsetOf gcc ["libgcc", "libstdcpp"],
+    subsetOf gcc-runtime ["libgcc", "libstdcpp"],
   ],
 
   cmd = "./build.sh",

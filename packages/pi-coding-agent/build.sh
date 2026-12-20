@@ -16,13 +16,16 @@ test -x "$OUTPUT_DIR/usr/libexec/pi/bin/pi"
 
 # Pi has no system-wide config path, so the wrapper passes the Minimal
 # extension and skill when the integration package installs them. Set
-# MINIMAL_PI_NO_PLUGIN=1 to opt out. Pi reads a subcommand only from the first
-# argument, so the flags are not injected when it is one.
+# MINIMAL_PI_NO_PLUGIN=1 to opt out. Pi removes `--agent-dir <dir>` pairs and
+# then reads a subcommand only from the first argument left, so the flags are not
+# injected when that argument is one.
 cat > "$OUTPUT_DIR/usr/bin/pi" << 'EOF'
 #!/bin/bash
 min_dir=/usr/share/pi/minimal
 if [ -z "${MINIMAL_PI_NO_PLUGIN:-}" ] && [ -d "$min_dir" ]; then
-  case "${1-}" in
+  i=1
+  while [ "${!i-}" = --agent-dir ]; do i=$((i + 2)); done
+  case "${!i-}" in
     auth|install|remove|uninstall|update|list|config|mcp) ;;
     *) set -- -e "$min_dir/extension.ts" --skill "$min_dir/skills/minimal-sandbox" "$@" ;;
   esac

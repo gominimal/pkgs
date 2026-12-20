@@ -8,14 +8,14 @@ let file = import "../file/build.ncl" in
 let ncurses = import "../ncurses/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
 
-let version = "9.3" in
+let version = "9.4" in
 {
   name = "nano",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/nano-%{version}.tar.xz",
-      sha256 = "a9affc52c9596ee0682bcdd4ceb3c0b235eb221d83d733dfd9b0dff45897cb0d",
+      sha256 = "f3b688f50d7458cd6cfcea1200a8dad7405fe92da7036200eb7ecf42480c99be",
       extract = true,
       strip_prefix = "nano-%{version}",
     } | Source,

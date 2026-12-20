@@ -95,6 +95,9 @@ let version = "4.4.1" in
             } | Source,
         } target,
       ],
+      runtime_deps = [
+        glibc,
+      ],
       outputs = {
         make = { glob = "usr/bin/make" } | OutputBin,
       },

@@ -46,9 +46,11 @@ let zlib = import "../zlib/build.ncl" in
 #
 # The wrapper sets HERMES_DISABLE_LAZY_INSTALLS=1, so Hermes' package manager does
 # not download prebuilt tools or extras into HERMES_HOME at run time.
-let version = "1.0.2" in
-# The commit the v1.0.2 tag points at, recorded in the install stamp.
-let commit = "750c82d8c6ea29fe0d431cd71d4baef86692eb64" in
+let version = "1.0.7" in
+# The commit the v1.0.7 tag points at, recorded in the install stamp.
+let commit = "364f6582025d4c9c85690e1030924699f175b02d" in
+# For tests: inside `tests`, `version` names the version test, not this string.
+let pkg_version = version in
 
 {
   name = "hermes-agent",
@@ -56,7 +58,7 @@ let commit = "750c82d8c6ea29fe0d431cd71d4baef86692eb64" in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/NousResearch/hermes-agent/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "59492b2b1db24563ed8597791d257ff09f4eb88da4789284d1061c919efed119",
+      sha256 = "053a6ce70c7dee34d94c9f44aeeccaa792cd9b1fd3205613706b7de7ee0ee60c",
       extract = true,
       strip_prefix = "hermes-agent-%{version}",
     } | Source,
@@ -131,7 +133,7 @@ let commit = "750c82d8c6ea29fe0d431cd71d4baef86692eb64" in
         class = 'Standalone,
         test_deps = [bash-bootstrap, coreutils, findutils, grep],
         cmds = [
-          ["/bin/bash", "-c", "hermes --version | grep -q 1.0.2"],
+          ["/bin/bash", "-c", "hermes --version | grep -qF %{pkg_version}"],
           # --version returns before the dependency imports; --help pulls in the
           # CLI and its dependencies, so a missing one fails here.
           ["/bin/bash", "-c", "hermes --help >/dev/null"],
@@ -140,14 +142,14 @@ let commit = "750c82d8c6ea29fe0d431cd71d4baef86692eb64" in
           [
             "/bin/bash",
             "-c",
-            "d=$(mktemp -d); mkdir $d/hermes_cli; echo 'raise SystemExit(\"hijacked\")' > $d/hermes_cli/__init__.py; cd $d && hermes --version | grep -q 1.0.2 && grep -q HERMES_DISABLE_LAZY_INSTALLS=1 /usr/bin/hermes",
+            "d=$(mktemp -d); mkdir $d/hermes_cli; echo 'raise SystemExit(\"hijacked\")' > $d/hermes_cli/__init__.py; cd $d && hermes --version | grep -qF %{pkg_version} && grep -q HERMES_DISABLE_LAZY_INSTALLS=1 /usr/bin/hermes",
           ],
           # An empty or relative entry in the caller's PYTHONPATH must not put the
           # current directory on sys.path, where a sitecustomize.py would run.
           [
             "/bin/bash",
             "-c",
-            "d=$(mktemp -d); echo 'raise SystemExit(\"hijacked\")' > $d/sitecustomize.py; cd $d && PYTHONPATH=/nonexistent: hermes --version | grep -q 1.0.2 && PYTHONPATH=.:rel hermes --version | grep -q 1.0.2",
+            "d=$(mktemp -d); echo 'raise SystemExit(\"hijacked\")' > $d/sitecustomize.py; cd $d && PYTHONPATH=/nonexistent: hermes --version | grep -qF %{pkg_version} && PYTHONPATH=.:rel hermes --version | grep -qF %{pkg_version}",
           ],
           [
             "/bin/bash",

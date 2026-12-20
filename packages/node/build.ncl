@@ -20,7 +20,7 @@ let zlib = import "../zlib/build.ncl" in
 let zstd = import "../zstd/build.ncl" in
 let gtest = import "../gtest/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let llvm = import "../llvm/build.ncl" in
 let wasi-libc = import "../wasi-libc/build.ncl" in
 let llhttp-wasm-rebuild = import "../llhttp-wasm-rebuild/build.ncl" in
@@ -42,7 +42,7 @@ let npm_undici = "6.29.1" in
 let npm_undici_llhttp = "8.1.0" in
 # amaro is recorded once, in amaro-wasm/versions.ncl, so node, node-lts and amaro-wasm agree.
 let amaro = (import "../amaro-wasm/versions.ncl").bundled.node in
-let version = "26.15.0" in
+let version = "26.15.1" in
 # The bundled JavaScript node embeds is regenerated from its sources before the build:
 # deps/undici/undici.js, deps/amaro/dist/internal.js (+ lib/wasm.js) and deps/minimatch/index.js, each by esbuild
 # the way upstream's build makes it, with ../node-26.12.1 running the steps that need a node.
@@ -67,7 +67,7 @@ let esbuild_version = "0.28.2" in
     # roots), so no patches are carried.
     {
       url = "https://nodejs.org/dist/v%{version}/node-v%{version}.tar.gz",
-      sha256 = "8f9969be7f77b5814ac1981cd1f1c1b5bb1dce45f48f9d7632670f41611c648c",
+      sha256 = "3808a6e303b9b02b02e559560489b21ea4e893defa0fbe2e99340ca551b928aa",
     } | Source,
     {
       url = "gs://minimal-staging-archives/undici-%{npm_undici}.tar.gz",
@@ -108,7 +108,7 @@ let esbuild_version = "0.28.2" in
     zstd,
     gtest,
     glibc,
-    subsetOf gcc ["libgcc", "libstdcpp"],
+    subsetOf gcc-runtime ["libgcc", "libstdcpp"],
     # node trusts OpenSSL's default store, /etc/ssl (see build.sh), so the
     # system bundle must be present or every TLS connection fails.
     ca-certificates,

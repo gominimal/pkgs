@@ -1,6 +1,7 @@
 let { Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let base-bootstrap = import "../base-bootstrap/build.ncl" in
 let make = import "../make/build.ncl" in
+let patch = import "../patch/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
@@ -9,12 +10,19 @@ let version = "2.42.4" in
   name = "util-linux",
   build_deps = [
     { file = "build.sh" } | Local,
+    # GHSA-j69r-f6qq-4874 (CWE-191, low): libblkid's GPT probe computed an
+    # entry's size as ending_lba - starting_lba + 1 unsigned, so an entry that
+    # ends before it starts wrapped to ~16 EiB and passed the bounds checks
+    # (blkid -p / partx / lsblk and every libblkid consumer saw it). Backport
+    # of master 7bb660b6e (PR #4811); not in stable/v2.42. Drop at 2.43.
+    { file = "0001-libblkid-gpt-extend-partition-validation-GHSA-j69r.patch" } | Local,
     {
       url = "gs://minimal-staging-archives/util-linux-%{version}.tar.xz",
       sha256 = "fbd62a100ab7bb8746ba0661255c3c48185b1e9021507c624da01fbc696330ec"
     } | Source,
     base-bootstrap,
     make,
+    patch,
     toolchain,
   ],
   runtime_deps = [

@@ -7,17 +7,17 @@ let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let make = import "../make/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
 let zstd = import "../zstd/build.ncl" in
-let version = "0.17.7" in
+let version = "0.17.8" in
 {
   name = "ruff",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/astral-sh/ruff/%{version}.tar.gz",
-      sha256 = "ae77a6d547743f00b3ce034dac81b6ba0cbf5382abd77e99d2f9e326936f30d0",
+      sha256 = "53c5da87b7e8741be2d75889d4ad9481518e2877194fec9454d6f50446fe6965",
       extract = true,
       strip_prefix = "ruff-%{version}",
     } | Source,
@@ -40,7 +40,7 @@ let version = "0.17.7" in
     ruff = { glob = "usr/bin/ruff" } | OutputBin,
   },
   # ruff NEEDs libzstd.so.1 (build.sh checks it).
-  runtime_deps = [glibc, subsetOf gcc ["libgcc"], subsetOf zstd ["libzstd"]],
+  runtime_deps = [glibc, subsetOf gcc-runtime ["libgcc"], subsetOf zstd ["libzstd"]],
   attrs =
     {
       upstream_version = version,

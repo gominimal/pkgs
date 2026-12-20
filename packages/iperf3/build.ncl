@@ -1,8 +1,9 @@
-let { Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
+let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 
 let base = import "../base/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let make = import "../make/build.ncl" in
@@ -10,7 +11,7 @@ let openssl = import "../openssl/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let version = "3.22.1" in
+let version = "3.22.2" in
 
 # Start a server on loopback, wait until it accepts, run one client test against it and
 # require a non-zero receiver bitrate. `flags` are extra client options.
@@ -39,7 +40,7 @@ in
       # GitHub release asset (not the tag archive): it carries the generated configure.
       # Its sha256 matches the iperf-%{version}.tar.gz.sha256 published beside it.
       url = "https://github.com/esnet/iperf/releases/download/%{version}/iperf-%{version}.tar.gz",
-      sha256 = "de018b5252e2a7068c89fac8b35a295d83334f2b7814aa9532a2a8107b04a4a9",
+      sha256 = "b9c1cc6c7e16152e0fff7921bd3a88d9d242c4670edf4df6ef815e89d9b260a4",
       extract = true,
       strip_prefix = "iperf-%{version}",
     } | Source,
@@ -51,6 +52,11 @@ in
   ],
   runtime_deps = [
     glibc,
+    # iperf3 cancels its worker threads (pthread_cancel); glibc then dlopens
+    # libgcc_s.so.1 for unwinding and aborts without it ("libgcc_s.so.1 must be
+    # installed for pthread_cancel to work"). A dlopen is not DT_NEEDED, so the
+    # missing-runtime_deps check cannot see it.
+    subsetOf gcc-runtime ["libgcc"],
     openssl,
   ],
   cmd = "./build.sh",
