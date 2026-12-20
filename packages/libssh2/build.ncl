@@ -53,6 +53,10 @@ let version = "1.11.1" in
     { file = "CVE-2026-66035.patch" } | Local,
     { file = "CVE-2026-58050.patch" } | Local,
     { file = "CVE-2026-58051.patch" } | Local,
+    # OSS-Fuzz OSV-2025-90 and OSV-2025-92: a NULL dereference of
+    # kex->exchange_keys during key exchange, so a server can crash the client.
+    # Upstream 631e2f82 (one line in src/kex.c), not in any release.
+    { file = "OSV-2025-90.patch" } | Local,
     base,
     cmake,
     make,
