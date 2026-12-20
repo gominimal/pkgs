@@ -5,7 +5,7 @@ let glibc = import "../glibc/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let version = "1.28.0" in
+let version = "1.28.1" in
 {
   name = "starship",
 
@@ -13,7 +13,7 @@ let version = "1.28.0" in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/starship/starship/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "e9446b85b4cccba158637bbd2b1106d80a85b129f5f3b86605993963174271be",
+      sha256 = "5594f98715739cd399f5ffccedafe1ae3b159985d8bcd6cbc73ccf7e1b2c2c34",
       extract = true,
       strip_prefix = "starship-%{version}",
     } | Source,
