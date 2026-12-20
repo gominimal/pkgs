@@ -9,14 +9,14 @@ let glibc = import "../glibc/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
 let openssl = import "../openssl/build.ncl" in
 
-let version = "0.117.0" in
+let version = "0.118.0" in
 {
   name = "nushell",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/nushell/nushell/%{version}.tar.gz",
-      sha256 = "ccb5640f8f88b48787c946daf87a349972b939c2edbc5a3b4ca6fc0921bddd6b",
+      sha256 = "0f9513a044e75503b6b34302f12812886d95d260febd4e0c2bbff0060bfb544b",
       extract = true,
       strip_prefix = "nushell-%{version}",
     } | Source,
