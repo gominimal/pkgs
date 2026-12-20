@@ -4,13 +4,15 @@ let bash = import "../bash/build.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
+# wasmtime-c-api-impl's build script runs cmake to install its C headers
+let cmake = import "../cmake/build.ncl" in
 # isahc (static-ssl) vendors and builds OpenSSL from source (perl Configure + make)
 let make = import "../make/build.ncl" in
 let perl = import "../perl/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let version = "0.7.4" in
+let version = "0.8.0" in
 {
   name = "maki-cli",
 
@@ -19,11 +21,12 @@ let version = "0.7.4" in
     { file = "wrapper.sh" } | Local,
     {
       url = "https://github.com/tontinton/maki/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "ef36113861acbf94e745caf5254d455f42047be9cc14d67ee2df32aa0929f77e",
+      sha256 = "f052db82b4cc1673324631eae0a618cdf42ee7b2faf66a1c51a525da51fa6253",
       extract = true,
       strip_prefix = "maki-%{version}",
     } | Source,
     base,
+    cmake,
     make,
     perl,
     rust,

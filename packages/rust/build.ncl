@@ -109,5 +109,15 @@ let version = "1.100.1" in
           ["/usr/bin/bash", "-c", "export CARGO_HOME=\"$PWD/cargo-home\" RUSTC=/usr/bin/rustc && /usr/bin/cargo new --offline --vcs none hi && cd hi && /usr/bin/cargo build --offline && out=\"$(./target/debug/hi)\" && [ \"$out\" = 'Hello, world!' ]"],
         ],
       } | Test,
+    # cargo test on a library crate runs doctests through rustdoc; bootstrap.toml ships rustdoc only
+    # because its build.tools list names it, so this fails if a tools edit drops it again.
+    cargo_doctest =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap, toolchain],
+        cmds = [
+          ["/usr/bin/bash", "-c", "export CARGO_HOME=\"$PWD/cargo-home\" RUSTC=/usr/bin/rustc && /usr/bin/cargo new --offline --vcs none --lib dt && cd dt && printf '/// %s\\n/// assert_eq!(dt::two(), 2);\\n/// %s\\npub fn two() -> u32 { 2 }\\n' '```' '```' > src/lib.rs && out=\"$(/usr/bin/cargo test --offline 2>&1)\"; rc=$?; printf '%s\\n' \"$out\"; [ \"$rc\" = 0 ] && [[ \"$out\" == *'Doc-tests dt'*'src/lib.rs - two (line '*') ... ok'* ]]"],
+        ],
+      } | Test,
   },
 } | BuildSpec
