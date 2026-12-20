@@ -17,8 +17,7 @@ export ARFLAGS=Drc
 # UPX BUNDLES ITS COMPRESSORS AND THAT IS NOT A CONFIGURATION CHOICE.
 #
 # The CMake build offers no `find_package(ZLIB)` or system-lib option of any
-# kind — unlike rizin, where seventeen `use_sys_*` flags exist and flipping
-# them was the whole job. Here there is nothing to flip.
+# kind. Here there is nothing to flip.
 #
 # It is also not an oversight: the compressed data written by `upx` is read
 # back by a decompression STUB that upx welds onto the packed executable, so
