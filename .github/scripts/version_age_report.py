@@ -374,7 +374,9 @@ def self_dated_version(version: str) -> str | None:
 
 def resolve(pkg: dict) -> tuple[str, str | None, str, str]:
     """Return (version, date|None, source_type, date_source_detail)."""
-    attrs = pkg.get("attrs", {})
+    # `"attrs": null` in the dump (a package whose attrs failed to evaluate)
+    # must read as "no attrs", not crash the report (#353 item 2).
+    attrs = pkg.get("attrs") or {}
     version = attr_str(attrs, "upstream_version") or "?"
     declared = attr_str(attrs, "released_at")
     prov = provenance(attrs)

@@ -3,17 +3,17 @@ let base = import "../base/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "5.81.1" in
+let version = "5.89.1" in
 {
   name = "railway",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/railwayapp/cli/v%{version}.tar.gz",
-      sha256 = "109fbc52d34153afe63cf2cf04f3785c35de024831643c26cf5b6320f1e9231e",
+      sha256 = "e19b79e2ced8e525d0fcd12d76404ac517fad9da3156d0d2b918789af565a957",
       extract = true,
       strip_prefix = "cli-%{version}",
     } | Source,
@@ -24,7 +24,7 @@ let version = "5.81.1" in
 
   runtime_deps = [
     glibc,
-    subsetOf gcc ["libgcc"],
+    subsetOf gcc-runtime ["libgcc"],
   ],
 
   cmd = "./build.sh",

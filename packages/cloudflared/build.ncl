@@ -4,14 +4,14 @@ let go = import "../go/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "2026.12.0" in
+let version = "2026.12.2" in
 {
   name = "cloudflared",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/cloudflare/cloudflared/archive/refs/tags/%{version}.tar.gz",
-      sha256 = "9fc06845ea8ca992ecdfb08874253a38020bb978693b4446822f8f004d19547f",
+      sha256 = "e3d378cd68010c3f911b9ca33b3b3ea434de21ad5b0863ed5ceecaa311247a4a",
       extract = true,
       strip_prefix = "cloudflared-%{version}",
     } | Source,

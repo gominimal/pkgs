@@ -1,0 +1,41 @@
+name: network-decl-report
+
+# REPORT-ONLY, NON-BLOCKING. For each package a PR changes, warn when its
+# build.ncl newly declares needs.internet, or its build.sh adds a JS install
+# that does not freeze its lockfile (gominimal/pkgs#419, #755, #1370). Findings
+# the base already had are listed as notices only. Reads git only: no
+# evaluator, no network, no secrets. MUST stay off branch-protection required
+# checks; the script itself always exits 0.
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "packages/**"
+      - ".github/scripts/network_decl_report.py"
+      - ".github/scripts/test_network_decl_report.py"
+      - ".github/workflows/network-decl-report.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: network-decl-report-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          fetch-depth: 0 # base..head must be reachable
+
+      - name: Unit tests
+        run: python3 -m unittest discover -s .github/scripts -p 'test_network_decl_report.py' -v
+
+      - name: Report
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 -I .github/scripts/network_decl_report.py "$BASE_SHA" "$HEAD_SHA"

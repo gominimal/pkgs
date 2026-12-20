@@ -3,7 +3,7 @@ let base = import "../base/build.ncl" in
 let claude-code = import "../claude-code/build.ncl" in
 let jq = import "../jq/build.ncl" in
 
-let version = "0.6.0" in
+let version = "0.8.0" in
 {
   name = "claude-code-minimal-plugin",
 
@@ -11,7 +11,7 @@ let version = "0.6.0" in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/gominimal/minimal-skills/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "6e45f03c60a30cc123a613ceebfc7c5dccee274624b617970977d1fc03fbab03",
+      sha256 = "4638794f74e14de621f9a00f888afac02c93c37e3cab901e8779e8c14232d477",
       extract = true,
       # GitHub drops the leading `v` from the tag when naming the archive's
       # top-level directory, so this is the bare version, not the tag.
@@ -55,6 +55,17 @@ let version = "0.6.0" in
           # substring match would still pass if an event invoked the wrong
           # script.
           ["/bin/bash", "-c", "set -e; d=/usr/share/claude/plugins/minimal; test -f $d/.claude-plugin/plugin.json; grep -q '\"name\": \"minimal\"' $d/.claude-plugin/plugin.json; grep -q '\"version\": \"%{version}\"' $d/.claude-plugin/plugin.json; test -f $d/hooks/hooks.json; jq -e '.hooks.SessionStart[].hooks[] | select(.command == \"${CLAUDE_PLUGIN_ROOT}/hooks/session-primer.sh\")' $d/hooks/hooks.json >/dev/null; jq -e '.hooks.PostToolUse[] | select(.matcher == \"Bash\") | .hooks[] | select(.command == \"${CLAUDE_PLUGIN_ROOT}/hooks/denial-triage.sh\")' $d/hooks/hooks.json >/dev/null; test -x $d/hooks/session-primer.sh; test -x $d/hooks/denial-triage.sh; grep -q 'name: minimal-sandbox' $d/skills/minimal-sandbox/SKILL.md; test ! -e $d/skills/minimal-setup"],
+        ],
+      } | Test,
+    # A hook script that cannot read its text file exits 0 and adds no context,
+    # so run both and look for the text. The override stands in for
+    # /usr/bin/min, which exists only in a Minimal sandbox.
+    hooks_emit_context =
+      {
+        class = 'Standalone,
+        test_deps = [base, jq],
+        cmds = [
+          ["/bin/bash", "-c", "set -euo pipefail; export MINIMAL_SANDBOX_MIN_PATH=/bin/bash; h=/usr/share/claude/plugins/minimal/hooks; $h/session-primer.sh | jq -e --rawfile t $h/primer.md '.hookSpecificOutput | .hookEventName == \"SessionStart\" and .additionalContext == ($t | rtrimstr(\"\\n\"))'; echo '{\"hook_event_name\":\"PostToolUseFailure\",\"error\":\"foo: command not found\"}' | $h/denial-triage.sh | jq -e --rawfile t $h/denial.md '.hookSpecificOutput | .hookEventName == \"PostToolUseFailure\" and .additionalContext == ($t | rtrimstr(\"\\n\"))'"],
         ],
       } | Test,
   },

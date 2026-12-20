@@ -326,7 +326,7 @@ prepare_home() {
         unlock_home; exit 1
     fi
 }
-# CVE-2026-111943: the bundled externals/node{20,24} trust their compiled-in
+# CVE-2026-111943: the bundled externals/node24 trusts its compiled-in
 # root store, which still holds emSign ECC Root CA - G3. --use-openssl-ca
 # makes them trust OpenSSL's default store instead, i.e. our ca-certificates
 # (/etc/ssl/cert.pem). The runner's processes inherit this environment, so

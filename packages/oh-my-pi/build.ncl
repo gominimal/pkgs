@@ -6,7 +6,7 @@ let ca-certificates = import "../ca-certificates/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let detbuild = import "../detbuild/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let ninja = import "../ninja/build.ncl" in
 let patch = import "../patch/build.ncl" in
@@ -49,7 +49,7 @@ let version = "19.6.1" in
   runtime_deps = [
     ca-certificates,
     glibc,
-    subsetOf gcc ["libgcc", "libstdcpp"],
+    subsetOf gcc-runtime ["libgcc", "libstdcpp"],
     # The embedded addon loads libpcre2-8 at run time.
     subsetOf pcre2 ["libs"],
   ],

@@ -1,11 +1,11 @@
-let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
+let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let { target, .. } = import "config.ncl" in
 let base = import "../base/build.ncl" in
 let unzip = import "../unzip/build.ncl" in
 
 let bash = import "../bash/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 
 let alsa-lib = import "../alsa-lib/build.ncl" in
 let cairo = import "../cairo/build.ncl" in
@@ -127,7 +127,7 @@ let liberation-fonts = import "../liberation-fonts/build.ncl" in
 # Bump to 158 (the first CfT Stable with root store v43) to remove the root.
 # Tracked in gominimal/pkgmgr-rs#1028.
 let revision = "1243" in
-let browser_version = "159.0.8154.59" in
+let browser_version = "159.0.8154.112" in
 {
   name = "chromium-headless-shell-bin",
   build_deps = [
@@ -140,12 +140,12 @@ let browser_version = "159.0.8154.59" in
       { arch = 'Amd64, .. } =>
         {
           url = "https://storage.googleapis.com/chrome-for-testing-public/%{browser_version}/linux64/chrome-headless-shell-linux64.zip",
-          sha256 = "175781202ddace36fc99c5f7ea3d610bb43a6e0bebe318ac61fd4480b0d3f693",
+          sha256 = "698e182d4e1144476a76e1453057a7cd8b4a5532270ff8813942df620b02a802",
         } | Source,
       { arch = 'Arm64, .. } =>
         {
           url = "https://storage.googleapis.com/chrome-for-testing-public/%{browser_version}/linux-arm64/chrome-headless-shell-linux-arm64.zip",
-          sha256 = "d5ab64c278bdc6902aa45101a5b35901436e6f1334c4792a5272a1f1976f1359",
+          sha256 = "c9133d3f2ab193c266b6b5611e65d30813c8168896e15d00440df4030757bd00",
         } | Source,
     } target,
     base,
@@ -154,7 +154,11 @@ let browser_version = "159.0.8154.59" in
   runtime_deps = [
     bash,
     glibc,
-    gcc,
+    # libgcc_s only: chrome-headless-shell, libEGL.so, libGLESv2.so,
+    # libvk_swiftshader.so and libvulkan.so.1 all NEED libgcc_s.so.1 on both
+    # arches, and none NEEDs libstdc++ (Chrome bundles its own libc++). Read from
+    # the DT_NEEDED of every ELF in the linux64 and linux-arm64 zips.
+    subsetOf gcc-runtime ["libgcc"],
     alsa-lib,
     cairo,
     cups,

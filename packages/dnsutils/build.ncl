@@ -1,4 +1,5 @@
-let { Attrs, BuildSpec, Local, Needs, OutputBin, OutputLib, Source, Test, .. } = import "minimal.ncl" in
+let { subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputLib, Source, Test, .. } = import "minimal.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let base = import "../base/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -12,14 +13,14 @@ let libcap = import "../libcap/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
 
-let version = "9.20.31" in
+let version = "9.20.32" in
 {
   name = "dnsutils",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://downloads.isc.org/isc/bind9/%{version}/bind-%{version}.tar.xz",
-      sha256 = "9bfecd503ec79209d321053689c794da9f8dba993a24e9cd6bd7aa87cdf4122f",
+      sha256 = "309b1acdd82cf7da0d43c2d4b6d995a41f8764dec9df7f214acdd741199bbf3c",
     } | Source,
     base,
     toolchain,
@@ -30,6 +31,9 @@ let version = "9.20.31" in
     libcap,
   ],
   runtime_deps = [
+    # glibc dlopens libgcc_s.so.1 for backtrace(); without it backtrace()
+    # returns no frames. A dlopen is not DT_NEEDED (missing-runtime_deps can't see it).
+    subsetOf gcc-runtime ["libgcc"],
     glibc,
     openssl,
     libuv,

@@ -2,14 +2,14 @@ let { Attrs, BuildSpec, Local, Needs, OutputBin, Source, Test, .. } = import "mi
 let base = import "../base/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
 let go = import "../go/build.ncl" in
-let version = "3.31.0" in
+let version = "3.32.0" in
 {
   name = "vale",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/vale-cli/vale/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "9c304571bedd8a244e4b2cc95b8ce591a40a0aa831add6bd3dc4a0dc4493892a",
+      sha256 = "a0b9b8cb49a2df1c3970b21c9a2cb9f86367bb1ba443f81bfcf908d0837479f9",
       extract = true,
       strip_prefix = "vale-%{version}",
     } | Source,
