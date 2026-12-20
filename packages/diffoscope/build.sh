@@ -1,8 +1,8 @@
 #!/bin/sh
 set -e
 
-tar -xof diffoscope-342.tar.gz
-cd diffoscope-342
+tar -xof diffoscope-343.tar.gz
+cd diffoscope-343
 
 pip3 install --root $OUTPUT_DIR .
 

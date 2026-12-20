@@ -14,13 +14,13 @@ let xz = import "../xz/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
 let zstd = import "../zstd/build.ncl" in
 
-let version = "4.5.1" in
+let version = "4.5.2" in
 {
   name = "cmake",
   build_deps = [
     {
       url = "gs://minimal-staging-archives/Kitware/CMake/v%{version}.tar.gz",
-      sha256 = "eef5bb9bf924c53eeca8b40b537cb45e3505b358bfeb65e5d628fbfabcda178f",
+      sha256 = "a507fbbcf88599f96e6f3469abde560e4c5790219ac45fb697fe4be8cf6bb87e",
       extract = true,
       strip_prefix = "CMake-%{version}",
     } | Source,
