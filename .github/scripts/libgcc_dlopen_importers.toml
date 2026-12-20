@@ -250,12 +250,6 @@ arches = ["amd64", "arm64"]
 elfs = ["usr/lib/llvm-22/bin/clang-tblgen", "usr/lib/llvm-22/bin/lli-child-target", "usr/lib/llvm-22/bin/llvm-exegesis", "usr/lib/llvm-22/bin/llvm-jitlink-executor", "usr/lib/llvm-22/bin/llvm-tblgen"]
 elf_count = 10
 
-[importers."llvm-23"]
-symbols = ["backtrace"]
-arches = ["amd64", "arm64"]
-elfs = ["usr/lib/llvm-23/bin/clang-tblgen", "usr/lib/llvm-23/bin/lli-child-target", "usr/lib/llvm-23/bin/llvm-exegesis", "usr/lib/llvm-23/bin/llvm-jitlink-executor", "usr/lib/llvm-23/bin/llvm-tblgen"]
-elf_count = 10
-
 [importers."llvm-bootstrap"]
 symbols = ["backtrace"]
 arches = ["amd64", "arm64"]
