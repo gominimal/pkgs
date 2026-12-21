@@ -23,7 +23,7 @@ let toolchain = import "../toolchain/build.ncl" in
 # that this package does not build.
 # bun here trusts the system store by default, so the executable reads
 # /etc/ssl/certs; the Rust side makes no TLS client connections.
-let version = "19.6.1" in
+let version = "19.8.6" in
 {
   name = "oh-my-pi",
   build_deps = [
@@ -31,7 +31,7 @@ let version = "19.6.1" in
     { file = "has-work-not-const.patch" } | Local,
     {
       url = "https://github.com/can1357/oh-my-pi/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "03b3acea0a23464e3ee833b50f3469a5bb7e9eba1f78fed5a5b93428a2a61f90",
+      sha256 = "1c98a5175ca5b5e83d0dfc83a31a8bf568803752ca120232a266b18bd36ca2e9",
     } | Source,
     base,
     bun,
