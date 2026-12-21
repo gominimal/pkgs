@@ -5,14 +5,14 @@ let git = import "../git/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let ripgrep = import "../ripgrep/build.ncl" in
 
-let version = "2.6.5" in
+let version = "2.6.6" in
 {
   name = "opencode-cli",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/anomalyco/opencode/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "041fc07d28077f657c7d9350af017a7080d9a40fd640707c7e2a3c1577e1e63f",
+      sha256 = "fa288235fea6b2f9c3d0dd0247ce2fec169098383017a6c1ef7fb341f4060372",
     } | Source,
     base,
     bun,
