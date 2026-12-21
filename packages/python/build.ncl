@@ -13,10 +13,10 @@ let pkgconf = import "../pkgconf/build.ncl" in
 let sqlite = import "../sqlite/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let util-linux = import "../util-linux/build.ncl" in
-let patch = import "../patch/build.ncl" in
 
 let bash = import "../bash/build.ncl" in
 let libffi = import "../libffi/build.ncl" in
+let libmpdec = import "../libmpdec/build.ncl" in
 let expat = import "../expat/build.ncl" in
 let openssl = import "../openssl/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
@@ -24,41 +24,14 @@ let zlib = import "../zlib/build.ncl" in
 let xz = import "../xz/build.ncl" in
 let zstd = import "../zstd/build.ncl" in
 
-let version = "3.14.11" in
+let version = "3.15.3" in
 {
   name = "python",
   build_deps = [
     { file = "build.sh" } | Local,
-    # Dropped on the 3.14.9 bump, because 3.14.9 ships each fix (its own
-    # Misc/NEWS Security section lists all three): gh-157265 (tarfile,
-    # CVE-2026-87910), gh-157579 (tempfile, CVE-2026-12345) and gh-159894
-    # (ensurepip bundles pip 26.2.2, the CVE-2026-111943 certifi fix we used to
-    # swap in by hand). Earlier drops: gh-155999, gh-155694, gh-156002 and
-    # gh-155292 on the 3.14.8 bump. Their regression tests below stay as guards.
-    #
-    # CVE-2025-15367 (gh-143923): poplib built each command from caller-supplied
-    # text and sent it unchecked, so a CR/LF inside an argument injected extra
-    # POP3 commands. Fixed on main (b234a2b6, 3.15.0a6) only: the 3.14 branch has
-    # no commit touching poplib.py since 2025-03-02, and neither 3.14.9's nor
-    # 3.14.10's Misc/NEWS has an entry for gh-143923 (3.14.10's `_putcmd` still
-    # sends the line unchecked). A straight cherry-pick (applies at fuzz 0 to
-    # 3.14.10); drop it on the first 3.14.x whose changelog lists gh-143923.
-    #
-    # VEX: the pkgsec vulnerability database holds a not_affected statement for
-    # CVE-2025-15367 (product pkg:github/python/cpython, justification
-    # inline_mitigations_already_exist) that rests on this patch; see it with
-    # `pkgmgr vex list --advisory=CVE-2025-15367` (gominimal/pkgmgr-rs). VEX
-    # statements are version-blind: if this patch is dropped before an upstream
-    # release contains gh-143923, withdraw that statement in the same change.
-    { file = "0003-gh-143923-poplib-reject-control-characters.patch" } | Local,
-    # OpenSSL 4: the Modules/ part of python/cpython#149783 (the unmerged 3.14 backport of
-    # gh-146207 / gh-148600 / gh-148292). Without it _ssl references TLSv1_method() and the
-    # other fixed-version methods 4.0 removed. No-op on OpenSSL 3. Drop it on the first
-    # 3.14.x whose Misc/NEWS lists gh-148292, or on 3.15.
-    { file = "0004-gh-148292-openssl-4-support.patch" } | Local,
     {
       url = "gs://minimal-staging-archives/Python-%{version}.tar.xz",
-      sha256 = "700b6544c39dab58dcde2d9358e77a3408995aa1bf9fa6eb51105432fe4e6335"
+      sha256 = "56662f9aa410e0477977b21dcda5f81884e5e0083c915e7259d2f4ccde4fb1a8"
     } | Source,
     base,
     make,
@@ -66,7 +39,6 @@ let version = "3.14.11" in
     ncurses,
     pkgconf,
     sqlite,
-    patch,
     toolchain,
     util-linux,
   ],
@@ -78,6 +50,7 @@ let version = "3.14.11" in
     subsetOf gcc-runtime ["libgcc"],
     bash,
     libffi,
+    libmpdec, # _decimal links libmpdec
     expat,
     openssl,
     glibc,
@@ -85,7 +58,7 @@ let version = "3.14.11" in
     bzip2, # _bz2 links libbz2
     subsetOf util-linux ["libuuid"],
     xz,
-    zstd, # _zstd (compression.zstd) NEEDs libzstd.so.1
+    zstd, # _zstd (compression.zstd) and _remote_debugging NEED libzstd.so.1
   ],
 
   cmd = "./build.sh",
@@ -93,8 +66,7 @@ let version = "3.14.11" in
     include version,
   },
   outputs = {
-    # Wildcards avoid coupling to a specific python minor version. Future
-    # bumps (3.14 → 3.15 → ...) don't require touching this file — the
+    # Wildcards avoid coupling to a specific python minor version: the
     # `python3.*` patterns match whichever minor is installed.
     python3 = { glob = "usr/bin/python3" } | OutputBin,
     python3_minor = { glob = "usr/bin/python3.*" } | OutputBin,
@@ -172,6 +144,49 @@ let version = "3.14.11" in
         ],
       } | Test,
 
+    # decimal is the C extension (_decimal on libmpdec), not the pure-Python
+    # _pydecimal it silently falls back to when _decimal does not import. The
+    # fallback gives the same answers, only far slower, so check which
+    # implementation is loaded and then that it computes.
+    decimal_uses_libmpdec =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap, coreutils],
+        cmds = [
+          [
+            "/bin/bash",
+            "-c",
+            m%"
+              cat > poc.py <<'PYEOF'
+              import sys
+              import _decimal
+              import decimal
+
+              failures = []
+              if decimal.Decimal is not _decimal.Decimal:
+                  failures.append('decimal.Decimal is not the C type')
+              if '_pydecimal' in sys.modules:
+                  failures.append('decimal loaded the pure-Python _pydecimal')
+              if decimal.__libmpdec_version__ != _decimal.__libmpdec_version__:
+                  failures.append('decimal does not report the linked libmpdec version')
+
+              decimal.getcontext().prec = 50
+              got = str(decimal.Decimal(2).sqrt())
+              if got != '1.4142135623730950488016887242096980785696718753769':
+                  failures.append('sqrt(2) to 50 digits is wrong: ' + got)
+              if decimal.Decimal('0.1') + decimal.Decimal('0.2') != decimal.Decimal('0.3'):
+                  failures.append('0.1 + 0.2 != 0.3')
+
+              for f in failures:
+                  print('FAIL: ' + f, file=sys.stderr)
+              sys.exit(1 if failures else 0)
+              PYEOF
+              python3 poc.py
+            "%
+          ],
+        ],
+      } | Test,
+
     # zoneinfo resolves IANA zone names from the system tz database
     # (/usr/share/zoneinfo, from the tzdata package)
     smoketest_zoneinfo =
@@ -206,9 +221,7 @@ let version = "3.14.11" in
         ],
       } | Test,
 
-    # CVE-2026-19672 regression. FAILS on 3.14.7 and passes on 3.14.8, which
-    # ships the gh-155999 fix (we carried it as a patch until the 3.14.8 bump).
-    # Kept as the guard that the fix is really in the interpreter we ship.
+    # CVE-2026-19672 regression: fails without the gh-155999 fix.
     #
     # The member name leaves the destination and comes back. The resolved path
     # lands inside, so the containment check passes and the FILE is extracted
@@ -259,9 +272,7 @@ let version = "3.14.11" in
         ],
       } | Test,
 
-    # CVE-2026-87910 regression. FAILS on stock 3.14.7 and 3.14.8 and passes on
-    # 3.14.9, which ships the gh-157265 fix (we carried it as a patch until the
-    # 3.14.9 bump). Kept as the guard that the fix is really in what we ship.
+    # CVE-2026-87910 regression: fails without the gh-157265 fix.
     #
     # `q` is a hard link to the symlink `a/b/s -> ../escape`. `a/b/s` itself
     # is fine (it resolves inside the destination), so linking fails over to
@@ -321,13 +332,11 @@ let version = "3.14.11" in
         ],
       } | Test,
 
-    # CVE-2026-111943 regression: FAILS on stock 3.14.8, whose ensurepip
-    # installs pip 26.2.1 with a vendored certifi that still trusts emSign ECC
-    # Root CA - G3; passes on 3.14.9, which bundles pip 26.2.2 (we swapped the
-    # wheel in by hand until the 3.14.9 bump). Requires pip >= 26.2.2 rather than
-    # an exact version, so a later 3.14.x bundling a newer pip still passes. Checks the root by its SHA-256 fingerprint, in both the pip
-    # the interpreter ships in site-packages and the wheel ensurepip would
-    # install from. No network.
+    # CVE-2026-111943 regression: fails on a bundled pip older than 26.2.2, whose
+    # vendored certifi trusts emSign ECC Root CA - G3. Checks the version floor,
+    # and the root by its SHA-256 fingerprint, in both the pip the interpreter
+    # ships in site-packages and the wheel ensurepip would install from. No
+    # network.
     pip_certifi_distrusts_emsign_ecc_g3 =
       {
         class = 'Standalone,
@@ -380,10 +389,9 @@ let version = "3.14.11" in
         ],
       } | Test,
 
-    # CVE-2025-15367 regression: FAILS on stock 3.14.10 (poplib sends a command
-    # containing CR/LF verbatim, so a username can smuggle in extra POP3
-    # commands) and passes only with the gh-143923 patch. Exercises `_putcmd`
-    # directly -- no network.
+    # CVE-2025-15367 regression: fails without the gh-143923 fix, where poplib
+    # sends a command containing CR/LF verbatim, so a username can smuggle in
+    # extra POP3 commands. Exercises `_putcmd` directly -- no network.
     poplib_rejects_control_characters =
       {
         class = 'Standalone,
@@ -430,8 +438,7 @@ let version = "3.14.11" in
     # reproducible deterministically, so this guards the fix's presence and its
     # normal behaviour: on Linux the fixed cleanup works relative to open
     # directory fds (`tempfile._rmtree_use_dir_fd`) and rmtree passes the fd to
-    # its error hook (`_onexc_kwargs`). FAILS on stock 3.14.8 (neither exists);
-    # passes on 3.14.9, which ships the fix (carried as a patch until then).
+    # its error hook (`_onexc_kwargs`). Neither exists without the fix.
     # Then a tree with a read-only subdirectory, which forces the
     # permission-reset path the fix rewrote, must still clean up completely.
     tempfile_cleanup_race_fix =
@@ -473,9 +480,9 @@ let version = "3.14.11" in
         ],
       } | Test,
 
-    # CVE-2026-15806 regression: FAILS on 3.14.7 (the https credentials come
-    # back for the http URL, and HTTPPasswordMgrWithPriorAuth pre-emptively
-    # sends them) and passes on 3.14.8, which ships the gh-155694 fix.
+    # CVE-2026-15806 regression: without the gh-155694 fix the https credentials
+    # come back for the http URL, and HTTPPasswordMgrWithPriorAuth pre-emptively
+    # sends them.
     urllib_credentials_scoped_by_scheme =
       {
         class = 'Standalone,
@@ -518,10 +525,10 @@ let version = "3.14.11" in
         ],
       } | Test,
 
-    # CVE-2026-15310 regression: FAILS on stock 3.14.7, where one read(8192)
-    # of a 32 MiB all-zero LZMA or bzip2 member peaks at ~80+ MiB because
-    # the whole first compressed chunk is expanded at once. 3.14.8 ships the
-    # gh-156002 fix: the peak is the decoder state plus one bounded chunk.
+    # CVE-2026-15310 regression: without the gh-156002 fix one read(8192) of a
+    # 32 MiB all-zero LZMA or bzip2 member peaks at ~80+ MiB, because the whole
+    # first compressed chunk is expanded at once. With it the peak is the decoder
+    # state plus one bounded chunk.
     # Both modules are required: a missing lzma or bz2 fails the test.
     zipfile_read_bounds_decompression =
       {
@@ -587,9 +594,9 @@ let version = "3.14.11" in
         ],
       } | Test,
 
-    # CVE-2026-17084 regression: FAILS on stock 3.14.7, where these letters
-    # (uncased in Unicode 3.2.0, cased by 16.0) are folded by stringprep and
-    # so encode to non-standard A-labels. Expected A-labels are upstream's
+    # CVE-2026-17084 regression: without the gh-155292 fix these letters (uncased
+    # in Unicode 3.2.0, cased in later versions) are folded by stringprep and so
+    # encode to non-standard A-labels. Expected A-labels are upstream's
     # from test_codecs.test_new_unicode_case_folding.
     idna_nameprep_uses_unicode_3_2_case_folding =
       {
