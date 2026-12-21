@@ -48,10 +48,12 @@ let aeneas_sha = "b434e6e83413c88a359dd15a2068885ccc4744c2" in
   # translator is the charon/rust-nightly cascade (`pkgmgr bundle-bump aeneas`).
   build_deps = [
     { file = "build.sh" } | Local,
-    # Verbatim copy of the pinned source's backends/lean/lake-manifest.json.
+    # The Lake pins this build targets: Mathlib's tag for our lean and the
+    # revisions in that tag's own lake-manifest.json. When `lean-toolchain`
+    # equals the pinned source's, this is a verbatim copy of the source's
+    # backends/lean/lake-manifest.json and build.sh refuses any difference.
     # pkgmgr reads it for Aeneas's Lean version when it checks a lean bump
-    # (data/toolchain_constraints.toml); build.sh refuses a copy that
-    # differs from the tarball's.
+    # (data/toolchain_constraints.toml).
     { file = "lake-manifest.json" } | Local,
     { file = "lean-toolchain" } | Local,
     { file = "lean-compat.patch" } | Local,
