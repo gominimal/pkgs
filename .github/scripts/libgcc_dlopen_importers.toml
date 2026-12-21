@@ -400,12 +400,6 @@ arches = ["amd64", "arm64"]
 elfs = ["usr/bin/redis-check-aof", "usr/bin/redis-check-rdb", "usr/bin/redis-server"]
 elf_count = 3
 
-[importers."rizin"]
-symbols = ["backtrace"]
-arches = ["amd64", "arm64"]
-elfs = ["usr/lib/librz_util.so.0.9.1"]
-elf_count = 1
-
 [importers."ruby"]
 symbols = ["backtrace"]
 arches = ["amd64", "arm64"]

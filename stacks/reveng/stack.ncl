@@ -48,13 +48,6 @@ stack {
     "ghidra",
     "jdk",
 
-    # The scriptable half. Ghidra answers "what does this function do"; rizin
-    # answers "run that over 400 binaries and diff the results" — the shape
-    # this distro's own tooling works in. Built against our system
-    # zlib/zstd/xz/lz4/pcre2/openssl/tree-sitter rather than its seven vendored
-    # copies, so a CVE in any of them is visible to pkgscan.
-    "rizin",
-
     # The dynamic half, and the biggest hole in the distro before this loadout:
     # nothing could set a breakpoint or open a core dump. Built --with-python
     # (so gdb can host Python extensions) and --enable-targets=all (so it can
@@ -94,12 +87,11 @@ stack {
   # the pipeline in the header comment, driven by hand against a target binary.
   # Surface the anchor so a broken session fails loudly at start rather than
   # when you first reach for the decompiler.
-  # Exercise all four anchors, so a session that cannot decompile, cannot
-  # debug, cannot script or cannot load gef fails AT START rather than an hour
-  # in. Each of these has a silent failure mode: analyzeHeadless exits 0 with
-  # no decompiler, gdb builds fine without Python (and then gef cannot load),
-  # and rizin builds fine having silently vendored seven libraries.
-  build_cmd = "analyzeHeadless -help > /dev/null && rizin -v && gdb --version && gef -batch -ex 'gef help' > /dev/null",
+  # Exercise all three anchors, so a session that cannot decompile, cannot
+  # debug or cannot load gef fails AT START rather than an hour in. Each has a
+  # silent failure mode: analyzeHeadless exits 0 with no decompiler, and gdb
+  # builds fine without Python (and then gef cannot load).
+  build_cmd = "analyzeHeadless -help > /dev/null && gdb --version && gef -batch -ex 'gef help' > /dev/null",
 }
 #
 # DELIBERATELY ABSENT, for the record:
