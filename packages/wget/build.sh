@@ -4,12 +4,14 @@ set -e
 # Security backports — CVEs fixed upstream after the 1.25.0 release (see
 # build.ncl for provenance). `set -e` plus patch's non-zero exit on a rejected
 # hunk means a stale patch ABORTS the build rather than silently shipping an
-# unpatched wget. Each touches a different src/ file, so order is immaterial.
+# unpatched wget. Only 15146 and 16599 share a file (ftp-basic.c); 16599 goes
+# after 15146.
 patch -Np1 -i "CVE-2026-58469.patch"   # metalink.c  clean_metalink_string buffer underflow
 patch -Np1 -i "CVE-2026-58470.patch"   # http.c      parse_content_range integer overflow
 patch -Np1 -i "CVE-2026-58471.patch"   # url.c       filename-conversion buffer size
 patch -Np1 -i "CVE-2026-58472.patch"   # convert.c   html_quote_string integer+buffer overflow
 patch -Np1 -i "CVE-2026-15146.patch"   # ftp-basic.c PASV/LPSV address not checked against peer (SSRF)
+patch -Np1 -i "CVE-2026-16599.patch"   # ftp-basic.c OPIE sequence number unbounded (MD5 loop DoS)
 patch -Np1 -F0 -i "openssl4-no-sslv3.patch" # openssl.c  SSLv3_client_method is gone in OpenSSL 4
 
 case $(uname -m) in
