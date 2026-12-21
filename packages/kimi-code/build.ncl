@@ -11,14 +11,14 @@ let pnpm = import "../pnpm/build.ncl" in
 let ripgrep = import "../ripgrep/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let version = "2.10.1" in
+let version = "2.10.2" in
 {
   name = "kimi-code",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/MoonshotAI/kimi-code/archive/refs/tags/@moonshot-ai/kimi-code@%{version}.tar.gz",
-      sha256 = "755b54b44aab20251854e3462780c9e1724735dad2e686043a5399506f4cfcde",
+      sha256 = "d974b300509be769689e14e5f278e1bbe7d903bc89bb714b35e27d82a4b8ad44",
       extract = true,
       strip_prefix = "kimi-code--moonshot-ai-kimi-code-%{version}",
     } | Source,
