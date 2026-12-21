@@ -6,7 +6,7 @@ let ca-certificates = import "../ca-certificates/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let detbuild = import "../detbuild/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let ninja = import "../ninja/build.ncl" in
 let patch = import "../patch/build.ncl" in
@@ -23,7 +23,7 @@ let toolchain = import "../toolchain/build.ncl" in
 # that this package does not build.
 # bun here trusts the system store by default, so the executable reads
 # /etc/ssl/certs; the Rust side makes no TLS client connections.
-let version = "19.5.1" in
+let version = "19.8.6" in
 {
   name = "oh-my-pi",
   build_deps = [
@@ -31,7 +31,7 @@ let version = "19.5.1" in
     { file = "has-work-not-const.patch" } | Local,
     {
       url = "https://github.com/can1357/oh-my-pi/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "678dbaafe7388c81e34afe127d97eb138d2c493bc13432d5a82c95242da677d4",
+      sha256 = "1c98a5175ca5b5e83d0dfc83a31a8bf568803752ca120232a266b18bd36ca2e9",
     } | Source,
     base,
     bun,
@@ -49,7 +49,7 @@ let version = "19.5.1" in
   runtime_deps = [
     ca-certificates,
     glibc,
-    subsetOf gcc ["libgcc", "libstdcpp"],
+    subsetOf gcc-runtime ["libgcc", "libstdcpp"],
     # The embedded addon loads libpcre2-8 at run time.
     subsetOf pcre2 ["libs"],
   ],

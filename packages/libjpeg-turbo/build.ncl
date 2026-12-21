@@ -6,15 +6,15 @@ let make = import "../make/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "3.2.1" in
+let version = "3.2.2" in
 {
   name = "libjpeg-turbo",
   build_deps = [
     { file = "build.sh" } | Local,
     {
-      # https://downloads.sourceforge.net/libjpeg-turbo/libjpeg-turbo-3.2.1.tar.gz
+      # https://downloads.sourceforge.net/libjpeg-turbo/libjpeg-turbo-3.2.2.tar.gz
       url = "gs://minimal-staging-archives/libjpeg-turbo-%{version}.tar.gz",
-      sha256 = "c27ad72a68da151177929aa969ae773a2da5ac2af9ce946079314fdac8cece7f",
+      sha256 = "6d47c2b56790451c118a7a5d6a905c7a0f0ca51ba7adeaf5321f576d95ed385a",
       extract = true,
       strip_prefix = "libjpeg-turbo-%{version}",
     } | Source,

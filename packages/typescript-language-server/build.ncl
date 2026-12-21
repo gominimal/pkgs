@@ -8,6 +8,8 @@ let version = "6.1.0" in
   name = "typescript-language-server",
   build_deps = [
     { file = "build.sh" } | Local,
+    { file = "package.json" } | Local,
+    { file = "package-lock.json" } | Local,
     base,
     node-lts,
   ],

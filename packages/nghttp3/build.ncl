@@ -6,14 +6,14 @@ let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
 
-let version = "1.19.0" in
+let version = "1.20.0" in
 {
   name = "nghttp3",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/ngtcp2/nghttp3/releases/download/v%{version}/nghttp3-%{version}.tar.gz",
-      sha256 = "0dc9a55d38ca04c282524bfecdc5e31d393a4bb430200263dd06a87801a150af",
+      sha256 = "ecc01ef634268eddc7a6e817466aa919cb9b7695606ab2aaf5f19d67da38fdd7",
       extract = true,
       strip_prefix = "nghttp3-%{version}",
     } | Source,

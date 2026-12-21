@@ -4,7 +4,7 @@ let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let findutils = import "../findutils/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let binaryen = import "../binaryen/build.ncl" in
-let llvm-23 = import "../llvm-23/build.ncl" in
+let llvm = import "../llvm/build.ncl" in
 let node-lts = import "../node-lts/build.ncl" in
 let python = import "../python/build.ncl" in
 
@@ -13,11 +13,11 @@ let glibc = import "../glibc/build.ncl" in
 # Emscripten does not support stable LLVM releases in general -- it tracks
 # LLVM top-of-tree -- so the version is pinned to the last release whose
 # EXPECTED_LLVM_VERSION is 23 (6.0.3; 6.0.4 moved to 24), and it takes LLVM from
-# the prefixed llvm-23 (/usr/lib/llvm-23; build.sh points LLVM_ROOT there) rather
-# than the default llvm, so a later default major cannot silently change the
-# compiler under it. Bumping emscripten means moving it to the llvm-<N> line it
-# expects; tools/shared.py holds the expected major, and build.sh fails the
-# build when the two disagree. tools/building.py's EXPECTED_BINARYEN_VERSION
+# the default llvm, 23.1.x (build.sh points LLVM_ROOT at /usr/bin). A later default
+# major cannot silently change the compiler under it: tools/shared.py holds the
+# expected major, and build.sh fails the build when the two disagree. Bumping
+# emscripten means moving it to the LLVM it expects (the default, or a prefixed
+# llvm-<N> line). tools/building.py's EXPECTED_BINARYEN_VERSION
 # (129 at 6.0.3) is a warning-only check; binaryen here is newer.
 #
 # LIMITATION -- no JavaScript optimizer. This package ships without the npm
@@ -52,9 +52,9 @@ let version = "6.0.3" in
     glibc,
     subsetOf node-lts ["node"],
     python,
-    # bins = clang, wasm-ld, llvm-ar & co.; libs = libLLVM, libclang-cpp, liblld and
-    # clang's resource dir, which those binaries load through their $ORIGIN/../lib RPATH.
-    subsetOf llvm-23 ["bins", "libs"],
+    # clang, wasm-ld, llvm-ar & co., with libLLVM, libclang-cpp, liblld and clang's
+    # resource dir, which those binaries load from /usr/lib.
+    subsetOf llvm ["bins", "libllvm", "libclang", "liblld", "libs_clang"],
   ],
 
   cmd = "./build.sh",

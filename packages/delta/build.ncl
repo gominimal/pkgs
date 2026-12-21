@@ -4,20 +4,20 @@ let rust = import "../rust/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let diffutils = import "../diffutils/build.ncl" in
 let oniguruma = import "../oniguruma/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
 
-let version = "0.24.0" in
+let version = "0.25.0" in
 {
   name = "delta",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/dandavison/delta/%{version}.tar.gz",
-      sha256 = "52b415a1a25a65d571ac1e40c1b104a03e2fc7c3e017da5947cda426367505e5",
+      sha256 = "01039e7f14e2a42c79498b188291f8a739153848fd2b8a0e1613102cb4a940fe",
       extract = true,
       strip_prefix = "delta-%{version}",
     } | Source,
@@ -31,7 +31,7 @@ let version = "0.24.0" in
     glibc,
     oniguruma,
     subsetOf diffutils ["diff", "diff3"],
-    subsetOf gcc ["libgcc"],
+    subsetOf gcc-runtime ["libgcc"],
     zlib,
   ],
 

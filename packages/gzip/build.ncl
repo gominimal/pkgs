@@ -65,6 +65,9 @@ let version = "1.15" in
             } | Source,
         } target,
       ],
+      runtime_deps = [
+        glibc,
+      ],
       outputs = {
         binaries = { glob = "usr/bin/*" } | OutputBin,
       },

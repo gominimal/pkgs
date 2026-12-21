@@ -167,15 +167,7 @@ for f in ("jpg", "zlib", "freetype2", "littlecms2", "jpg_2000", "webp", "xcb"):
 PYEOF
 
 # A dependency missing from the lock would install cleanly and fail at import.
-# Upstream's uv.lock overrides browser-harness' exact pillow==12.3.0 pin with
-# pillow 13 (pyproject.toml, tool.uv override-dependencies, for the 13.0.0
-# security fixes); that one conflict is expected, any other is a failure.
-CHECK="$(PYTHONPATH="$SITE" python3 -m pip check || true)"
-UNEXPECTED="$(printf '%s\n' "$CHECK" | grep -v '^browser-harness 0\.1\.13 has requirement pillow==12\.3\.0, but you have pillow ' | grep -v '^$' || true)"
-if [ -n "$UNEXPECTED" ]; then
-  printf '%s\n' "$UNEXPECTED" >&2
-  exit 1
-fi
+PYTHONPATH="$SITE" python3 -m pip check >&2
 
 # Trust the system CA store (/etc/ssl/certs, from ca-certificates) instead of
 # certifi's bundle: Hermes resolves certifi.where() for per-provider verification,
