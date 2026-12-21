@@ -24,7 +24,7 @@ let zlib = import "../zlib/build.ncl" in
 # libev, c-ares, ngtcp2 and nghttp3 to every consumer of libnghttp2 (node, node-lts,
 # node-24, zellij, microvm-rootfs) and rehash all of them. Built from the same release
 # tarball as `nghttp2`, with libnghttp2 linked statically (see build.sh).
-let version = "1.71.0" in
+let version = "1.72.0" in
 
 # Shared test setup: a self-signed P-256 certificate for 127.0.0.1 and a 4 KiB file to
 # serve. `wait_ok <h2load args>` retries a one-request h2load run until it succeeds, so a
@@ -61,7 +61,7 @@ in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/nghttp2/nghttp2/releases/download/v%{version}/nghttp2-%{version}.tar.gz",
-      sha256 = "0cdd35ecec77919b4b7b245f87fe8d2216e3d62da854eb0838c594ff058042fc",
+      sha256 = "443b05d6cae9ffe934257d350c6fb93a68d0a082503f09030a08f4b32d798dcd",
       extract = true,
       strip_prefix = "nghttp2-%{version}",
     } | Source,
