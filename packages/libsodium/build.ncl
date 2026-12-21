@@ -5,7 +5,7 @@ let make = import "../make/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "1.0.22" in
+let version = "1.0.23" in
 {
   name = "libsodium",
   build_deps = [
@@ -14,7 +14,7 @@ let version = "1.0.22" in
       { arch = 'Amd64, .. } =>
         {
           url = "https://github.com/jedisct1/libsodium/releases/download/%{version}-RELEASE/libsodium-%{version}.tar.gz",
-          sha256 = "adbdd8f16149e81ac6078a03aca6fc03b592b89ef7b5ed83841c086191be3349",
+          sha256 = "3d2f0e57f91774f36cc4d71d698a8f5c585ba7f94fe0ecf721cb82e4d6a11a86",
           extract = true,
           strip_prefix = "libsodium-%{version}",
         } | Source,
