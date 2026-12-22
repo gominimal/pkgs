@@ -1,11 +1,12 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, OutputBin, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
 let glibc = import "../glibc/build.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
-let llvm = import "../llvm/build.ncl" in
+let llvm-runtime = import "../llvm-runtime/build.ncl" in
 
 # bindgen — generates Rust FFI bindings from C/C++ headers by driving
 # libclang. Packaged as a chromium-from-source build prerequisite
@@ -16,7 +17,7 @@ let llvm = import "../llvm/build.ncl" in
 #
 # libclang is a RUNTIME dependency: bindgen dlopens libclang.so to parse
 # headers, and needs clang's resource headers (usr/lib/clang/<ver>/) for
-# builtin includes — both from the llvm package.
+# builtin includes — both from llvm-runtime.
 let version = "0.73.2" in
 {
   name = "bindgen",
@@ -35,7 +36,7 @@ let version = "0.73.2" in
   runtime_deps = [
     glibc,
     subsetOf gcc-runtime ["libgcc"],
-    subsetOf llvm ["libclang", "libs_clang"],
+    subsetOf llvm-runtime ["libllvm", "libclang", "clang_headers"],
   ],
 
   cmd = "./build.sh",
@@ -57,5 +58,18 @@ let version = "0.73.2" in
 
   tests = {
     smoketest = standaloneTest "/bin/bindgen --version",
+    # --version never loads libclang; this does, and needs clang's stddef.h too.
+    generates_bindings =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap],
+        cmds = [
+          [
+            "/bin/bash",
+            "-c",
+            "printf '#include <stddef.h>\nstruct probe { size_t n; };\n' > h.h; out=$(/usr/bin/bindgen --formatter none h.h) || exit 1; [[ $out == *'struct probe'* ]]",
+          ],
+        ],
+      } | Test,
   },
 } | BuildSpec

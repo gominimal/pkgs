@@ -8,7 +8,7 @@ let libssh2 = import "../libssh2/build.ncl" in
 # LLVM 23: the default `llvm` (23.1.x), whose /usr/lib/libLLVM.so.23.1 librustc_driver loads.
 # When the default moves to 24 this rung needs LLVM 23 from somewhere else (a prefixed llvm-23
 # line, ../llvm/versioned.ncl) or a newer stage0; its rustc_version test fails until then.
-let llvm = import "../llvm/build.ncl" in
+let llvm-runtime = import "../llvm-runtime/build.ncl" in
 let openssl-3-5 = import "../openssl-3.5/build.ncl" in
 let sqlite = import "../sqlite/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
@@ -51,7 +51,7 @@ let arm64_sha256 = "07b2fdce127dc849437ad0158219d87847718a3f583ec6c5b9e2722642a5
   runtime_deps = [
     libffi,
     libssh2,
-    subsetOf llvm ["libllvm"],
+    subsetOf llvm-runtime ["libllvm"],
     openssl-3-5,
     sqlite,
     zlib,

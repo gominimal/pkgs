@@ -127,6 +127,28 @@ class Guard(unittest.TestCase):
         }]
         self.assertIn("mixed", problems(cat))
 
+    def repacks(self, clangd_build=("llvm",)):
+        return [
+            pkg("llvm-runtime", runtime=["glibc"], build=["llvm"],
+                globs=["usr/lib/libLLVM*.so*", "usr/lib/clang/*/include/**"]),
+            pkg("clangd", runtime=["llvm-runtime"], build=list(clangd_build), globs=["usr/bin/clangd"]),
+        ]
+
+    def test_repacks_next_to_their_source_are_allowed(self):
+        cat = BASE + self.repacks() + [pkg("app", runtime=["llvm", "llvm-runtime", "clangd"], build=["rust"])]
+        self.assertEqual(problems(cat), {})
+
+    def test_repack_next_to_another_llvm_fails(self):
+        cat = BASE + self.repacks() + [pkg("app", runtime=["clangd"], build=["llvm-bootstrap"])]
+        got = problems(cat)
+        self.assertTrue(any(
+            "build closure holds 2 unprefixed LLVM providers: llvm, llvm-bootstrap" in p for p in got["app"]
+        ))
+
+    def test_repack_not_built_from_its_source_fails(self):
+        got = problems(BASE + self.repacks(clangd_build=["glibc"]))
+        self.assertTrue(any(p.startswith("repack: listed as a copy of llvm") for p in got["clangd"]))
+
     def test_empty_dump_is_unverified(self):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "dump.json")

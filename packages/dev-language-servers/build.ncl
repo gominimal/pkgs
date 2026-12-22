@@ -1,12 +1,12 @@
-let { subsetOf, Attrs, BuildSpec, Local, OutputData, .. } = import "minimal.ncl" in
+let { Attrs, BuildSpec, Local, OutputData, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
 let bash-language-server = import "../bash-language-server/build.ncl" in
+let clangd = import "../clangd/build.ncl" in
 let eslint = import "../eslint/build.ncl" in
 let ghc = import "../ghc/build.ncl" in
 let gopls = import "../gopls/build.ncl" in
 let haskell-language-server = import "../haskell-language-server/build.ncl" in
 let jdtls = import "../jdtls/build.ncl" in
-let llvm = import "../llvm/build.ncl" in
 let lua-language-server = import "../lua-language-server/build.ncl" in
 let nickel-lsp = import "../nickel-lsp/build.ncl" in
 let pyright = import "../pyright/build.ncl" in
@@ -31,15 +31,12 @@ let zls = import "../zls/build.ncl" in
 
   runtime_deps = [
     bash-language-server,
+    clangd,
     eslint,
     ghc,
     gopls,
     haskell-language-server,
     jdtls,
-    # Only clangd from llvm (the full package is a whole compiler suite),
-    # plus the two shared libraries it links (`ldd clangd`): libLLVM.so
-    # (llvm is built with LLVM_LINK_LLVM_DYLIB=ON) and libclang-cpp.so.
-    subsetOf llvm ["clangd", "libclang", "libllvm"],
     lua-language-server,
     nickel-lsp,
     pyright,

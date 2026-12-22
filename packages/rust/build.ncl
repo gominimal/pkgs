@@ -5,6 +5,7 @@ let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
 let curl = import "../curl/build.ncl" in
 let llvm = import "../llvm/build.ncl" in
+let llvm-runtime = import "../llvm-runtime/build.ncl" in
 let openssl = import "../openssl/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
 let python = import "../python/build.ncl" in
@@ -32,6 +33,8 @@ let version = "1.100.1" in
       curl,
       # the stage0 cargo is dynamically linked against libssh2.so.1
       libssh2,
+      # clang and llvm-config: x.py builds and links with them (bootstrap.toml)
+      llvm,
       pkgconf,
       python,
       toolchain,
@@ -53,7 +56,8 @@ let version = "1.100.1" in
     # libssh2 must also be a runtime dep: the shipped cargo carries a DT_NEEDED on libssh2.so.1.
     libssh2,
     libffi,
-    llvm,
+    # librustc_driver links libLLVM. The rest of llvm is a build dep only.
+    subsetOf llvm-runtime ["libllvm"],
     openssl,
     sqlite,
     subsetOf gcc-runtime ["libgcc", "libstdcpp"],
