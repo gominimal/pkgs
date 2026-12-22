@@ -22,11 +22,11 @@ let version = "1.25.0" in
       extract = true,
       strip_prefix = "wget-%{version}",
     } | Source,
-    # Security backports for the five CVEs upstream fixed after 1.25.0 (the last
-    # release, 2024-11-11). Each is a self-contained fix touching one src/ file
-    # and a different file from the others, so they apply independently and in
-    # any order. Cherry-picked from gitlab.com/gnuwget/wget; verified to apply
-    # clean (`patch -Np1`) against the 1.25.0 tarball.
+    # Security backports for the six CVEs upstream fixed after 1.25.0 (the last
+    # release, 2024-11-11). Each is a self-contained fix; only CVE-2026-15146
+    # and CVE-2026-16599 share a file (src/ftp-basic.c), and build.sh applies
+    # them in that order. Cherry-picked from gitlab.com/gnuwget/wget; verified
+    # to apply clean (`patch -Np1`) against the 1.25.0 tarball.
     # OpenSSL 4 removed SSLv3_client_method without defining
     # OPENSSL_NO_SSL3_METHOD, so 1.25.0's guard no longer guards: also require
     # OpenSSL < 4 (as wget already does for SSLv2 on >= 1.1.0).
@@ -40,6 +40,10 @@ let version = "1.25.0" in
     # can point the data connection anywhere (SSRF). Upstream 4f85853f6418
     # (2026-07-05); Debian carries it as 1.25.0-3.
     { file = "CVE-2026-15146.patch" } | Local,
+    # CVE-2026-16599: the FTP OPIE/S-KEY sequence number from the server was an
+    # unbounded MD5 iteration count (up to ~2.1 billion rounds, a DoS). Upstream
+    # e9697d98 caps it at 9999.
+    { file = "CVE-2026-16599.patch" } | Local,
     base,
     toolchain,
     make,

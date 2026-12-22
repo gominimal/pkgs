@@ -4,7 +4,7 @@ let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let make = import "../make/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
 # The latest upstream release, deliberately NOT the one Lean bundles (lean4
@@ -23,7 +23,7 @@ let glibc = import "../glibc/build.ncl" in
 #     ends in `bv_decide` (BvTac's examples, its Tests and 30 simp lemmas).
 #     The goals are 8- to 128-bit scalar goals. Any failure fails that build,
 #     and a cadical change re-keys it, so the build-bot rebuilds it.
-let version = "3.1.0" in
+let version = "3.1.1" in
 {
   name = "cadical",
   # CaDiCaL, the SAT solver behind Lean's `bv_decide`. Official Lean releases
@@ -34,7 +34,7 @@ let version = "3.1.0" in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/arminbiere/cadical/archive/refs/tags/rel-%{version}.tar.gz",
-      sha256 = "187fb83106e8d7964f1d409ebf056f3853105c2a8ec32427472eff734c9ccb01",
+      sha256 = "dad0837f6b49d6ede0f4f50fa91df4dee3b7a217ba069a23f16304916f99cdee",
       extract = true,
       strip_prefix = "cadical-rel-%{version}",
     } | Source,
@@ -45,7 +45,7 @@ let version = "3.1.0" in
 
   runtime_deps = [
     glibc,
-    subsetOf gcc ["libgcc", "libstdcpp"],
+    subsetOf gcc-runtime ["libgcc", "libstdcpp"],
   ],
 
   cmd = "./build.sh",

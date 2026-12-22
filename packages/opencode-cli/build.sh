@@ -27,8 +27,12 @@ export OPENCODE_CHANNEL="local"
 # Build a single-target native binary, matching the upstream nix recipe
 # (nix/opencode.nix). opencode 2.x moved the CLI from packages/opencode to
 # packages/cli, and its build.ts names the output dir cli-<os>-<arch>.
+# --skip-web-ui: the embedded web UI is a Rust/WebAssembly bundle built
+# with pwsh (packages/desktop/scripts/web.ps1). Without it the binary embeds
+# an empty web archive: the CLI, TUI and server API work, and `opencode web`
+# serves no UI. Upstream's nix package builds the same way.
 cd packages/cli
-bun --bun ./script/build.ts --single --skip-install
+bun --bun ./script/build.ts --single --skip-install --skip-web-ui
 
 case "$(uname -m)" in
   x86_64)  DIST_ARCH=x64 ;;

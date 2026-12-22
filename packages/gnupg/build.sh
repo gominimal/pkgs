@@ -8,11 +8,12 @@ export CFLAGS="${CFLAGS:-} -ffile-prefix-map=$(pwd)=/builddir -gno-record-gcc-sw
 export CXXFLAGS="$CFLAGS"
 export LDFLAGS="${LDFLAGS:-} -Wl,--build-id=none"
 export ARFLAGS=Drc
-# Wolfi patches (applied before configure).
-patch -Np1 -i "0010-avoid-beta-warning.patch"
-patch -Np1 -i "0210-dirmngr-hkp-avoid-potential-race-condition-when-some-host-die.patch"
-patch -Np1 -i "fix-i18n.patch"
-patch -Np1 -i "make-aes-default-for-fips.patch"
+# Wolfi patches (applied before configure). -F0: a patch whose context no
+# longer matches must fail here, not land at a fuzzed offset.
+patch -Np1 -F0 -i "0010-avoid-beta-warning.patch"
+patch -Np1 -F0 -i "0210-dirmngr-hkp-avoid-potential-race-condition-when-some-host-die.patch"
+patch -Np1 -F0 -i "fix-i18n.patch"
+patch -Np1 -F0 -i "make-aes-default-for-fips.patch"
 # ALWAYS regenerate, do not condition on ./configure being absent.
 #
 # The release tarball ships an executable `configure`, so the old

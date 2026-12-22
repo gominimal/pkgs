@@ -96,6 +96,13 @@ export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=gcc
 # The sysroot-library step runs cargo with -Z host-config, where build scripts
 # take their linker from [host] instead.
 export CARGO_HOST_LINKER=gcc
+# Reproducibility: build-kani compiles the sysroot libraries with cargo's dev
+# profile, which is incremental. An incremental rustc puts a random
+# per-invocation string in its codegen-unit object names
+# (<crate>.<cgu>.<random>.rcgu.o), and those names are the member names in the
+# installed .rlib archives, so every build shipped different rlibs. Without
+# incremental, rustc leaves the random part out.
+export CARGO_INCREMENTAL=0
 
 # 3. Kani's own bundler: builds the binaries, compiles the sysroot libraries
 #    with kani-compiler, and copies cbmc/goto-*/kissat from PATH.

@@ -6,7 +6,7 @@ let gawk = import "../gawk/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let unzip = import "../unzip/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let nss = import "../nss/build.ncl" in
 let nspr = import "../nspr/build.ncl" in
 let dbus = import "../dbus/build.ncl" in
@@ -47,12 +47,12 @@ let browser_version = chromium-headless-shell-bin.attrs.upstream_version in
       { arch = 'Amd64, .. } =>
         {
           url = "https://storage.googleapis.com/chrome-for-testing-public/%{browser_version}/linux64/chromedriver-linux64.zip",
-          sha256 = "2c0b1f0fb3d0cbbdbb53616616c28826126e50edf83ef6f52f2688278f8c5c17",
+          sha256 = "98c73c3882ea75f7783d6e746ce5e9d03e81132a28c40394e68a52859acd9fa2",
         } | Source,
       { arch = 'Arm64, .. } =>
         {
           url = "https://storage.googleapis.com/chrome-for-testing-public/%{browser_version}/linux-arm64/chromedriver-linux-arm64.zip",
-          sha256 = "635ee2464f17cc8c715b73e405b730484b2e8a72533c83b70f57564c3a9e1dbe",
+          sha256 = "2e8fe68aceaf8dbcb2333ea7340f94e7c1804cbab17cb425b14da5dba5ddf8af",
         } | Source,
     } target,
     base,
@@ -66,7 +66,7 @@ let browser_version = chromium-headless-shell-bin.attrs.upstream_version in
   runtime_deps =
     [
       glibc,
-      subsetOf gcc ["libgcc"],
+      subsetOf gcc-runtime ["libgcc"],
       nss,
       nspr,
       glib,

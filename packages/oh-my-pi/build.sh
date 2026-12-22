@@ -31,7 +31,7 @@ case "$(uname -m)" in
   *) echo "unsupported arch: $(uname -m)" >&2; exit 1 ;;
 esac
 export RUSTFLAGS="-C linker=gcc -C symbol-mangling-version=v0 $CPU_FLAGS --remap-path-prefix=$(pwd)=/builddir --remap-path-prefix=$HOME/.cargo=/cargo"
-patch -p1 < ../has-work-not-const.patch
+patch -p1 -F0 < ../has-work-not-const.patch
 
 # Upstream's .cargo/config.toml sets this to 1; the process environment wins.
 export PCRE2_SYS_STATIC=0

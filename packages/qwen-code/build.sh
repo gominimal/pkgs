@@ -15,6 +15,21 @@ export NODE_OPTIONS="--max-old-space-size=6144"
 pnpm install --frozen-lockfile --ignore-scripts
 pnpm exec patch-package
 
+# Native helpers, built from the source upstream ships beside its prebuilt
+# copies (see build.ncl). Every prebuilt copy is deleted first, so none can
+# reach dist/ by way of copy_bundle_assets.
+case "$(uname -m)" in
+  x86_64) NATIVE=x64 ;;
+  aarch64) NATIVE=arm64 ;;
+  *) echo "qwen-code: unsupported arch $(uname -m)" >&2; exit 1 ;;
+esac
+rm -rf packages/core/vendor/session-scan/*-* packages/core/vendor/landlock-run/*-*
+export CC=gcc
+export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=gcc
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=gcc
+node scripts/build_session_scan.mjs "$NATIVE-linux"
+node scripts/build_landlock_run.mjs "$NATIVE"
+
 node scripts/generate-git-commit-info.js
 # The generator stamps the current year into a license comment that the bundle keeps.
 sed -i 's/Copyright [0-9]\{4\} Google LLC/Copyright 2026 Google LLC/' packages/cli/src/generated/git-commit.ts
@@ -28,8 +43,17 @@ pnpm -r --filter "{./packages/cli}..." \
 node esbuild.config.js
 node scripts/copy_bundle_assets.js
 
-# Drop the vendored prebuilt helpers (see build.ncl).
-rm -rf dist/vendor dist/opentui-assets
+# Drop the prebuilt vendored assets (see build.ncl); keep the two helpers built
+# above, and check that they are all dist/vendor holds.
+rm -rf dist/vendor/ripgrep dist/vendor/tree-sitter dist/opentui-assets
+vendored="$(cd dist/vendor && find . -type f | sort | tr '\n' ' ')"
+expected="./landlock-run/$NATIVE-linux/qwen-landlock-run ./session-scan/$NATIVE-linux/qwen-session-scan "
+if [ "$vendored" != "$expected" ]; then
+  echo "qwen-code: unexpected dist/vendor contents: $vendored" >&2
+  exit 1
+fi
+cmp dist/vendor/session-scan/$NATIVE-linux/qwen-session-scan packages/core/vendor/session-scan/$NATIVE-linux/qwen-session-scan
+cmp dist/vendor/landlock-run/$NATIVE-linux/qwen-landlock-run packages/core/vendor/landlock-run/$NATIVE-linux/qwen-landlock-run
 
 LIBEXEC="$OUTPUT_DIR/usr/libexec/qwen-code"
 mkdir -p "$LIBEXEC" "$OUTPUT_DIR/usr/bin" "$OUTPUT_DIR/usr/share/licenses/qwen-code"

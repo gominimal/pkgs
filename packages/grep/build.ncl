@@ -106,6 +106,7 @@ let version = "3.12" in
         } target,
       ],
       runtime_deps = [
+        glibc,
         pcre2,
       ],
       outputs = {

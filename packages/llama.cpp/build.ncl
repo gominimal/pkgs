@@ -11,7 +11,7 @@ let grep = import "../grep/build.ncl" in
 let curl = import "../curl/build.ncl" in
 let hwdata = import "../hwdata/build.ncl" in
 let pciutils = import "../pciutils/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 
 # `version` keys the source tarball (GitHub's archive of the tag: `v1.0.1` for a
 # stable release, so `version = "1.0.1"`). `build_num` is the b#### build the
@@ -19,8 +19,8 @@ let gcc = import "../gcc/build.ncl" in
 # under it, and it is the package's upstream_version, because llama.cpp's
 # advisories are written in builds. For a build with no stable release name, the
 # two are the same. pkgmgr moves both.
-let version = "1.1.1" in
-let build_num = "b12977" in
+let version = "1.2.0" in
+let build_num = "b13368" in
 {
   name = "llama.cpp",
   build_deps = [
@@ -38,7 +38,7 @@ let build_num = "b12977" in
     { file = "ui-THIRD-PARTY-NOTICES" } | Local,
     {
       url = "gs://minimal-staging-archives/ggml-org/llama.cpp/%{version}.tar.gz",
-      sha256 = "fc070bab744397dba8bff7caf1b14346ff6305418da6a456ac5b74e293e4ed7b",
+      sha256 = "37b7738ab4410424bc0534720c39b9cfd0157f2ee99f971b2428f512c386f895",
       extract = true,
       strip_prefix = "llama.cpp-%{version}",
     } | Source,
@@ -49,7 +49,7 @@ let build_num = "b12977" in
       # ui/apps/chat/dist so the build doesn't fetch the moving `latest` UI.
       # Bump with `build_num`.
       url = "gs://minimal-staging-archives/ggml-org/llama-ui/%{build_num}-dist.tar.gz",
-      sha256 = "854a2ba30cb0f650c493ba1bac2e326047a5a3beeef8e1b2580f0a32ce5d2b1a",
+      sha256 = "6362dd4391467b2fa53f2bfa4a4784cf248aab5c0f3c4a5240d76bcf4c25873e",
       extract = false,
     } | Source,
     base,
@@ -63,7 +63,7 @@ let build_num = "b12977" in
     curl,
     hwdata,
     pciutils,
-    subsetOf gcc ["libgcc", "libstdcpp", "libgomp"],
+    subsetOf gcc-runtime ["libgcc", "libstdcpp", "libgomp"],
   ],
   cmd = "./build.sh",
   build_args = {

@@ -12,9 +12,10 @@ let py-pyparsing = import "../py-pyparsing/build.ncl" in
 let symfpu = import "../symfpu/build.ncl" in
 let patch = import "../patch/build.ncl" in
 let gmp = import "../gmp/build.ncl" in
+let gmpxx = import "../gmpxx/build.ncl" in
 let libpoly = import "../libpoly/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 
 # cvc5, the SMT solver. Latest stable release. Downstream pins, for reference
 # when bumping: Verus pins cvc5 1.1.2, Creusot pins 1.3.1 — both older than
@@ -62,6 +63,7 @@ let cadical_commit = "a384d221a920d473b770df6a7221f35fc5d99e90" in
     # Applies cvc5's symfpu-*.patch to a copy of those headers (build.sh).
     patch,
     gmp,
+    gmpxx, # src/util includes gmpxx.h (header only: nothing links libgmpxx)
     # Nonlinear real arithmetic: cylindrical algebraic coverings (`--nl-cov`),
     # ICP and exact algebraic-number models. Linked as a shared library.
     libpoly,
@@ -73,7 +75,7 @@ let cadical_commit = "a384d221a920d473b770df6a7221f35fc5d99e90" in
     # Shared libraries only: cvc5's public headers and cvc5Config.cmake never
     # reference LibPoly, so consumers don't need its headers.
     subsetOf libpoly ["libs"],
-    subsetOf gcc ["libgcc", "libstdcpp"],
+    subsetOf gcc-runtime ["libgcc", "libstdcpp"],
   ],
 
   cmd = "./build.sh",

@@ -3,6 +3,7 @@ let base-bootstrap = import "../base-bootstrap/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let make = import "../make/build.ncl" in
+let patch = import "../patch/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
 let glibc = import "../glibc/build.ncl" in
@@ -13,6 +14,7 @@ let version = "3.55.0" in
   name = "sqlite",
   build_deps = [
     { file = "build.sh" } | Local,
+    { file = "fts5-cve-2026-12.patch" } | Local,
     {
       # ⚠ Nothing below derives from `version` above: the mirrored archive name
       # carries the zero-padded release number (major, then two digits per
@@ -25,6 +27,7 @@ let version = "3.55.0" in
     } | Source,
     base-bootstrap,
     make,
+    patch,
     toolchain,
   ],
   runtime_deps = [
@@ -54,6 +57,57 @@ let version = "3.55.0" in
 
   tests = {
     smoketest = standaloneTest "/usr/bin/sqlite3 --version",
+
+    # fts5-cve-2026-12.patch, from upstream's own regression tests for each
+    # fix (fts5aux.test 19.*, fts5misc.test 34.0-34.2):
+    # - CVE-2026-154741 / CVE-2026-152923: the hidden column named after an
+    #   fts5 table now reads as NULL (it was the cursor's integer id, which
+    #   any auxiliary function accepted, even for another statement's
+    #   cursor), and an integer is refused where a cursor is expected.
+    # - CVE-2026-154739: with pgsz=65536 a leaf page could hold 65536 bytes or
+    #   more, overflowing its 16-bit size field; the row must read back and
+    #   the index must pass integrity-check.
+    fts5-backports =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap],
+        cmds = [
+          [
+            "/usr/bin/bash",
+            "-c",
+            m%"
+              set -u
+              fail() { echo "FAIL: $*" >&2; exit 1; }
+
+              out=$(/usr/bin/sqlite3 :memory: "
+                CREATE VIRTUAL TABLE t1 USING fts5(x);
+                INSERT INTO t1 VALUES(1), (2), (3);
+                SELECT t1, typeof(t1) FROM t1('1');") || fail "fts5 query failed: $out"
+              [ "$out" = "|null" ] || fail "column t1 reads '$out', expected '|null'"
+
+              if err=$(/usr/bin/sqlite3 :memory: "
+                CREATE VIRTUAL TABLE t1 USING fts5(x);
+                INSERT INTO t1 VALUES(1), (2), (3);
+                SELECT highlight(x, 0, '[', ']') FROM t1;" 2>&1); then
+                fail "highlight() accepted an integer as a cursor: $err"
+              fi
+              case $err in
+                *"no such cursor"*) ;;
+                *) fail "highlight() on an integer: expected 'no such cursor', got: $err" ;;
+              esac
+
+              out=$(/usr/bin/sqlite3 :memory: "
+                CREATE VIRTUAL TABLE ft USING fts5(body);
+                INSERT INTO ft(ft, rank) VALUES('pgsz', 65536);
+                INSERT INTO ft(rowid, body) VALUES(1, replace(hex(zeroblob(200000)), '00', 'a '));
+                SELECT rowid FROM ft('a');
+                INSERT INTO ft(ft) VALUES('integrity-check');" 2>&1) || fail "pgsz=65536: $out"
+              [ "$out" = 1 ] || fail "pgsz=65536: expected rowid 1, got: $out"
+              echo "fts5-backports: ok"
+            "%
+          ],
+        ],
+      } | Test,
 
     # CVE-2026-119586: .recover copied sqlite_schema.sql verbatim, so a
     # schema entry holding a valid CREATE followed by dot-command lines put

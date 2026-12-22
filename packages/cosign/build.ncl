@@ -4,14 +4,14 @@ let go = import "../go/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "3.1.6" in
+let version = "3.1.7" in
 {
   name = "cosign",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/sigstore/cosign/v%{version}.tar.gz",
-      sha256 = "ca0b3030158ab97ba6927c75f0586c3d2449651e95015890351174f6753da88d",
+      sha256 = "e938433179f2aef9ae8a24cb26bdb06e75714d407795630e26122b9f97151b88",
       extract = true,
       strip_prefix = "cosign-%{version}",
     } | Source,

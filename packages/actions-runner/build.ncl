@@ -14,11 +14,11 @@ let openssl = import "../openssl/build.ncl" in
 let util-linux = import "../util-linux/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
 
-let version = "2.338.2" in
+let version = "2.339.0" in
 
 let { amd64_sha256, arm64_sha256 } = {
-  amd64_sha256 = "baebf204307bac6193480852732f0aba2ae97b6c5597c244f4d5558390147c40",
-  arm64_sha256 = "670adb2f268fe21dcbb58b3db0e0aa9d5b3bddfe2c651481336e561ff86de945",
+  amd64_sha256 = "f0838d46be1acab720e7d01fdb60ff7b3b5b6c763c3de9d045aadfcbbb4a1599",
+  arm64_sha256 = "e129f0ffb318df105d5bfe077981e1e064fda500be5e9f115574f490d0e21429",
 }
 in
 
@@ -66,8 +66,8 @@ in
     jq, # reads the runner's deps.json / runtimeconfig.json
   ],
   # CVE-2026-111943: the wrappers export NODE_OPTIONS=--use-openssl-ca, so the
-  # bundled externals/node{20,24} trust ca-certificates (OpenSSL's default
-  # store, OPENSSLDIR=/etc/ssl) instead of their compiled-in roots, which still
+  # bundled externals/node24 trusts ca-certificates (OpenSSL's default
+  # store, OPENSSLDIR=/etc/ssl) instead of its compiled-in roots, which still
   # hold emSign ECC Root CA - G3. The .NET listener already used OpenSSL's store.
   #
   # Not done by swapping externals/node* for our node-lts: the runner mounts
@@ -75,10 +75,8 @@ in
   # /__e/node24/bin/node there, so a symlink would dangle inside the container
   # and our node (linked against our glibc) would not run in it anyway.
   # Container jobs keep the bundled node and the container image's store,
-  # unchanged. node20 is kept for the same reason: the runner still selects it
-  # for an action declaring `using: node20` when the job opts out of the
-  # node24 default (ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION); the flag covers
-  # it too.
+  # unchanged. Upstream dropped the bundled node20 in 2.339.0
+  # (actions/runner#4836), so node24 is the only bundled node.
   runtime_deps = [
     bash,
     ca-certificates,
@@ -160,7 +158,7 @@ extendedKeyUsage=serverAuth
 exec "$@"
 ' > rh/run.sh; chmod +x rh/run.sh
               js="require('https').get('https://127.0.0.1:18443/', (r) => { console.log('ok', r.statusCode); process.exit(0) }).on('error', (e) => { console.log('refused', e.code); process.exit(1) })"
-              for n in node20 node24; do
+              for n in node24; do
                 echo "$n via wrapper:"
                 RUNNER_HOME=$d/rh SSL_CERT_FILE=$d/bundle.pem /usr/bin/actions-runner "externals/$n/bin/node" -e "$js"
                 echo "$n without wrapper (must refuse):"
