@@ -11,11 +11,9 @@ let version = "1.0.23" in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/jedisct1/libsodium/releases/download/%{version}-RELEASE/libsodium-%{version}.tar.gz",
-      sha256 = "3d2f0e57f91774f36cc4d71d698a8f5c585ba7f94fe0ecf721cb82e4d6a11a86",
+      sha256 = "7a43b97568d3a6b6dbfe1ccef8f13a7a0a04d8ec06499c0353014d5bfe47adf4",
       extract = true,
-      # The 1.0.23 release tarball's top-level directory is "libsodium-1,0,23"
-      # (commas, not dots).
-      strip_prefix = "libsodium-1,0,23",
+      strip_prefix = "libsodium-%{version}",
     } | Source,
     base,
     make,
