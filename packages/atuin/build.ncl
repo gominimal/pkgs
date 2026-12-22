@@ -15,7 +15,7 @@ let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
 
-let version = "18.26.0" in
+let version = "18.29.0" in
 {
   name = "atuin",
   build_deps = [
@@ -26,7 +26,7 @@ let version = "18.26.0" in
     { file = "security-floors-lock.patch" } | Local,
     {
       url = "gs://minimal-staging-archives/atuinsh/atuin/v%{version}.tar.gz",
-      sha256 = "bf178c386fe6283488578faa8a5c1d30589e781a320577b64cc78c0775156a29",
+      sha256 = "8688193356c2651dde7985453f0bcb6fa7969750454977264ee1976dedbd85a0",
       extract = true,
       strip_prefix = "atuin-%{version}",
     } | Source,
