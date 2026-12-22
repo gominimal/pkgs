@@ -8,14 +8,14 @@ let glibc = import "../glibc/build.ncl" in
 let openssl = import "../openssl/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
 
-let version = "1.71.0" in
+let version = "1.72.0" in
 {
   name = "nghttp2",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/nghttp2/nghttp2/releases/download/v%{version}/nghttp2-%{version}.tar.gz",
-      sha256 = "0cdd35ecec77919b4b7b245f87fe8d2216e3d62da854eb0838c594ff058042fc",
+      sha256 = "443b05d6cae9ffe934257d350c6fb93a68d0a082503f09030a08f4b32d798dcd",
       extract = true,
       strip_prefix = "nghttp2-%{version}",
     } | Source,
