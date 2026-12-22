@@ -52,12 +52,12 @@ let version = "1.17.0" in
     } | Attrs,
 
   tests = {
-    version =
+    version_check =
       {
         class = 'Standalone,
         test_deps = [bash-bootstrap, grep],
         cmds = [
-          ["/bin/bash", "-c", "maturin --version | grep -q 1.16.0"],
+          ["/bin/bash", "-c", "maturin --version | grep -qFx 'maturin %{version}'"],
           ["/bin/bash", "-c", "python3 -c 'import maturin; maturin.get_requires_for_build_wheel'"],
         ],
       } | Test,
