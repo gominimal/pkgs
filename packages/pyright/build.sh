@@ -4,8 +4,7 @@
 set -eu
 
 # Reproducible install: `npm ci` from the committed package-lock.json pins
-# the WHOLE transitive tree by version + integrity (the `npm install -g
-# pyright@<version>` this replaces re-resolved it at build time). Install into a
+# the WHOLE transitive tree by version + integrity. Install into a
 # package-PRIVATE libexec prefix (NOT the shared usr/lib/node_modules the node
 # runtime owns) and expose the tool's own bins as PATH symlinks; the inner
 # `#!/usr/bin/env node` shebang is served by coreutils(env)+node.
