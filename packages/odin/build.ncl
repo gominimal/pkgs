@@ -21,7 +21,7 @@ let raylib = import "../raylib/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let util-linux = import "../util-linux/build.ncl" in
 
-let version = "dev-2026-11a" in
+let version = "dev-2026-12" in
 # Odin stamps its own `ODIN_VERSION` from the month of the release commit.
 # Pinned here so the build does not read the wall clock (see build.sh). Derived
 # from `version` (`dev-YYYY-MM[x]` -> `YYYY-MM`) so an automated bump, which
@@ -44,7 +44,7 @@ let box2d_version = "3.2.0" in
     { file = "odin-deterministic-serial-thread-pool.patch" } | Local,
     {
       url = "https://github.com/odin-lang/Odin/archive/refs/tags/%{version}.tar.gz",
-      sha256 = "f8ab36b8d6045d7ae953b60e30edea80d2e616da44b0712d73dd0688d684f278",
+      sha256 = "7e696509647cba80d67648ed65ae2302c490d50c6132314ba69fdacec38f5c1c",
       extract = true,
       strip_prefix = "Odin-%{version}",
     } | Source,
@@ -57,7 +57,7 @@ let box2d_version = "3.2.0" in
     } | Source,
     base,
     # odin supports LLVM 17-22 (build_odin.sh SUPPORTED_LLVM_VERSIONS, unchanged through
-    # dev-2026-11a and master; LLVM 23 support is odin-lang/Odin#7491, open). The default
+    # dev-2026-12 and master; LLVM 23 support is odin-lang/Odin#7491, open). The default
     # llvm is 23, so odin builds on the prefixed llvm-22 and build.sh points every LLVM
     # tool it uses, at build time and at run time, at /usr/lib/llvm-22.
     llvm-22,

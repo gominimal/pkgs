@@ -17,11 +17,11 @@ let grep = import "../grep/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let valgrind = import "../valgrind/build.ncl" in
 
-let version = "0.20.0" in
+let version = "0.20.2" in
 {
   name = "gungraun-runner",
   build_deps = [
@@ -30,7 +30,7 @@ let version = "0.20.0" in
       # The published crate, not the GitHub tag archive: only the .crate carries
       # the Cargo.lock it was released with. sha256 = the crates.io index checksum.
       url = "https://static.crates.io/crates/gungraun-runner/gungraun-runner-%{version}.crate",
-      sha256 = "1e1460377fe936c3efbe8e27c422b745fa54ebaea81ffe4a53a6f17c7a478683",
+      sha256 = "03a8014b32d3147ea76769f1910a57fbb66a105fa53ba3b7af1598938d401c9f",
       # a .crate is a gzipped tar; build.sh unpacks it (Source extraction keys on the extension)
       extract = false,
     } | Source,
@@ -39,7 +39,7 @@ let version = "0.20.0" in
       # self-test benchmark (nothing from it is installed). Its published
       # Cargo.lock pins the self-test's dependency tree.
       url = "https://static.crates.io/crates/gungraun/gungraun-%{version}.crate",
-      sha256 = "c041375e48b8ef7cd2d0e70715598154af627c1a551e41c35fdb4a2b3910831a",
+      sha256 = "1687599398f5c59d0308c1862d375c86af78e1d83987ff8e753d3fa169c92fa8",
       extract = false,
     } | Source,
     base,
@@ -51,7 +51,7 @@ let version = "0.20.0" in
 
   runtime_deps = [
     glibc,
-    subsetOf gcc ["libgcc"],
+    subsetOf gcc-runtime ["libgcc"],
     valgrind,
   ],
 

@@ -6,7 +6,7 @@ let grep = import "../grep/build.ncl" in
 let odin = import "../odin/build.ncl" in
 let util-linux = import "../util-linux/build.ncl" in
 
-let version = "dev-2026-11" in
+let version = "dev-2026-12" in
 {
   name = "ols",
 
@@ -14,7 +14,7 @@ let version = "dev-2026-11" in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/DanielGavin/ols/archive/refs/tags/%{version}.tar.gz",
-      sha256 = "9cbcb116d666075c51cf7c005faf7392a398c75e8adbea476d6a01f779793565",
+      sha256 = "c7f41c95bdd9ffe6b03391a785d49280352ef726285c94bc460ca68d58840850",
       extract = true,
     } | Source,
     base,

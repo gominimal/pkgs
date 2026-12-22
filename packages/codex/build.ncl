@@ -1,80 +1,31 @@
-let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
-let rust = import "../rust/build.ncl" in
-let toolchain = import "../toolchain/build.ncl" in
-let pkgconf = import "../pkgconf/build.ncl" in
-let cmake = import "../cmake/build.ncl" in
-let libcap = import "../libcap/build.ncl" in
-let detbuild = import "../detbuild/build.ncl" in
+let { BuildSpec, Test, .. } = import "minimal.ncl" in
+let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
+let codex-cli = import "../codex-cli/build.ncl" in
+let codex-cli-minimal-plugin = import "../codex-cli-minimal-plugin/build.ncl" in
 
-let gcc = import "../gcc/build.ncl" in
-let glibc = import "../glibc/build.ncl" in
-let openssl = import "../openssl/build.ncl" in
-let git = import "../git/build.ncl" in
-
-let version = "0.169.0" in
+# A metapackage: `codex` names the agent bundle, the CLI plus the Minimal
+# session wiring. It builds nothing and owns no files; its runtime_deps are its
+# entire content.
 {
   name = "codex",
-  build_deps = [
-    { file = "build.sh" } | Local,
-    {
-      url = "https://github.com/openai/codex/archive/refs/tags/rust-v%{version}.tar.gz",
-      sha256 = "d9b6335151f66d1d4ae9123f55553164ff339f30b14f64a358ea78139c4c093e",
-      extract = true,
-      strip_prefix = "codex-rust-v%{version}",
-    } | Source,
-    base,
-    rust,
-    toolchain,
-    pkgconf,
-    # aws-lc-sys (rustls -> tokio-tungstenite) builds aws-lc with cmake.
-    cmake,
-    openssl,
-    # Deterministic getrandom/getentropy for the offline build (see build.sh).
-    detbuild,
-  ],
-
+  build_deps = [],
   runtime_deps = [
-    glibc,
-    subsetOf gcc ["libgcc"],
-    openssl,
-    libcap,
-    git,
+    codex-cli,
+    codex-cli-minimal-plugin,
   ],
-
-  needs =
-    {
-      dns = {},
-      internet = {},
-    } | Needs,
-
-  cmd = "./build.sh",
-  build_args = {
-    include version,
-  },
-
-  outputs = {
-    codex = { glob = "usr/bin/codex" } | OutputBin,
-    bash_completion = { glob = "usr/share/bash-completion/completions/codex" } | OutputData,
-    zsh_completion = { glob = "usr/share/zsh/site-functions/_codex" } | OutputData,
-    fish_completion = { glob = "usr/share/fish/vendor_completions.d/codex.fish" } | OutputData,
-  },
-
-  attrs =
-    {
-      upstream_version = version,
-      license_spdx = "Apache-2.0",
-      source_provenance = {
-        category = 'GithubRepo,
-        owner = "openai",
-        repo = "codex",
-      },
-      # codegen-units=1 roughly doubled the build (~22 → ~46 min).
-      build_cost_multiple = 6,
-      env_dir_mappings = [{ read_only = false, path = "~/.codex", class = 'State }],
-    } | Attrs,
+  cmd = "",
+  outputs = {},
 
   tests = {
-    smoketest = standaloneTest "/bin/codex --version",
+    # Both halves arrive together: the launcher, and the hooks file Codex
+    # reads from /etc/codex.
+    both_halves_present =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap],
+        cmds = [
+          ["/bin/bash", "-c", "set -e; test -x /usr/bin/codex; test -f /etc/codex/hooks.json; test -x /usr/share/codex/minimal/session-primer.sh"],
+        ],
+      } | Test,
   },
 } | BuildSpec

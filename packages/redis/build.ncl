@@ -7,18 +7,19 @@ let make = import "../make/build.ncl" in
 let sed = import "../sed/build.ncl" in
 let binutils = import "../binutils/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let linux_headers = import "../linux_headers/build.ncl" in
 
 let glibc = import "../glibc/build.ncl" in
 
-let version = "8.10.3" in
+let version = "8.12.2" in
 {
   name = "redis",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/redis/redis/%{version}.tar.gz",
-      sha256 = "85ae62e175cc76f638015fa18cb384b549b6808a765425d9e9d47466f69532ea",
+      sha256 = "b38d5d37bd6de9310070efa6575af9198b3cbbe89c1f4ebd38661767f0654d55",
       extract = true,
       strip_prefix = "redis-%{version}",
     } | Source,
@@ -35,7 +36,10 @@ let version = "8.10.3" in
 
   runtime_deps = [
     glibc,
-    subsetOf gcc ["libstdcpp"],
+    # redis-server/redis-check-* call pthread_cancel (and backtrace() in the
+    # crash log); glibc dlopens libgcc_s.so.1 to unwind and aborts without it.
+    # A dlopen is not DT_NEEDED. No redis ELF NEEDs libstdc++ (amd64 + arm64).
+    subsetOf gcc-runtime ["libgcc"],
   ],
 
   cmd = "./build.sh",

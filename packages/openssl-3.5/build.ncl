@@ -1,4 +1,5 @@
-let { Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
+let { subsetOf, Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let base = import "../base/build.ncl" in
 let base-bootstrap = import "../base-bootstrap/build.ncl" in
@@ -9,13 +10,14 @@ let glibc = import "../glibc/build.ncl" in
 
 # OpenSSL 3.5 LTS (supported to 2030-04-08) as a COMPAT library beside packages/openssl
 # (4.x). It is for code that cannot use 4.x and needs the libssl.so.3 / libcrypto.so.3
-# sonames:
-#   - rustc-1.98.1's stage0: both sealed rustc-1.97.1 bedrock tarballs (amd64, arm64) ship
-#     a cargo with DT_NEEDED libssl.so.3 + libcrypto.so.3.
-#   - actions-runner: its bundled .NET 8 runtime dlopens libssl.so.3. Only .NET 10 got the
-#     OpenSSL 4 loader (dotnet/runtime#135534, merged 2026-10-10).
-#   - sources that do not build against 4.x: foundationdb 7.3 (C++ X509 const errors;
-#     upstream is itself moving to a pinned 3.5, apple/foundationdb#14348).
+# sonames. Its one consumer today:
+#   - rustc-1.99.1 (rust's stage0): bootstrap's sealed rustc objects ship a cargo with
+#     DT_NEEDED libssl.so.3 + libcrypto.so.3 (rustc-1.98.1, the previous rung, was removed
+#     once rust 1.100 moved to 1.99.1). When the stage0 rung moves on, check whether its
+#     cargo still needs libssl.so.3; if not, this package can go.
+# Former consumers, now on OpenSSL 4: actions-runner (.NET 10's OpenSSL 4 loader,
+# dotnet/runtime#135534; its dotnet_tls_via_openssl4 test runs with no openssl-3.5 in the
+# closure) and foundationdb 7.3 (a carried OpenSSL 4 port patch).
 #
 # Layout, chosen so nothing collides with packages/openssl in one sandbox (two packages
 # installing one path is decided silently by spec hash):
@@ -40,15 +42,15 @@ let glibc = import "../glibc/build.ncl" in
 # merged 2026-10-28, deployed in the runner/service images since 95e00f8). It is
 # load-bearing: Repology's `openssl` project has a single newest (4.x) and marks
 # every 3.5.x as legacy/outdated, so without the pin 3.5.9 would read as behind.
-let version = "3.5.9" in
+let version = "3.5.10" in
 {
   name = "openssl-3.5",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/openssl/openssl/openssl-%{version}.tar.gz",
-      # = openssl-3.5.9.tar.gz.sha256 on the GitHub release (release tarball, top dir openssl-3.5.9/).
-      sha256 = "603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a",
+      # = openssl-3.5.10.tar.gz.sha256 on the GitHub release (release tarball, top dir openssl-3.5.10/).
+      sha256 = "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03",
       extract = true,
       strip_prefix = "openssl-%{version}",
     } | Source,
@@ -58,6 +60,9 @@ let version = "3.5.9" in
     toolchain,
   ],
   runtime_deps = [
+    # glibc dlopens libgcc_s.so.1 to unwind on pthread_exit and aborts without it.
+    # A dlopen is not DT_NEEDED, so missing-runtime_deps can't see it.
+    subsetOf gcc-runtime ["libgcc"],
     glibc,
   ],
 

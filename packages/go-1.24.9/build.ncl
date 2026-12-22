@@ -1,3 +1,4 @@
+# pkgmgr: bootstrap_rung = "go"
 let { Attrs, BuildSpec, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let { target, .. } = import "config.ncl" in
 let glibc = import "../glibc/build.ncl" in

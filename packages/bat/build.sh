@@ -14,6 +14,25 @@ BAT_ASSETS_GEN_DIR="$(pwd)/gen-assets"
 export BAT_ASSETS_GEN_DIR
 COMP="$BAT_ASSETS_GEN_DIR/assets/completions"
 
+# >>> pkgmgr lock-patch (generated; regenerate with `pkgmgr lock-patch bat`, never edit)
+# security-floors-lock.patch is a cargo-resolved delta against upstream's Cargo.lock; it is
+# only valid for the exact lock it was generated from.
+echo "ef4ada75e38c5da84c78e5bd27b24ef9ce72a54c28ed575d9110b57f5d4f7251  Cargo.lock" | sha256sum -c --status - || {
+  echo "ERROR: upstream Cargo.lock changed; run: pkgmgr lock-patch bat" >&2
+  exit 1
+}
+patch -Np1 -i ./security-floors-lock.patch
+# Security floors (version-agnostic): no locked version below a fixed release.
+if grep -A1 '^name = "rustix"$' Cargo.lock | grep -qE '^version = "1[.]1[.](([0-5])([-+][^"]*)?|6-[^"]*)"$'; then
+  echo "ERROR: rustix below its security floor 1.1.6 is in Cargo.lock (RUSTSEC-2026-0486)" >&2
+  exit 1
+fi
+if grep -A1 '^name = "serde_json"$' Cargo.lock | grep -qE '^version = "1[.]0[.](([0-9]|[1-9][0-9]|1[0-4][0-9]|15[0-6])([-+][^"]*)?|157-[^"]*)"$'; then
+  echo "ERROR: serde_json below its security floor 1.0.157 is in Cargo.lock (RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659)" >&2
+  exit 1
+fi
+# <<< pkgmgr lock-patch
+
 RUSTONIG_DYNAMIC_LIBONIG=1 cargo build --release
 
 install -D -m 0755 target/release/bat $OUTPUT_DIR/usr/bin/bat
@@ -33,8 +52,14 @@ install -D -m 0644 "$COMP/bat.zsh"  "$OUTPUT_DIR/usr/share/zsh/site-functions/_b
 [ -s "$OUTPUT_DIR/usr/share/zsh/site-functions/_bat" ]
 head -1 "$OUTPUT_DIR/usr/share/zsh/site-functions/_bat" | grep -qx '#compdef bat'
 grep -q 'complete -c' "$OUTPUT_DIR/usr/share/fish/vendor_completions.d/bat.fish"
-! grep -qi 'bash completion' "$OUTPUT_DIR/usr/share/fish/vendor_completions.d/bat.fish"
+if grep -qi 'bash completion' "$OUTPUT_DIR/usr/share/fish/vendor_completions.d/bat.fish"; then
+  echo "ERROR: bat.fish is a bash completion script, not fish" >&2
+  exit 1
+fi
 grep -qE 'complete .*(-F|-o) ' "$OUTPUT_DIR/usr/share/bash-completion/completions/bat"
 # The templates are rendered, not copied — an unsubstituted {{VAR}} means the
 # render silently half-failed.
-! grep -q '{{' "$OUTPUT_DIR/usr/share/zsh/site-functions/_bat"
+if grep -n '{{' "$OUTPUT_DIR/usr/share/zsh/site-functions/_bat"; then
+  echo "ERROR: _bat has an unsubstituted {{VAR}} (above): the template render half-failed" >&2
+  exit 1
+fi

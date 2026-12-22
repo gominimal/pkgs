@@ -12,11 +12,12 @@ let libcap = import "../libcap/build.ncl" in
 let libjpeg-turbo = import "../libjpeg-turbo/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let acl = import "../acl/build.ncl" in
 let gmp = import "../gmp/build.ncl" in
 let mpfr = import "../mpfr/build.ncl" in
 let xz = import "../xz/build.ncl" in
-let version = "0.22.02" in
+let version = "0.22.03" in
 {
   name = "stress-ng",
   build_deps = [
@@ -36,7 +37,7 @@ let version = "0.22.02" in
     xz,
     {
       url = "gs://minimal-staging-archives/ColinIanKing/stress-ng/V%{version}.tar.gz",
-      sha256 = "860004ce7484311b3296fc52796fbbc34dfb7f644a769bbd4e03935b7a1b0ccb",
+      sha256 = "b08a98459fd4570f0638315dd88ae0b29e117d19e46651349d81997a25335fc4",
       extract = true,
       strip_prefix = "stress-ng-%{version}",
     } | Source,
@@ -48,7 +49,18 @@ let version = "0.22.02" in
     completions = { glob = "usr/share/bash-completion/**" } | OutputData,
     data = { glob = "usr/share/stress-ng/**" } | OutputData,
   },
-  runtime_deps = [glibc, subsetOf gcc ["libatomic"], acl, gmp, libjpeg-turbo, mpfr, xz, zlib],
+  runtime_deps = [
+    glibc,
+    # libgcc: stress-ng calls pthread_cancel/pthread_exit; glibc dlopens
+    # libgcc_s.so.1 to unwind and aborts without it. A dlopen is not DT_NEEDED.
+    subsetOf gcc-runtime ["libatomic", "libgcc"],
+    acl,
+    gmp,
+    libjpeg-turbo,
+    mpfr,
+    xz,
+    zlib,
+  ],
   attrs =
     {
       upstream_version = version,

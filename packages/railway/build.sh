@@ -4,16 +4,27 @@ export CC=gcc
 export LD=gcc
 export RUSTFLAGS="-C linker=gcc"
 
-# CVE-2026-111943: move upstream's Cargo.lock to rustls-webpki 0.103.16 and
-# webpki-roots / webpki-root-certs 1.0.10 (see build.ncl). Applied by name so a
-# missing or stale patch fails the build.
-patch -Np1 -i ./cve-2026-111943-webpki-lock.patch
-# Prove it landed, fail-closed: the fixed verifier is locked, and no pre-fix
-# rustls-webpki 0.103.x or webpki-roots / webpki-root-certs 1.0.x remains.
-grep -A1 '^name = "rustls-webpki"$' Cargo.lock | grep -q '^version = "0.103.16"$' || {
-  echo "ERROR: rustls-webpki 0.103.16 is not in Cargo.lock (CVE-2026-111943)" >&2
+# >>> pkgmgr lock-patch (generated; regenerate with `pkgmgr lock-patch railway`, never edit)
+# not floored (unreachable): pageant 0.2.0 GHSA-662x-8wvj-2276
+# not floored (unreachable): pageant 0.2.0 GHSA-g4mp-vgx3-xrvm
+# security-floors-lock.patch is a cargo-resolved delta against upstream's Cargo.lock; it is
+# only valid for the exact lock it was generated from.
+echo "7b4906ef34d9c09c559ab95cef895a2a1662486ccc3e6843a2884457ef7a32cb  Cargo.lock" | sha256sum -c --status - || {
+  echo "ERROR: upstream Cargo.lock changed; run: pkgmgr lock-patch railway" >&2
   exit 1
 }
+patch -Np1 -i ./security-floors-lock.patch
+# Security floors (version-agnostic): no locked version below a fixed release.
+if grep -A1 '^name = "serde_with"$' Cargo.lock | grep -qE '^version = "(3[.]21[.]0-[^"]*|3[.]17[.][0-9]+([-+][^"]*)?)"$'; then
+  echo "ERROR: serde_with below its security floor 3.21.0 is in Cargo.lock (GHSA-7gcf-g7xr-8hxj)" >&2
+  exit 1
+fi
+# <<< pkgmgr lock-patch
+
+# Security floor: Cargo.lock must hold no version below the fix in its series.
+#   rustls-webpki 0.103.x: >= 0.103.16 (CVE-2026-111943, RUSTSEC-2026-0382)
+#   webpki-roots 1.0.x: >= 1.0.10 (CVE-2026-111943, RUSTSEC-2026-0383)
+#   webpki-root-certs 1.0.x: >= 1.0.10 (CVE-2026-111943, RUSTSEC-2026-0383)
 if grep -A1 -E '^name = "(rustls-webpki|webpki-roots|webpki-root-certs)"$' Cargo.lock |
   grep -qE '^version = "(0[.]103[.]([0-9]|1[0-5])|1[.]0[.][0-9])"$'; then
   echo "ERROR: a pre-CVE-2026-111943 rustls-webpki / webpki-roots is still in Cargo.lock" >&2

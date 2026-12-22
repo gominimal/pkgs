@@ -1,5 +1,6 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let { target, .. } = import "config.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let base = import "../base/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
@@ -9,7 +10,7 @@ let python = import "../python/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let sqlite = import "../sqlite/build.ncl" in
 
-let version = "593.0.0" in
+let version = "596.0.1" in
 # Google's per-version GCS bucket; explicit per-version path. The
 # previous rapid-channel URL
 # (dl.google.com/dl/cloudsdk/channels/rapid/downloads) has the
@@ -20,8 +21,8 @@ let version = "593.0.0" in
 let dl_base = "https://storage.googleapis.com/cloud-sdk-release" in
 
 let { amd64_sha256, arm64_sha256 } = {
-  amd64_sha256 = "42c32b7553c712f71fcf6f124546c0519437f53755f47f9bd0c957998cd6b826",
-  arm64_sha256 = "f40acaca49c9774bca035c96dcf7350a13c09007e906cb4832e91dc36ce11497",
+  amd64_sha256 = "75a98e5fd27078170a9ad33ff87a630d1248595cacf91b464a9c341b2213de61",
+  arm64_sha256 = "e0fff126166fb79a68c069db7603c8614a934160ca2077330f822359b8323b00",
 }
 in
 
@@ -52,6 +53,8 @@ in
     python,
     glibc,
     subsetOf sqlite ["libs"],
+    # The bundled python and its C++ wheels NEED libstdc++ and libgcc_s.
+    subsetOf gcc-runtime ["libgcc", "libstdcpp"],
   ],
 
   cmd = "./build.sh",

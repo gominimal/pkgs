@@ -34,6 +34,41 @@ cd "$prefix"
 # registry install. Nothing here downloads a native binary.
 npm ci --omit=dev --ignore-scripts --no-audit --no-fund
 cd "$src"
+# package.json overrides quint's own ^7 range for tar (8.x: the node-tar
+# advisories of 2026-12-02/03 are fixed only there, quint-co/quint#2110) and
+# lifts cross-spawn to the fixed 7.1.x. quint uses tar in one place,
+# dist/src/download.js, which unpacks what `quint verify --apalache-version
+# <other>` and the veil (Lean) setup download. tar 8's extract() reads the
+# archive itself and returns a promise rather than a stream, so pipe-ing into
+# it no longer works: rewrite that one call to tar 8's form, which is what
+# #2110 asks upstream to do. Drop this and the overrides once quint depends on
+# tar 8.
+dl="$prefix/node_modules/@informalsystems/quint/dist/src/download.js"
+old='await (0, promises_1.pipeline)(fs_1.default.createReadStream(archive), tar.extract({ cwd: unpackDir, strict: true }));'
+new='await tar.extract({ file: archive, cwd: unpackDir, strict: true });'
+[ "$(grep -cF "$old" "$dl")" = 1 ] ||
+  { echo "download.js: the tar.extract call moved; if quint now uses tar 8, drop the overrides and this patch" >&2; exit 1; }
+node -e 'const fs=require("fs"),[f,o,n]=process.argv.slice(1);fs.writeFileSync(f,fs.readFileSync(f,"utf8").split(o).join(n))' "$dl" "$old" "$new"
+grep -qF "$new" "$dl" && ! grep -qF "$old" "$dl" || { echo "download.js: tar 8 patch did not apply" >&2; exit 1; }
+# Exercise the patched downloadAndUnpack end to end: a stubbed fetch() serves a
+# .tar.gz made here, checked against its sha256, and the entry must land.
+t="$(mktemp -d)"
+mkdir -p "$t/src/pkg" && echo ok > "$t/src/pkg/marker"
+tar -C "$t/src" -czf "$t/a.tar.gz" pkg
+sum="$(sha256sum "$t/a.tar.gz" | cut -d' ' -f1)"
+node -e '
+  const [prefix, dir, sum] = process.argv.slice(1);
+  const fs = require("fs");
+  const v = require(prefix + "/node_modules/tar/package.json").version;
+  if (!/^8\./.test(v)) { console.error("tar is " + v + ", not the 8.x override"); process.exit(1); }
+  globalThis.fetch = async () => new Response(fs.readFileSync(dir + "/a.tar.gz"));
+  const { downloadAndUnpack } = require(prefix + "/node_modules/@informalsystems/quint/dist/src/download.js");
+  downloadAndUnpack("https://example.invalid/a.tar.gz", dir + "/dist", "pkg", sum).then(r => {
+    if (r.isLeft()) { console.error("downloadAndUnpack: " + r.value); process.exit(1); }
+    if (fs.readFileSync(r.value + "/marker", "utf8") !== "ok\n") { console.error("unpacked entry is wrong"); process.exit(1); }
+  }, e => { console.error(e); process.exit(1); });
+' "$prefix" "$t" "$sum"
+rm -rf "$t"
 
 mgr="$prefix/node_modules/@informalsystems/quint/dist/src/rust/binaryManager.js"
 
@@ -78,10 +113,19 @@ got=$(node -e "require('$mgr').getRustEvaluatorPath().then(p => console.log(requ
 # this quint pins is redirected: an explicit --apalache-version for another
 # keeps upstream's download.
 AV="${MINIMAL_ARG_APALACHE_VERSION:?build.ncl forwards apalache_version}"
+PIN="${MINIMAL_ARG_APALACHE_PIN:?build.ncl forwards apalache_pin}"
+[ "$PIN" = "$AV" ] || {
+  echo "build.ncl's apalache_pin ($PIN) is not the packaged apalache ($AV)." >&2
+  echo "Fix: set apalache_pin in packages/quint/build.ncl to the Apalache quint pins," >&2
+  echo "and bump packages/apalache only to that same version." >&2
+  exit 1
+}
 dist="$prefix/node_modules/@informalsystems/quint/dist/src"
 grep -qF "exports.DEFAULT_APALACHE_VERSION_TAG = '$AV';" "$dist/apalache.js" || {
   echo "quint $V pins a different Apalache than the packaged $AV:" >&2
   grep -F "DEFAULT_APALACHE_VERSION_TAG =" "$dist/apalache.js" >&2 || true
+  echo "Fix: set apalache_pin in packages/quint/build.ncl to the version above," >&2
+  echo "and bump packages/apalache to that same version." >&2
   exit 1
 }
 asig="function apalacheDistDir(version) {"

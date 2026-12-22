@@ -1,4 +1,4 @@
-Rust crates in the Penrose optimizer WebAssembly (ProofWidgets4 df72b02)
+Rust crates in the Penrose optimizer WebAssembly (ProofWidgets4 2f0f352)
 ============================================================================
 
 ProofWidgets' widget bundles penroseCanvas.js, penroseDisplay.js embed

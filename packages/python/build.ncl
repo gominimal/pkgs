@@ -1,4 +1,5 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let base = import "../base/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
@@ -21,8 +22,9 @@ let openssl = import "../openssl/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
 let xz = import "../xz/build.ncl" in
+let zstd = import "../zstd/build.ncl" in
 
-let version = "3.14.10" in
+let version = "3.14.11" in
 {
   name = "python",
   build_deps = [
@@ -41,6 +43,13 @@ let version = "3.14.10" in
     # 3.14.10's Misc/NEWS has an entry for gh-143923 (3.14.10's `_putcmd` still
     # sends the line unchecked). A straight cherry-pick (applies at fuzz 0 to
     # 3.14.10); drop it on the first 3.14.x whose changelog lists gh-143923.
+    #
+    # VEX: the pkgsec vulnerability database holds a not_affected statement for
+    # CVE-2025-15367 (product pkg:github/python/cpython, justification
+    # inline_mitigations_already_exist) that rests on this patch; see it with
+    # `pkgmgr vex list --advisory=CVE-2025-15367` (gominimal/pkgmgr-rs). VEX
+    # statements are version-blind: if this patch is dropped before an upstream
+    # release contains gh-143923, withdraw that statement in the same change.
     { file = "0003-gh-143923-poplib-reject-control-characters.patch" } | Local,
     # OpenSSL 4: the Modules/ part of python/cpython#149783 (the unmerged 3.14 backport of
     # gh-146207 / gh-148600 / gh-148292). Without it _ssl references TLSv1_method() and the
@@ -49,7 +58,7 @@ let version = "3.14.10" in
     { file = "0004-gh-148292-openssl-4-support.patch" } | Local,
     {
       url = "gs://minimal-staging-archives/Python-%{version}.tar.xz",
-      sha256 = "de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032"
+      sha256 = "700b6544c39dab58dcde2d9358e77a3408995aa1bf9fa6eb51105432fe4e6335"
     } | Source,
     base,
     make,
@@ -62,6 +71,11 @@ let version = "3.14.10" in
     util-linux,
   ],
   runtime_deps = [
+    # glibc dlopens libgcc_s.so.1 to unwind on pthread_exit and aborts without it.
+    # A dlopen is not DT_NEEDED, so missing-runtime_deps can't see it. glibc builds
+    # with python-bootstrap, so this package is outside gcc's build graph and
+    # gcc_runtime_guard rule 4 allows the edge.
+    subsetOf gcc-runtime ["libgcc"],
     bash,
     libffi,
     expat,
@@ -71,6 +85,7 @@ let version = "3.14.10" in
     bzip2, # _bz2 links libbz2
     subsetOf util-linux ["libuuid"],
     xz,
+    zstd, # _zstd (compression.zstd) NEEDs libzstd.so.1
   ],
 
   cmd = "./build.sh",
@@ -118,6 +133,42 @@ let version = "3.14.10" in
           ["/bin/python3", "script.py"],
           ["/bin/bash", "-c", "python3 script.py > output.txt"],
           ["/bin/bash", "-c", "grep -q '^Hello Python$' output.txt"],
+        ],
+      } | Test,
+
+    # build.sh strips debug info from libpython and the lib-dynload extension
+    # modules. Load the stripped modules and use them: a compress/decompress
+    # round trip each, a hash, a TLS context and a C call through ctypes.
+    stripped_extensions_work =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap, coreutils],
+        cmds = [
+          [
+            "/bin/bash",
+            "-c",
+            m%"
+              cat > poc.py <<'PYEOF'
+              import bz2, ctypes, hashlib, lzma, ssl, sys, zlib
+
+              data = b'minimal ' * 1000
+              failures = []
+              for name, mod in (('bz2', bz2), ('lzma', lzma), ('zlib', zlib)):
+                  if mod.decompress(mod.compress(data)) != data:
+                      failures.append(name + ' round trip changed the data')
+              if hashlib.sha256(b'abc').hexdigest() != 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad':
+                  failures.append('sha256(abc) is wrong')
+              ssl.create_default_context()
+              if ctypes.CDLL(None).abs(-7) != 7:
+                  failures.append('ctypes call into libc returned the wrong value')
+
+              for f in failures:
+                  print('FAIL: ' + f, file=sys.stderr)
+              sys.exit(1 if failures else 0)
+              PYEOF
+              python3 poc.py
+            "%
+          ],
         ],
       } | Test,
 

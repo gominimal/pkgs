@@ -9,14 +9,12 @@ let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
 
-let version = "3.54.1" in
+let version = "3.55.0" in
 {
   name = "sqlite",
   build_deps = [
     { file = "build.sh" } | Local,
-    # CVE-2026-119586: upstream check-in d684ccc9ec4e41d8 re-targeted at the
-    # amalgamated shell.c (provenance + adaptation in the patch header).
-    { file = "CVE-2026-119586-recover-tail.patch" } | Local,
+    { file = "fts5-cve-2026-12.patch" } | Local,
     {
       # ⚠ Nothing below derives from `version` above: the mirrored archive name
       # carries the zero-padded release number (major, then two digits per
@@ -24,8 +22,8 @@ let version = "3.54.1" in
       # sha256 is its own copy. A bump must change all three together — this
       # line was left on 3500400 while version+sha256 moved to 3.53.3, so every
       # build failed HashMismatch until the 3.53.3 archive was mirrored.
-      url = "gs://minimal-staging-archives/sqlite-autoconf-3540100.tar.gz",
-      sha256 = "926ef8d3eab93fbf6e06011901273eec076b25594a4e1cdadd50c987f4f6d64e"
+      url = "gs://minimal-staging-archives/sqlite-autoconf-3550000.tar.gz",
+      sha256 = "1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8"
     } | Source,
     base-bootstrap,
     make,
@@ -59,6 +57,57 @@ let version = "3.54.1" in
 
   tests = {
     smoketest = standaloneTest "/usr/bin/sqlite3 --version",
+
+    # fts5-cve-2026-12.patch, from upstream's own regression tests for each
+    # fix (fts5aux.test 19.*, fts5misc.test 34.0-34.2):
+    # - CVE-2026-154741 / CVE-2026-152923: the hidden column named after an
+    #   fts5 table now reads as NULL (it was the cursor's integer id, which
+    #   any auxiliary function accepted, even for another statement's
+    #   cursor), and an integer is refused where a cursor is expected.
+    # - CVE-2026-154739: with pgsz=65536 a leaf page could hold 65536 bytes or
+    #   more, overflowing its 16-bit size field; the row must read back and
+    #   the index must pass integrity-check.
+    fts5-backports =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap],
+        cmds = [
+          [
+            "/usr/bin/bash",
+            "-c",
+            m%"
+              set -u
+              fail() { echo "FAIL: $*" >&2; exit 1; }
+
+              out=$(/usr/bin/sqlite3 :memory: "
+                CREATE VIRTUAL TABLE t1 USING fts5(x);
+                INSERT INTO t1 VALUES(1), (2), (3);
+                SELECT t1, typeof(t1) FROM t1('1');") || fail "fts5 query failed: $out"
+              [ "$out" = "|null" ] || fail "column t1 reads '$out', expected '|null'"
+
+              if err=$(/usr/bin/sqlite3 :memory: "
+                CREATE VIRTUAL TABLE t1 USING fts5(x);
+                INSERT INTO t1 VALUES(1), (2), (3);
+                SELECT highlight(x, 0, '[', ']') FROM t1;" 2>&1); then
+                fail "highlight() accepted an integer as a cursor: $err"
+              fi
+              case $err in
+                *"no such cursor"*) ;;
+                *) fail "highlight() on an integer: expected 'no such cursor', got: $err" ;;
+              esac
+
+              out=$(/usr/bin/sqlite3 :memory: "
+                CREATE VIRTUAL TABLE ft USING fts5(body);
+                INSERT INTO ft(ft, rank) VALUES('pgsz', 65536);
+                INSERT INTO ft(rowid, body) VALUES(1, replace(hex(zeroblob(200000)), '00', 'a '));
+                SELECT rowid FROM ft('a');
+                INSERT INTO ft(ft) VALUES('integrity-check');" 2>&1) || fail "pgsz=65536: $out"
+              [ "$out" = 1 ] || fail "pgsz=65536: expected rowid 1, got: $out"
+              echo "fts5-backports: ok"
+            "%
+          ],
+        ],
+      } | Test,
 
     # CVE-2026-119586: .recover copied sqlite_schema.sql verbatim, so a
     # schema entry holding a valid CREATE followed by dot-command lines put

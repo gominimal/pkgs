@@ -4,14 +4,14 @@ let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let go = import "../go/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
-let version = "2.74.1" in
+let version = "2.75.0" in
 {
   name = "chezmoi",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/twpayne/chezmoi/v%{version}.tar.gz",
-      sha256 = "818984475f981bb79d516f144386d0f4aeb03f035bca3c6d6287da2bdae61829",
+      sha256 = "1b38eb49c570f76bc9dee2acacac0bffa054d8adeb7939215bae018b8e918722",
       extract = true,
       strip_prefix = "chezmoi-%{version}",
     } | Source,

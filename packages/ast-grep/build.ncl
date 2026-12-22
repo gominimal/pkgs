@@ -3,10 +3,10 @@ let base = import "../base/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "0.51.2" in
+let version = "0.51.4" in
 {
   name = "ast-grep",
 
@@ -14,7 +14,7 @@ let version = "0.51.2" in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/ast-grep/ast-grep/archive/refs/tags/%{version}.tar.gz",
-      sha256 = "757f89f99b2559af7314b460c8397fda0221ad6b958cf6439358b83ef0364ada",
+      sha256 = "b6a87a22016482fdb4e5850c06235c48bb30d16c21ff13947b867a800820396d",
       extract = true,
       strip_prefix = "ast-grep-%{version}",
     } | Source,
@@ -25,7 +25,7 @@ let version = "0.51.2" in
 
   runtime_deps = [
     glibc,
-    subsetOf gcc ["libgcc"],
+    subsetOf gcc-runtime ["libgcc"],
   ],
 
   cmd = "./build.sh",

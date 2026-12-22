@@ -7,15 +7,17 @@ let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let make = import "../make/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
-let version = "0.17.6" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
+let pkgconf = import "../pkgconf/build.ncl" in
+let zstd = import "../zstd/build.ncl" in
+let version = "0.17.8" in
 {
   name = "ruff",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/astral-sh/ruff/%{version}.tar.gz",
-      sha256 = "2c7f6831696e0c8653829d8a6ceb02b97ec2d00673385a7931c52471a5fe30a0",
+      sha256 = "53c5da87b7e8741be2d75889d4ad9481518e2877194fec9454d6f50446fe6965",
       extract = true,
       strip_prefix = "ruff-%{version}",
     } | Source,
@@ -23,6 +25,10 @@ let version = "0.17.6" in
     rust,
     toolchain,
     make,
+    # zstd-sys links pkgs' libzstd through pkg-config instead of its
+    # vendored copy (see build.sh).
+    pkgconf,
+    zstd,
   ],
   needs =
     {
@@ -33,7 +39,8 @@ let version = "0.17.6" in
   outputs = {
     ruff = { glob = "usr/bin/ruff" } | OutputBin,
   },
-  runtime_deps = [glibc, subsetOf gcc ["libgcc"]],
+  # ruff NEEDs libzstd.so.1 (build.sh checks it).
+  runtime_deps = [glibc, subsetOf gcc-runtime ["libgcc"], subsetOf zstd ["libzstd"]],
   attrs =
     {
       upstream_version = version,

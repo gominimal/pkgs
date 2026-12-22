@@ -7,17 +7,17 @@ let ninja = import "../ninja/build.ncl" in
 
 let abseil-cpp = import "../abseil-cpp/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
 
-let version = "36.2" in
+let version = "37.1" in
 {
   name = "protobuf",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/protocolbuffers/protobuf/releases/download/v%{version}/protobuf-%{version}.tar.gz",
-      sha256 = "3d9642a662d10e68ebae5e53f14dcce5105684212d5078f8e0d47d1ab3ae6b64",
+      sha256 = "860ce50b453364b758cec7edd13d9adbb999e00eca5a535bc5bbe5c0d2e7cb61",
       extract = true,
       strip_prefix = "protobuf-%{version}",
     } | Source,
@@ -30,7 +30,7 @@ let version = "36.2" in
   runtime_deps = [
     glibc,
     abseil-cpp,
-    subsetOf gcc ["libgcc", "libstdcpp"],
+    subsetOf gcc-runtime ["libgcc", "libstdcpp"],
     zlib,
   ],
 

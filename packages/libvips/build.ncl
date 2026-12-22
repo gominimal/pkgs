@@ -13,16 +13,16 @@ let libwebp = import "../libwebp/build.ncl" in
 let lcms2 = import "../lcms2/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 
-let version = "8.18.7" in
+let version = "8.19.0" in
 {
   name = "libvips",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/libvips/libvips/releases/download/v%{version}/vips-%{version}.tar.xz",
-      sha256 = "5baaead3b0bb20ffdb9e9ff09aa9fda08620923df77b63b436654cb5e0b3bf94",
+      sha256 = "a2eb91459bd12bbe25c5a76e186efb410f56291bec4b8939a40f80228c153464",
       extract = true,
       strip_prefix = "vips-%{version}",
     } | Source,
@@ -41,7 +41,7 @@ let version = "8.18.7" in
     lcms2,
     zlib,
     glibc,
-    subsetOf gcc ["libgcc", "libstdcpp"],
+    subsetOf gcc-runtime ["libgcc", "libstdcpp"],
   ],
 
   cmd = "./build.sh",

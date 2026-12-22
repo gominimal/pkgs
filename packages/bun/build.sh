@@ -15,15 +15,12 @@ chmod +x "bun-linux-${BUN_ARCH}/bun"
 export PATH="$(pwd)/bun-linux-${BUN_ARCH}:$PATH"
 bun --version
 
-# Set compilers to use LLVM/Clang: LLVM 23 from the prefixed llvm-23. bun 1.4.x's
+# Set compilers to use LLVM/Clang: LLVM 23, the default llvm (/usr/bin). bun 1.4.x's
 # configure rejects any clang / ld.lld outside the pinned release series (23.1.x:
-# scripts/build/ci-images/spec.ts pins.llvm, tools.ts LLVM_VERSION_RANGE). Put the
-# prefix first so the bare `clang` used for CC / the cargo linker is the same LLVM 23
-# configure resolves.
-export PATH="/usr/lib/llvm-23/bin:$PATH"
+# scripts/build/ci-images/spec.ts pins.llvm, tools.ts LLVM_VERSION_RANGE).
 case "$(clang --version)" in
   *"clang version 23.1."*) ;;
-  *) echo "ERROR: bun 1.4.x needs clang 23.1.x first on PATH (llvm-23); got: $(clang --version | head -1)" >&2; exit 1 ;;
+  *) echo "ERROR: bun 1.4.x needs clang 23.1.x on PATH (the default llvm); got: $(clang --version | head -1)" >&2; exit 1 ;;
 esac
 sed -n '/^  llvm: {$/,/^  },$/p' scripts/build/ci-images/spec.ts | grep -qE '^    version: "23\.1\.[0-9]+",$' || { echo "ERROR: bun's pinned LLVM (scripts/build/ci-images/spec.ts pins.llvm) is no longer 23.1.x; move bun to the matching llvm line" >&2; exit 1; }
 # bun's link reads LLVM bitcode from clang and rustc, and configure refuses a rustc
@@ -171,8 +168,15 @@ grep -q 'if (!minimal_upstream_ca_store() || !bundled.count(' packages/bun-usock
 
 # Initialize a git repo so nested dep version generation works
 # (it runs "git rev-parse HEAD" to get version strings for bundled packages)
+# The commit's hash is also bun's revision, embedded in the binary ("bun
+# --revision", e.g. "1.4.5-canary.1 (1102c2b41)"). The author, message and
+# (empty) tree are fixed, so pin both dates as well; otherwise the hash, and
+# with it the binary, changed on every build. "@<epoch> +0000" is git's raw
+# date format, which also accepts the sandbox's SOURCE_DATE_EPOCH of 0.
 git init -q
-git -c user.email=build@local -c user.name=build commit -q -m "v${MINIMAL_ARG_VERSION}" --allow-empty
+GIT_AUTHOR_DATE="@${SOURCE_DATE_EPOCH:-0} +0000" GIT_COMMITTER_DATE="@${SOURCE_DATE_EPOCH:-0} +0000" \
+  git -c user.email=build@local -c user.name=build commit -q -m "v${MINIMAL_ARG_VERSION}" --allow-empty
+[ "$(git log -1 --format='%at %ct')" = "${SOURCE_DATE_EPOCH:-0} ${SOURCE_DATE_EPOCH:-0}" ] || { echo "ERROR: bun's revision commit does not carry the fixed date" >&2; exit 1; }
 
 # Build via bun's own build orchestration (handles bun install, codegen, cmake
 # deps, the Rust crates, linking, and strip). Outputs the stripped binary at build/release/bun.
@@ -274,4 +278,7 @@ head -1 "$OUTPUT_DIR/usr/share/zsh/site-functions/_bun" | grep -qx '#compdef bun
 # `complete -c $bat`), so embedding the name fails on them. Pair it with a
 # negative check that this is not another shell's script.
 grep -q 'complete -c' "$OUTPUT_DIR/usr/share/fish/vendor_completions.d/bun.fish"
-! grep -qi 'bash completion' "$OUTPUT_DIR/usr/share/fish/vendor_completions.d/bun.fish"
+if grep -qi 'bash completion' "$OUTPUT_DIR/usr/share/fish/vendor_completions.d/bun.fish"; then
+  echo "ERROR: bun.fish is a bash completion script, not fish" >&2
+  exit 1
+fi

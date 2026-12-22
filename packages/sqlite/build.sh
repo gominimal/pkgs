@@ -4,15 +4,12 @@ set -e
 # Both names must match the archive in build.ncl. The 3.53.3 bump updated the
 # `cd` but not the `tar`, so this extracted 3.50.4 and then changed into a
 # directory that did not exist.
-tar -xof sqlite-autoconf-3540100.tar.gz
-cd sqlite-autoconf-3540100
+tar -xof sqlite-autoconf-3550000.tar.gz
+cd sqlite-autoconf-3550000
 
-# CVE-2026-119586 (.recover smuggles dot-commands from sqlite_schema.sql into
-# its output). Upstream check-in d684ccc9ec4e41d8, re-targeted at the
-# amalgamated shell.c; see the patch header. Drop it at the first release
-# after 3.54.1 that contains that check-in. --fuzz=0: a hunk that only
-# applies loosely means the tarball changed and the patch needs rereading.
-patch -p1 --fuzz=0 < ../CVE-2026-119586-recover-tail.patch
+# FTS5 fixes from sqlite trunk past 3.55.0 (CVE-2026-152923, -154739, -154740,
+# -154741, -154742), rewritten against the amalgamation; see the patch header.
+patch -Np1 -F0 -i ../fts5-cve-2026-12.patch
 
 case $(uname -m) in
   x86_64)  MARCH="-march=x86-64-v3" ;;
@@ -28,8 +25,17 @@ export ARFLAGS=Drc
             --enable-fts4          \
             --enable-fts5          \
             --enable-rtree         \
-            --enable-session
+            --enable-session       \
+            --soname=legacy
 
 make -j$(nproc)
 
 make DESTDIR="$OUTPUT_DIR" install
+
+# sqlite's autosetup configure (3.48+) sets NO SONAME unless --soname is given
+# (autosetup/sqlite-config.tcl, sqlite-handle-soname). Without one, a consumer
+# that links libsqlite3.so by path records that path as DT_NEEDED: Qt 6's
+# sqlite plugin NEEDed "/usr/lib/libsqlite3.so". "legacy" is the historical
+# libsqlite3.so.0 every distro ships; make install already creates that link.
+readelf -d "$OUTPUT_DIR"/usr/lib/libsqlite3.so."$(cat VERSION)" | grep -q 'SONAME.*\[libsqlite3\.so\.0\]' \
+  || { echo "ERROR: libsqlite3 has no SONAME libsqlite3.so.0" >&2; exit 1; }

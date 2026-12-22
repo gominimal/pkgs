@@ -1,61 +1,28 @@
-let { standaloneTest, Attrs, BuildSpec, Local, Needs, OutputBin, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
-let bun = import "../bun/build.ncl" in
-let git = import "../git/build.ncl" in
-let glibc = import "../glibc/build.ncl" in
-let ripgrep = import "../ripgrep/build.ncl" in
+let { BuildSpec, Test, .. } = import "minimal.ncl" in
+let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
+let opencode-cli = import "../opencode-cli/build.ncl" in
+let opencode-cli-minimal-plugin = import "../opencode-cli-minimal-plugin/build.ncl" in
 
-let version = "2.3.0" in
+# A metapackage that names the opencode agent bundle. It builds nothing and
+# owns no files.
 {
   name = "opencode",
-  build_deps = [
-    { file = "build.sh" } | Local,
-    {
-      url = "https://github.com/anomalyco/opencode/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "48b0ab7c4732d693c59e0ad7d73656a2965b2def78cef3c6319e444b7e6c0300",
-    } | Source,
-    base,
-    bun,
-  ],
-
+  build_deps = [],
   runtime_deps = [
-    glibc,
-    git,
-    ripgrep,
+    opencode-cli,
+    opencode-cli-minimal-plugin,
   ],
-
-  needs =
-    {
-      dns = {},
-      internet = {},
-    } | Needs,
-
-  cmd = "./build.sh",
-  build_args = {
-    include version,
-  },
-
-  outputs = {
-    opencode = { glob = "usr/bin/opencode" } | OutputBin,
-  },
-
-  attrs =
-    {
-      upstream_version = version,
-      license_spdx = "MIT",
-      build_cost_multiple = 3,
-      source_provenance = {
-        category = 'GithubRepo,
-        owner = "anomalyco",
-        repo = "opencode",
-      },
-      env_dir_mappings = [
-        { read_only = false, path = "~/.local/share/opencode", class = 'State },
-        { read_only = false, path = "~/.config/opencode", class = 'State },
-      ],
-    } | Attrs,
+  cmd = "",
+  outputs = {},
 
   tests = {
-    smoketest = standaloneTest "/bin/opencode --version",
+    both_halves_present =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap],
+        cmds = [
+          ["/bin/bash", "-c", "set -e; test -x /usr/bin/opencode; test -f /etc/opencode/plugins/minimal-sandbox.ts"],
+        ],
+      } | Test,
   },
 } | BuildSpec

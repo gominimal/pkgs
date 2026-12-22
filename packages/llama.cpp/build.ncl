@@ -11,9 +11,16 @@ let grep = import "../grep/build.ncl" in
 let curl = import "../curl/build.ncl" in
 let hwdata = import "../hwdata/build.ncl" in
 let pciutils = import "../pciutils/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 
-let version = "b12640" in
+# `version` keys the source tarball (GitHub's archive of the tag: `v1.0.1` for a
+# stable release, so `version = "1.0.1"`). `build_num` is the b#### build the
+# release was cut from (its nightly-tag.txt): the web UI bundle is published only
+# under it, and it is the package's upstream_version, because llama.cpp's
+# advisories are written in builds. For a build with no stable release name, the
+# two are the same. pkgmgr moves both.
+let version = "1.2.0" in
+let build_num = "b13368" in
 {
   name = "llama.cpp",
   build_deps = [
@@ -31,18 +38,18 @@ let version = "b12640" in
     { file = "ui-THIRD-PARTY-NOTICES" } | Local,
     {
       url = "gs://minimal-staging-archives/ggml-org/llama.cpp/%{version}.tar.gz",
-      sha256 = "129123cf0af8efe4529fe7ab04bacbb6af548693d77039fa5205b54ae5601a9f",
+      sha256 = "37b7738ab4410424bc0534720c39b9cfd0157f2ee99f971b2428f512c386f895",
       extract = true,
       strip_prefix = "llama.cpp-%{version}",
     } | Source,
     {
       # llama-server's web UI for this build number, mirrored from
-      # https://huggingface.co/buckets/ggml-org/llama-ui/resolve/%{version}/dist.tar.gz
+      # https://huggingface.co/buckets/ggml-org/llama-ui/resolve/%{build_num}/dist.tar.gz
       # (sha256 matches upstream's dist.tar.gz.sha256). build.sh unpacks it into
       # ui/apps/chat/dist so the build doesn't fetch the moving `latest` UI.
-      # Bump with `version`.
-      url = "gs://minimal-staging-archives/ggml-org/llama-ui/%{version}-dist.tar.gz",
-      sha256 = "44143c391d9d2b7500573ac6543a03531b85f7b4560d87022a12509577270d8c",
+      # Bump with `build_num`.
+      url = "gs://minimal-staging-archives/ggml-org/llama-ui/%{build_num}-dist.tar.gz",
+      sha256 = "6362dd4391467b2fa53f2bfa4a4784cf248aab5c0f3c4a5240d76bcf4c25873e",
       extract = false,
     } | Source,
     base,
@@ -56,11 +63,12 @@ let version = "b12640" in
     curl,
     hwdata,
     pciutils,
-    subsetOf gcc ["libgcc", "libstdcpp", "libgomp"],
+    subsetOf gcc-runtime ["libgcc", "libstdcpp", "libgomp"],
   ],
   cmd = "./build.sh",
   build_args = {
     include version,
+    include build_num,
   },
   outputs = {
     llama-server = { glob = "usr/bin/llama-server" } | OutputBin,
@@ -76,7 +84,7 @@ let version = "b12640" in
 
   attrs =
     {
-      upstream_version = version,
+      upstream_version = build_num,
       # llama.cpp itself is MIT. What ships also carries:
       # - vendor/ C++: cpp-httplib, nlohmann/json (MIT); miniaudio, stb,
       #   sheredom/subprocess.h (public domain or Unlicense).
@@ -192,7 +200,7 @@ let version = "b12640" in
         class = 'Standalone,
         test_deps = [bash-bootstrap, grep],
         cmds = [
-          ["/bin/bash", "-c", "grep -qx 'llama-ui version: %{version}' /usr/share/licenses/llama.cpp/ui-THIRD-PARTY-NOTICES"],
+          ["/bin/bash", "-c", "grep -qx 'llama-ui version: %{build_num}' /usr/share/licenses/llama.cpp/ui-THIRD-PARTY-NOTICES"],
           ["/bin/bash", "-c", "grep -qx 'svelte@[0-9.]*' /usr/share/licenses/llama.cpp/ui-THIRD-PARTY-NOTICES && grep -qx 'dompurify@[0-9.]*' /usr/share/licenses/llama.cpp/ui-THIRD-PARTY-NOTICES"],
           ["/bin/bash", "-c", "grep -A4 -x 'pdfjs-dist@[0-9.]*' /usr/share/licenses/llama.cpp/ui-THIRD-PARTY-NOTICES | grep -qx 'License: Apache-2.0'"],
           ["/bin/bash", "-c", "grep -A4 -x 'pdfjs-dist@[0-9.]*' /usr/share/licenses/llama.cpp/ui-THIRD-PARTY-NOTICES | grep -qx 'NOTICE: none in the package'"],

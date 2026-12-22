@@ -6,7 +6,7 @@ let toolchain = import "../toolchain/build.ncl" in
 let bzip2 = import "../bzip2/build.ncl" in
 let curl = import "../curl/build.ncl" in
 let expat = import "../expat/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let libuv = import "../libuv/build.ncl" in
 let openssl = import "../openssl/build.ncl" in
@@ -14,13 +14,13 @@ let xz = import "../xz/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
 let zstd = import "../zstd/build.ncl" in
 
-let version = "4.5.0" in
+let version = "4.5.2" in
 {
   name = "cmake",
   build_deps = [
     {
       url = "gs://minimal-staging-archives/Kitware/CMake/v%{version}.tar.gz",
-      sha256 = "707cd2876cc7cc7e3392a61b1c3b1e3da81472a988a11970272173ea9a896c09",
+      sha256 = "a507fbbcf88599f96e6f3469abde560e4c5790219ac45fb697fe4be8cf6bb87e",
       extract = true,
       strip_prefix = "CMake-%{version}",
     } | Source,
@@ -34,7 +34,7 @@ let version = "4.5.0" in
     curl,
     expat,
     glibc,
-    subsetOf gcc ["libgcc", "libstdcpp"],
+    subsetOf gcc-runtime ["libgcc", "libstdcpp"],
     libuv,
     openssl,
     xz,

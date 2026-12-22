@@ -1,4 +1,5 @@
-let { Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
+let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let base = import "../base/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
@@ -18,14 +19,14 @@ let bash = import "../bash/build.ncl" in # guild, guile-config, guile-snarf and 
 # GNU Guile, built from its C sources: build.sh deletes the tarball's prebuilt .go bytecode, so every
 # compiled module comes from the C interpreter bootstrapping the compiler. The one pre-generated input
 # kept is module/ice-9/psyntax-pp.scm, the macro expander expanded by itself (Scheme source).
-let version = "3.0.11" in
+let version = "3.0.12" in
 {
   name = "guile",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/guile-%{version}.tar.xz",
-      sha256 = "818c79d236657a7fa96fb364137cc7b41b3bdee0d65c6174ca03769559579460",
+      sha256 = "3054cf7d383eb94c3e197e0cfb1389c3da07d2259a918a4166eb257badba5359",
       # untarred by build.sh: prebuilt/<triple>/Makefile.in are hard links, which extraction drops
       extract = false,
     } | Source,
@@ -42,6 +43,9 @@ let version = "3.0.11" in
     readline,
   ],
   runtime_deps = [
+    # glibc dlopens libgcc_s.so.1 to unwind on pthread_exit and aborts without it.
+    # A dlopen is not DT_NEEDED, so missing-runtime_deps can't see it.
+    subsetOf gcc-runtime ["libgcc"],
     glibc,
     bdwgc,
     gmp,

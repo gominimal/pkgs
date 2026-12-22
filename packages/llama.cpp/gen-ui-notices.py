@@ -11,13 +11,14 @@ The build does NOT run this script. Rerun it on every llama.cpp bump: build.sh
 fails closed when the header's UI version, lock sha256 or dist sha256 no longer
 match what is being built.
 
-Usage (from the pkgs repo root; V is the `version` in build.ncl, e.g. b12640):
+Usage (from the pkgs repo root; V is the `version` in build.ncl, e.g. 1.0.1 or
+b12640, and B its `build_num`, e.g. b12700 or b12640):
 
     W=$(mktemp -d)
     gcloud storage cat --project=minimal-pkgsec \
       gs://minimal-staging-archives/ggml-org/llama.cpp/$V.tar.gz > $W/src.tar.gz
     gcloud storage cat --project=minimal-pkgsec \
-      gs://minimal-staging-archives/ggml-org/llama-ui/$V-dist.tar.gz > $W/dist.tar.gz
+      gs://minimal-staging-archives/ggml-org/llama-ui/$B-dist.tar.gz > $W/dist.tar.gz
     python3 -I packages/llama.cpp/gen-ui-notices.py \
       --src $W/src.tar.gz --dist $W/dist.tar.gz --cache $W/npm \
       --out packages/llama.cpp/ui-THIRD-PARTY-NOTICES
@@ -30,9 +31,12 @@ only its top-level LICENSE*/LICENCE*/COPYING*/NOTICE* files and package.json
 are read.
 
 Where the UI lives. Between b12359 and b12640 it moved to ui/: the app (Llama
-Chat) in ui/apps/chat, and two libraries it compiles from source rather than
-installing, Llama UI (ui/lib/ui, its src/lib) and Llama Voice (ui/lib/voice,
-its src). The app's vite config resolves every bare import of those library
+Chat) in ui/apps/chat, and the ui/lib/* libraries it compiles from source
+rather than installing (Llama UI's src/lib, and the src of the others: voice,
+harness, huggingface, mcp). Each such library goes in both SRC_TREES and WORKSPACE
+below, or in NOT_BUNDLED with the reason it is not compiled in; load_src dies
+on a ui/lib/<name>/ in neither, on a package name WORKSPACE lacks, and on a
+bundled source that imports a NOT_BUNDLED package. The app's vite config resolves every bare import of those library
 sources from the APP's node_modules (ui/apps/chat/scripts/llama-ui.js), so
 ui/apps/chat/package-lock.json is the one lock that says what is bundled; the
 libraries' own locks are for their standalone dev builds and are not read.
@@ -41,10 +45,10 @@ Before that the app was tools/ui; this script handles only the ui/ layout.
 Which packages count as bundled. The app lists every dependency, runtime or
 not, under devDependencies (the SvelteKit convention: the app is bundled, never
 installed), so the lock's `dev` flag says nothing. Instead the roots are the
-bare specifiers that the app's src, Llama UI's src/lib and Llama Voice's src
+bare specifiers that the app's src and each ui/lib/* library's src
 import for their value (`import type`, *.d.ts, tests and stories are skipped;
-CSS @import/@plugin/@use count; the workspace's own @ggml-org/llama-ui and
-@ggml-org/llama-voice, which vite aliases to those sources, are not packages),
+CSS @import/@plugin/@use count; the workspace's own @ggml-org/llama-*
+libraries, which vite aliases to those sources, are not packages),
 plus the workbox modules the dist's service worker reports
 (`workbox:<module>:`), if it is a workbox one.
 From the roots the closure follows dependencies, optionalDependencies and
@@ -142,10 +146,33 @@ IMPORT_RE = re.compile(
 WORKBOX_RE = re.compile(rb"workbox:([a-z-]+):")
 # Paths under ui/ in the llama.cpp source.
 APP = "apps/chat/"
-SRC_TREES = (APP + "src/", "lib/ui/src/lib/", "lib/voice/src/")
+# Every ui/lib/* library the app compiles from source goes in both SRC_TREES
+# (its sources are scanned for imports) and WORKSPACE (its package name is not
+# an npm dependency).
+SRC_TREES = (
+    APP + "src/",
+    "lib/ui/src/lib/",
+    "lib/voice/src/",
+    "lib/harness/src/",
+    "lib/huggingface/src/",
+    "lib/mcp/src/",
+)
+# ui/lib/* libraries that are not compiled into the app, each with the reason.
+# load_src dies on any other ui/lib/<name>/ missing from SRC_TREES, and on a
+# bundled source that imports one of these packages after all.
+NOT_BUNDLED = {
+    # Playwright scripts that record demo videos for pull requests and docs;
+    # imported only by ui/apps/chat/demo/, which is outside the app's src.
+    "demo": "@ggml-org/llama-demo",
+}
 VENDORS = APP + "src/lib/vendors/"
-# The workspace's own libraries, compiled from SRC_TREES (vite aliases).
-WORKSPACE = {"@ggml-org/llama-ui", "@ggml-org/llama-voice"}
+WORKSPACE = {
+    "@ggml-org/llama-ui",
+    "@ggml-org/llama-voice",
+    "@ggml-org/llama-harness",
+    "@ggml-org/llama-huggingface",
+    "@ggml-org/llama-mcp",
+}
 # Bare-specifier aliases in ui/apps/chat/vite.config.ts, to the package they name.
 ALIASES = {"katex-fonts": "katex"}
 SEP = "=" * 79
@@ -170,15 +197,18 @@ def read_pins():
     m = re.search(r'let version = "([^"]+)"', ncl)
     if not m:
         die("no `let version` in build.ncl")
+    b = re.search(r'let build_num = "([^"]+)"', ncl)
+    if not b:
+        die("no `let build_num` in build.ncl")
     pins = {}
     for key, marker in (("src", "ggml-org/llama.cpp/%{version}.tar.gz"),
-                        ("dist", "ggml-org/llama-ui/%{version}-dist.tar.gz")):
+                        ("dist", "ggml-org/llama-ui/%{build_num}-dist.tar.gz")):
         i = ncl.find(marker)
         h = re.search(r'sha256 = "([0-9a-f]{64})"', ncl[i:]) if i >= 0 else None
         if not h:
             die("no sha256 pin after " + marker + " in build.ncl")
         pins[key] = h.group(1)
-    return m.group(1), pins
+    return m.group(1), b.group(1), pins
 
 
 def package_name(spec):
@@ -213,11 +243,17 @@ def load_src(path, version):
     lock = pkg = None
     src, vendors = {}, {}
     seen_trees = set()
+    libs = {}  # ui/lib/<name>/ -> its package.json name (None until read)
     with tarfile.open(path, "r:gz") as tf:
         for m in tf:
             if not m.isfile() or not m.name.startswith(prefix):
                 continue
             rel = m.name[len(prefix):]
+            parts = rel.split("/")
+            if parts[0] == "lib" and len(parts) > 2:
+                libs.setdefault(parts[1], None)
+                if len(parts) == 3 and parts[2] == "package.json":
+                    libs[parts[1]] = json.loads(tf.extractfile(m).read()).get("name")
             if rel == APP + "package-lock.json":
                 lock = tf.extractfile(m).read()
             elif rel == APP + "package.json":
@@ -238,6 +274,19 @@ def load_src(path, version):
     for tree in SRC_TREES:
         if tree not in seen_trees:
             die("ui/%s is missing from the source tarball: has the UI layout changed?" % tree)
+    for name, pkg_name in sorted(libs.items()):
+        if name in NOT_BUNDLED:
+            if pkg_name != NOT_BUNDLED[name]:
+                die("ui/lib/%s/package.json names %r, NOT_BUNDLED says %r" % (name, pkg_name, NOT_BUNDLED[name]))
+            continue
+        if not any(t.startswith("lib/%s/" % name) for t in SRC_TREES):
+            die("ui/lib/%s/ is not in SRC_TREES: add its source tree there and its package name to WORKSPACE, or list it in NOT_BUNDLED with the reason" % name)
+        if pkg_name not in WORKSPACE:
+            die("ui/lib/%s/package.json names %r, which is not in WORKSPACE" % (name, pkg_name))
+    for rel, data in sorted(src.items()):
+        for pkg_name in NOT_BUNDLED.values():
+            if pkg_name.encode() in data:
+                die("ui/%s refers to %s, which NOT_BUNDLED says the app does not compile in" % (rel, pkg_name))
     return lock, json.loads(pkg), src, vendors
 
 
@@ -384,7 +433,7 @@ def main():
     ap.add_argument("--out", required=True, help="notices file to write")
     a = ap.parse_args()
 
-    version, pins = read_pins()
+    version, build, pins = read_pins()
     src_bytes, dist_bytes = open(a.src, "rb").read(), open(a.dist, "rb").read()
     for key, data in (("src", src_bytes), ("dist", dist_bytes)):
         if sha256(data) != pins[key]:
@@ -392,8 +441,8 @@ def main():
 
     lock_bytes, ui_pkg, src_files, vendors = load_src(a.src, version)
     dist_version, workbox, dist_fonts = load_dist(a.dist)
-    if dist_version != version:
-        die("dist build.json version %r != build.ncl version %r" % (dist_version, version))
+    if dist_version != build:
+        die("dist build.json version %r != build.ncl build_num %r" % (dist_version, build))
     lock = json.loads(lock_bytes)
 
     roots = scan_roots(src_files) | workbox
@@ -486,7 +535,7 @@ def main():
     w = out.append
     w("Third-party notices for llama-server's embedded web UI (llama-ui)")
     w("")
-    w("llama-ui version: %s" % version)
+    w("llama-ui version: %s" % build)
     w("llama-ui dist sha256: %s" % pins["dist"])
     w("package-lock sha256: %s" % sha256(lock_bytes))
     w("llama.cpp source sha256: %s" % pins["src"])

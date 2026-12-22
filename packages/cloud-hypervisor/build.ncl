@@ -1,13 +1,13 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, Source, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
 let patch = import "../patch/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let openssl = import "../openssl/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let version = "54.1" in
+let version = "55.0" in
 {
   name = "cloud-hypervisor",
 
@@ -19,7 +19,7 @@ let version = "54.1" in
     { file = "security-floors-lock.patch" } | Local,
     {
       url = "https://github.com/cloud-hypervisor/cloud-hypervisor/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "766e91fc0f6be59bb52b241fd0e500351f9769e0b1655353b20306728afb24a6",
+      sha256 = "8fa9d34b127c3cad84732a2d13c9117a6abdf4f7bdc9bd7a800efd9a418d6a22",
       extract = true,
       strip_prefix = "cloud-hypervisor-%{version}",
     } | Source,
@@ -39,7 +39,7 @@ let version = "54.1" in
   runtime_deps = [
     glibc,
     openssl,
-    subsetOf gcc ["libgcc"],
+    subsetOf gcc-runtime ["libgcc"],
   ],
 
   cmd = "./build.sh",

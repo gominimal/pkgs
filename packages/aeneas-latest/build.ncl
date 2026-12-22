@@ -7,15 +7,15 @@ let make = import "../make/build.ncl" in
 let jq = import "../jq/build.ncl" in
 let cadical = import "../cadical/build.ncl" in
 
-# The date of the AeneasVerif/aeneas main commit this tracks (ab34bd28).
-let version = "20261030" in
-let aeneas_sha = "ab34bd28458a08c150b7cbf1873e59af74588138" in
+# The date of the AeneasVerif/aeneas main commit this tracks (b434e6e8).
+let version = "20261127" in
+let aeneas_sha = "b434e6e83413c88a359dd15a2068885ccc4744c2" in
 {
   name = "aeneas-latest",
   # The Lean side of aeneas — the `Aeneas` Lean library that every model
   # `aeneas -backend lean` emits `import`s — built for the lean we ship,
   # against the `mathlib` package. Upstream targets the same Lean we ship
-  # (lean-toolchain = leanprover/lean4:v4.35.0, Mathlib v4.35.0), so it
+  # (lean-toolchain = leanprover/lean4:v4.36.0, Mathlib v4.36.0), so it
   # builds unpatched.
   #
   # `lean`, `mathlib-oleans`, `mathlib` and this package move TOGETHER: a
@@ -46,8 +46,8 @@ let aeneas_sha = "ab34bd28458a08c150b7cbf1873e59af74588138" in
     # differs from the tarball's.
     { file = "lake-manifest.json" } | Local,
     {
-      url = "gs://minimal-staging-archives/aeneas-latest/aeneas-ab34bd2.tar.gz",
-      sha256 = "cbdf6ca6efc17a994172de6f2c284b3c86807601996da417a345a7791742061b",
+      url = "gs://minimal-staging-archives/aeneas-latest/aeneas-b434e6e.tar.gz",
+      sha256 = "2776b00c1ac864e7365daced22dc64f621a1db8efa4437ac6e5f9f9f082a8acd",
       extract = true,
     } | Source,
     base,

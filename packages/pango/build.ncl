@@ -14,14 +14,14 @@ let freetype = import "../freetype/build.ncl" in
 let cairo = import "../cairo/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "1.58.2" in
+let version = "1.58.3" in
 {
   name = "pango",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/pango-%{version}.tar.xz",
-      sha256 = "342385b6ca3b7c73455d7c80a13b7dbe4489e00bc3bd4c5bd6ed4dce421e374a",
+      sha256 = "bab2411e28bfa926997be9846761ca67f6eb333f57d3bd6ef27fc576f9a38aac",
       extract = true,
       strip_prefix = "pango-%{version}",
     } | Source,

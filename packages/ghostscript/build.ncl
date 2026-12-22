@@ -10,19 +10,19 @@ let libpng = import "../libpng/build.ncl" in
 let libjpeg-turbo = import "../libjpeg-turbo/build.ncl" in
 let openjpeg = import "../openjpeg/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let bzip2 = import "../bzip2/build.ncl" in
 # In place of ghostscript's bundled zlib (build.sh deletes the copy).
 let zlib = import "../zlib/build.ncl" in
 
-let version = "10.08.0" in
+let version = "10.08.1" in
 {
   name = "ghostscript",
   build_deps = [
     { file = "build.sh" } | Local,
     {
-      url = "https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10080/ghostscript-%{version}.tar.xz",
-      sha256 = "c20492bc8ebb96c87fa2e52a0926e1cda8cde95d66145e018ac713fed5da38cf",
+      url = "https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10081/ghostscript-%{version}.tar.xz",
+      sha256 = "d0fd005b1c4bdefdc7f4810c944854475579cd0d64dfdb4aca45203d8744eca8",
       extract = true,
       strip_prefix = "ghostscript-%{version}",
     } | Source,
@@ -41,7 +41,7 @@ let version = "10.08.0" in
     glibc,
     # libstdcpp was for the bundled tesseract OCR (C++), now not built;
     # build.sh fails if gs still needs libstdc++.
-    subsetOf gcc ["libgcc"],
+    subsetOf gcc-runtime ["libgcc"],
     bzip2,
     zlib,
   ],

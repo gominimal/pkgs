@@ -8,7 +8,7 @@ let openssl = import "../openssl/build.ncl" in
 # Upstream: https://curl.se/ca/cacert-<YYYY-MM-DD>.pem (dated, immutable), checksum at
 # https://curl.se/ca/cacert-<YYYY-MM-DD>.pem.sha256. Mirrored to staging byte-for-byte.
 # The version is the bundle date with dots; the file name uses dashes.
-let version = "2026.11.05" in
+let version = "2026.12.03" in
 let date = std.string.replace "." "-" version in
 {
   name = "ca-certificates",
@@ -24,7 +24,7 @@ let date = std.string.replace "." "-" version in
     { file = "test-good-letsencrypt-e7.pem" } | Local,
     {
       url = "gs://minimal-staging-archives/cacert-%{date}.pem",
-      sha256 = "427c064216761a1e72a8b30f0d954d08cb6e4435a82091fb865afd20c8497285"
+      sha256 = "e356a5219f234da64b8589947e3a6f1ed9fc0906358c8d354d804bf3c0ff2f12"
     } | Source,
     base-bootstrap,
     openssl,

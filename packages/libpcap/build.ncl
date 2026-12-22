@@ -12,7 +12,7 @@ let make = import "../make/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let version = "1.11.0" in
+let version = "1.11.1" in
 {
   name = "libpcap",
   build_deps = [
@@ -23,7 +23,7 @@ let version = "1.11.0" in
       # package signing key, 1F166A5742ABB9E0249A8D30E089DEF1D9C15D0D
       # (https://www.tcpdump.org/release/signing-key-RSA-E089DEF1D9C15D0D.asc).
       url = "gs://minimal-staging-archives/libpcap-%{version}.tar.xz",
-      sha256 = "9237f5bae9dcf3a91823d9963ec43b7c0e2e3374ef2ad57d92c8cd39530f4723",
+      sha256 = "ac3b1ee6c6b3a52f77d530b4b54d08f8adcb9929c2c47ac5bfd3db70e73df6da",
       extract = true,
       strip_prefix = "libpcap-%{version}",
     } | Source,

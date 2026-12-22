@@ -22,12 +22,10 @@ export CXXFLAGS="${CFLAGS}"
 # [build] rustc/cargo below; x.py never downloads one, and a missing stage0 fails the build.
 STAGE0_PREFIX=/usr/lib/rustc-1.99.1
 # The stage0's librustc_driver needs libLLVM.so.23.1 and carries only an $ORIGIN/../lib RUNPATH.
-# No LD_LIBRARY_PATH: the default llvm is 23.1.5 too, so its /usr/lib/libLLVM.so.23.1 (the one
-# llvm-config and the compilers x.py builds use) satisfies the stage0 on the standard search path.
-# Exporting /usr/lib/llvm-23/lib here would instead make the stage1/stage2 compilers load the
-# prefixed copy under the SAME soname. When the default llvm moves past 23 the sonames differ again,
-# and the stage0 then needs `export LD_LIBRARY_PATH=/usr/lib/llvm-23/lib` (rustc-1.99.1 pins
-# llvm-23); until then the --version check below fails loudly (the loader error lands in S0V).
+# The default llvm is 23.1.x, so its /usr/lib/libLLVM.so.23.1 (the one llvm-config and the
+# compilers x.py builds use) satisfies the stage0 on the standard search path. When the default
+# llvm moves past 23, the stage0 needs LLVM 23 from elsewhere (see rustc-1.99.1/build.ncl) or a
+# newer rung; the --version check below fails loudly until then (the loader error lands in S0V).
 SEED_RUSTC="${STAGE0_PREFIX}/bin/rustc"
 SEED_CARGO="${STAGE0_PREFIX}/bin/cargo"
 [ -x "$SEED_RUSTC" ] || { echo "rust: FATAL stage0 rustc missing at $SEED_RUSTC — the rustc-1.99.1 package is required" >&2; exit 1; }

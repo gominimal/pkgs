@@ -6,7 +6,7 @@ let grep = import "../grep/build.ncl" in
 let bash = import "../bash/build.ncl" in
 let jdk = import "../jdk/build.ncl" in
 
-let version = "14.4.0" in
+let version = "14.5.0" in
 {
   name = "checkstyle",
   # The upstream `-all.jar` (checkstyle plus its dependencies, Main-Class set),
@@ -19,7 +19,7 @@ let version = "14.4.0" in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/checkstyle/checkstyle/releases/download/checkstyle-%{version}/checkstyle-%{version}-all.jar",
-      sha256 = "c0a521e54eabd1ece4ff7bd84cf231b012615745ed3aa4fb27ab0ca73097250c",
+      sha256 = "7c0244e749b5265b0ee0c5af17b9eedfe89cb67224b7b25403953d0fa98f2b01",
     } | Source,
     base,
   ],

@@ -9736,9 +9736,9 @@ index 1e7a8e7..61eea40 100644
              self.assertRegex(cm.exception.reason, regex)
              self.assertEqual(catch.unraisable.exc_type, ZeroDivisionError)
  
-@@ -5075,6 +5111,50 @@ class ThreadedTests(unittest.TestCase):
-                     if cm.exc_value is not None:
-                         raise cm.exc_value
+@@ -5148,6 +5184,50 @@ class ThreadedTests(unittest.TestCase):
+             client2.setblocking(False)
+             self.assertRaises(ssl.SSLWantReadError, client2.recv, 1)
  
 +    def test_got_eof(self):
 +        # gh-148292: Test that _ssl._SSLSocket behaves the same on all OpenSSL

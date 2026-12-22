@@ -7,7 +7,7 @@ let coreutils = import "../coreutils/build.ncl" in
 let jdk = import "../jdk/build.ncl" in
 let unzip = import "../unzip/build.ncl" in
 
-let version = "2.4.21" in
+let version = "2.5.0" in
 {
   name = "kotlin",
   # Kotlin compiler (kotlinc) and runner. Upstream's kotlin-compiler zip is
@@ -21,7 +21,7 @@ let version = "2.4.21" in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/JetBrains/kotlin/releases/download/v%{version}/kotlin-compiler-%{version}.zip",
-      sha256 = "7cc140e76daf416a0424a5557f99afd7ca89ebd463ea1101261e3e01c33e75cd",
+      sha256 = "eed3e0c994d7588d27f74e80c5623a97118006d78ed2c5bb756af97903815a27",
     } | Source,
     base,
     unzip,

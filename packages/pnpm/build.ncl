@@ -7,13 +7,13 @@ let sed = import "../sed/build.ncl" in
 let file = import "../file/build.ncl" in
 let bash = import "../bash/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let tar = import "../tar/build.ncl" in
 
 let node-lts = import "../node-lts/build.ncl" in
 
-let version = "12.23.0" in
+let version = "12.30.1" in
 {
   name = "pnpm",
   build_deps = [
@@ -26,24 +26,24 @@ let version = "12.23.0" in
       { arch = 'Amd64, .. } =>
         {
           url = "https://registry.npmjs.org/@pnpm/exe.linux-x64/-/exe.linux-x64-%{version}.tgz",
-          sha256 = "8aeb5ad2b7e71fc3f81f572fb3107449fc0ef8a9be4e4cdf51d9d4992921bb51"
+          sha256 = "a380c12cb70d0f40b1e632ca1d19d9c1be6b95bfa885df284e11b3e04c9eeeef"
         } | Source,
       { arch = 'Arm64, .. } =>
         {
           url = "https://registry.npmjs.org/@pnpm/exe.linux-arm64/-/exe.linux-arm64-%{version}.tgz",
-          sha256 = "986807e3baaf6310b770f3bd456ebf6dc95f469d42c610c0df4a9a3d7f84d498"
+          sha256 = "97778eb737c7425ee4a3637d9e83ab9b1631cfd471efd68debd3fef686fac200"
         } | Source,
     } target,
     {
       url = "https://registry.npmjs.org/pnpm/-/pnpm-%{version}.tgz",
-      sha256 = "6501a897dcfe072e8df2957c94c46f27f71901b28f2e02a167f91e0ac7905859"
+      sha256 = "a9b3e7fecaed8b0948da2739d81946ad9b01576b615970eef267e3e7f6432104"
     } | Source,
     base,
     tar,
   ],
   runtime_deps = [
     glibc,
-    subsetOf gcc ["libgcc"],
+    subsetOf gcc-runtime ["libgcc"],
     # `pn`/`pnpx`/`pnx` are upstream's `#!/bin/sh` alias scripts (they resolve
     # their symlink with `command -p readlink`), and pnpm runs lifecycle scripts
     # through `sh`.

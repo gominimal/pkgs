@@ -22,7 +22,7 @@ let undici = "6.28.0" in
 # The llhttp that undici release vendors (its build.sh pins the wasm to it).
 let undici_llhttp = "8.1.0" in
 
-let version = "16.4.6" in
+let version = "16.5.3" in
 # The native SWC compiler Next loads at build/dev time. Upstream publishes it as a
 # per-platform npm package (`@next/swc-linux-<arch>-gnu`) that `next` lists as an
 # optionalDependency; the source build above does not produce it. Without it, every
@@ -34,15 +34,15 @@ let version = "16.4.6" in
 # (`rust-toolchain.toml`: nightly-2026-08-20), which pkgs doesn't package. Tracked
 # in gominimal/pkgs#985; `binary_from` below records the exception.
 # Bump these alongside `version`: the binary must match next exactly.
-let swc_amd64_sha256 = "9695f19eb812ce0f0de0eb6a1065a4ae040270d5eaef3962e7082cfd8c709e0d" in
-let swc_arm64_sha256 = "e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f" in
+let swc_amd64_sha256 = "8d28ebb05a4e9f4f218dda9bac3ea4ba566322d4aac2947647e27d5111954dbb" in
+let swc_arm64_sha256 = "3f45007deda67202767dcab6b264bd7018b9c21f074d8253e5caa3ba8f3d9177" in
 {
   name = "next",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/vercel/next.js/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "248d0ea591b75872ae83215f17c244fa107172cd4a3870a6bcababa20d4ceb26",
+      sha256 = "c3450a218285bbbd3ec651e96e4ac3698cb3765ef7739a4676ab63f9f618178f",
       extract = true,
       strip_prefix = "next.js-%{version}",
     } | Source,
@@ -126,7 +126,7 @@ let swc_arm64_sha256 = "e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8
         test_deps = [bash-bootstrap],
         cmds = [
           ["/bin/bash", "-c", "node -e \"const s = require('/usr/libexec/next/lib/node_modules/next/node_modules/sharp'); const v = s.versions; console.log('vips:', v.vips); if (!v.vips) { throw new Error('no vips version'); }\""],
-          ["/bin/bash", "-c", "node -e \"const s = require('/usr/libexec/next/lib/node_modules/next/node_modules/sharp'); if (!s.versions.vips.startsWith('8.18')) { throw new Error('expected vips 8.18.x, got ' + s.versions.vips); }\""],
+          ["/bin/bash", "-c", "node -e \"const s = require('/usr/libexec/next/lib/node_modules/next/node_modules/sharp'); if (s.versions.vips !== '%{libvips.attrs.upstream_version}') { throw new Error('expected the system libvips %{libvips.attrs.upstream_version}, got ' + s.versions.vips); }\""],
         ],
       } | Test,
   },

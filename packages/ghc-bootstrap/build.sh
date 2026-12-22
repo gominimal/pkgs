@@ -88,3 +88,30 @@ if [ -f "$SETTINGS_FILE" ]; then
   sed -i 's/-fuse-ld=gold//g' "$SETTINGS_FILE"
   sed -i 's|/usr/bin/ld.gold|/usr/bin/ld|g' "$SETTINGS_FILE"
 fi
+
+# `make update_package_db` above ran `ghc-pkg recache`, which writes package.cache
+# in directory-listing order, so the cache would differ on a filesystem with a
+# different directory order. Rewrite it in sorted order with a small program built
+# by the compiler just installed (after the settings fix above, so it links like
+# any downstream build). Built outside $OUTPUT_DIR; only package.cache changes.
+PKG_DB="$GHC_LIB_DIR/package.conf.d"
+GHC_PKG="$OUTPUT_DIR/usr/lib/ghc-${MINIMAL_ARG_VERSION}/bin/ghc-pkg-${MINIMAL_ARG_VERSION}"
+SORT_DIR="$PWD/../sort-package-cache"
+mkdir -p "$SORT_DIR"
+# ghc and ghc-pkg run from $OUTPUT_DIR here, so point the loader at the libtinfo copied there.
+export LD_LIBRARY_PATH="$OUTPUT_DIR/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+list_units() {
+  "$GHC_PKG" --global-package-db="$PKG_DB" --no-user-package-db --simple-output list | tr ' ' '\n' | sort
+}
+units_before="$(list_units)"
+"$OUTPUT_DIR/usr/lib/ghc-${MINIMAL_ARG_VERSION}/bin/ghc-${MINIMAL_ARG_VERSION}" -B"$GHC_LIB_DIR" \
+  -package-env - -no-user-package-db -hide-all-packages \
+  -package base -package bytestring -package directory -package filepath \
+  -package ghc-boot -package Cabal-syntax \
+  -outputdir "$SORT_DIR" -o "$SORT_DIR/sort-package-cache" ../sort-package-cache.hs
+"$SORT_DIR/sort-package-cache" "$PKG_DB"
+# ghc-pkg must still read the rewritten cache and see the same packages.
+[ "$(list_units)" = "$units_before" ] || {
+  echo "ERROR: ghc-pkg lists different packages after sorting package.cache" >&2
+  exit 1
+}

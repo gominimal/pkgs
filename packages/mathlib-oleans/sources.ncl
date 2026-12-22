@@ -1,65 +1,65 @@
-# The nine sha256-pinned sources of Mathlib v4.35.0: Mathlib itself and the
+# The nine sha256-pinned sources of Mathlib v4.36.0: Mathlib itself and the
 # Lake packages its lake-manifest.json pins. ONE definition, imported by both
 # mathlib-oleans (which compiles them) and mathlib (which installs their
 # licences and checks the ProofWidgets widget bundles its notices cover), so
 # the two cannot drift.
 #
-# The dependency pins are Mathlib v4.35.0's own lake-manifest.json. The
+# The dependency pins are Mathlib v4.36.0's own lake-manifest.json. The
 # tarballs sit under aeneas-latest/ in staging only because that package
 # mirrored the same pins first (Aeneas requires this Mathlib tag).
 let { Source, .. } = import "minimal.ncl" in
 [
   {
-    url = "gs://minimal-staging-archives/aeneas-latest/mathlib-56a0058.tar.gz",
-    sha256 = "45567f6e07607b787026d287c8ec1828f6cabc8debe11a45a521750580e3a0d5",
+    url = "gs://minimal-staging-archives/aeneas-latest/mathlib-fc4f59e.tar.gz",
+    sha256 = "d2a51957e3193e2014c698d0f88e45f5c7ebf8968814309c0118722ed33c18ab",
     extract = true,
   } | Source,
-  # leanprover-community/plausible @ dfa4f38190d07c37e315953e08b90fe2d95b3c24 (Mathlib lake-manifest.json)
+  # leanprover-community/plausible @ 054b228ce0ac61d767c6e71ba73a24728f191b72 (Mathlib lake-manifest.json)
   {
-    url = "gs://minimal-staging-archives/aeneas-latest/plausible-dfa4f38.tar.gz",
-    sha256 = "3f157cbc2450a6d14f32f18c7a1efd12ee8209a335b3c8ea05248eece9beb342",
+    url = "gs://minimal-staging-archives/aeneas-latest/plausible-054b228.tar.gz",
+    sha256 = "cdafaed204c7715bb8410b80f2e56650798a407399451bfbb98036551a350e92",
     extract = true,
   } | Source,
-  # leanprover-community/LeanSearchClient @ d6b4c7be5be75ec4917c873ac50c756dc1436372
+  # leanprover-community/LeanSearchClient @ 4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9
   {
-    url = "gs://minimal-staging-archives/aeneas-latest/LeanSearchClient-d6b4c7b.tar.gz",
-    sha256 = "bdd04cafc4385c3a236568127692ec197a06b97de413436623cba3e7811e010c",
+    url = "gs://minimal-staging-archives/aeneas-latest/LeanSearchClient-4fb58e7.tar.gz",
+    sha256 = "b15298df69660a9bb620b2cfa7d713e1d5ac9d34b032f354f9d9bf3cd8986a2c",
     extract = true,
   } | Source,
-  # leanprover-community/import-graph @ a41f0e9a4dea23188ea9cc1c41ac9f8bbafe0b93
+  # leanprover-community/import-graph @ 8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0
   {
-    url = "gs://minimal-staging-archives/aeneas-latest/importGraph-a41f0e9.tar.gz",
-    sha256 = "578c04f8b0df045c0e4091cf3633336c4785927269ef77bb47a6080e5d3b2ca5",
+    url = "gs://minimal-staging-archives/aeneas-latest/importGraph-8370c64.tar.gz",
+    sha256 = "037f6314f8ca5bbac15528368ed130514ab6a16a47fccd03525a9a31134ab87f",
     extract = true,
   } | Source,
-  # leanprover-community/ProofWidgets4 @ df72b022e558978a1c50264cfc4d7fec86fa8e04
+  # leanprover-community/ProofWidgets4 @ 2f0f3520daeac2d9310ff25b7a877a0e5cdaa203
   {
-    url = "gs://minimal-staging-archives/aeneas-latest/proofwidgets-df72b02.tar.gz",
-    sha256 = "1eaae7c4f21d9f0d7595ff7dd8b527b8ac6c59c932c162f5bdd9116f40407dec",
+    url = "gs://minimal-staging-archives/aeneas-latest/proofwidgets-2f0f352.tar.gz",
+    sha256 = "d09a4398fa7fe7c5110781daa96e01c9f7d2a743e2516e1d7dade49192a2d6ee",
     extract = true,
   } | Source,
-  # leanprover-community/aesop @ 4a174c490d8707121c4a9290800489f105d85e07
+  # leanprover-community/aesop @ 66ff77cf0c4c898799e4b94d14db55f7a02d0c5a
   {
-    url = "gs://minimal-staging-archives/aeneas-latest/aesop-4a174c4.tar.gz",
-    sha256 = "51146a125539b3eab0390c94bf90440cbfd4a4af1ab3fc3a1cc65fa49d248d98",
+    url = "gs://minimal-staging-archives/aeneas-latest/aesop-66ff77c.tar.gz",
+    sha256 = "51db3ab22a9b77b396d40f406dadce6da54824aeb53fb296fb9fe2bee24b4a83",
     extract = true,
   } | Source,
-  # leanprover-community/quote4 @ dce0ad79c486cb1fb504af04f953c3466b0c6db8
+  # leanprover-community/quote4 @ ff055a2fcc835935e0ae607339b455a5f5896b4b
   {
-    url = "gs://minimal-staging-archives/aeneas-latest/Qq-dce0ad7.tar.gz",
-    sha256 = "ea7f24d48b20dc748c419a57926280de9611769f21d9db1dbb0ef7a5e536335f",
+    url = "gs://minimal-staging-archives/aeneas-latest/Qq-ff055a2.tar.gz",
+    sha256 = "1b46cbdb905c4899d3cafa078efd8b6c7560e6f73f6eee6cfa071275010872df",
     extract = true,
   } | Source,
-  # leanprover-community/batteries @ 66e469188fe07963e5cf666c7d4433f45b8131c5
+  # leanprover-community/batteries @ b4b25a3886a16daacaf6615c2eea7170a6e8f458
   {
-    url = "gs://minimal-staging-archives/aeneas-latest/batteries-66e4691.tar.gz",
-    sha256 = "e186aeb771cc7abaa64a738f0cee2743e89ca34e09e7efcb48520af847e2e92d",
+    url = "gs://minimal-staging-archives/aeneas-latest/batteries-b4b25a3.tar.gz",
+    sha256 = "fc36428a1062ae5d2f380359a64aa6384a973b2ec840db8e36794bfbdb7e8b2a",
     extract = true,
   } | Source,
-  # leanprover/lean4-cli @ c24fe6078c630e89b489bffe59b3e20ac30d12c8
+  # leanprover/lean4-cli @ 50810f72af7618bee62fe9800dc26e806c188703
   {
-    url = "gs://minimal-staging-archives/aeneas-latest/Cli-c24fe60.tar.gz",
-    sha256 = "d9647a8d34708a3ecc8eb075c5c2910be9310017ecfb46c77510b2480f55285e",
+    url = "gs://minimal-staging-archives/aeneas-latest/Cli-50810f7.tar.gz",
+    sha256 = "da44e9be5f969c68d31df9738b397fe73e76e6ee15dc7bf873d3d1680f7520de",
     extract = true,
   } | Source,
 ]

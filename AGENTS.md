@@ -216,17 +216,37 @@ These should be used where possible in lieu of exhaustively listing dependencies
 
 ### Subsets: depending on _some_ libraries in a package
 
-Some packages are really large, like `gcc`, but provide important libraries that are used a lot like
-`libgcc` or `libstdc++`. To avoid any user of a package needing to download a whole gcc, its possible
-to depend on only some _outputs_ of a package. For instance, the `gcc` package represents `libgcc`
-and `libstdc++` with outputs `libgcc` and `libstdcpp`, so if a program needed both libraries, you could
-use:
+`subsetOf <pkg> [<outputs>]` puts only the named _outputs_ of a package into the consumer's closure,
+instead of every file the package ships. For instance, if a program needs libstdc++ and the libgcc_s
+unwinder, it can use:
 
 ```ncl
-subsetOf gcc ["libgcc", "libstdcpp"],
+subsetOf gcc-runtime ["libgcc", "libstdcpp"],
 ```
 
 as an entry to `runtime_deps`. Don't forget to add `subsetOf` to the import line for `minimal.ncl`.
+
+A subset does **not** save a download. The client still fetches the parent's whole build artifact and
+cuts the subset out of it locally, and the closure also takes in all of the parent's own `runtime_deps`.
+So a subset of a large package is no cheaper to fetch than the package itself. To keep a big package's
+libraries cheap, package them on their own and take a subset of that.
+
+gcc is the case that matters: `subsetOf gcc [...]` costs the whole compiler (~300 MB unpacked) plus gcc's
+runtime deps (gmp, mpc, mpfr, zstd, ...). gcc's shared runtime libraries live in `gcc-runtime`, with the
+same output names (`libgcc`, `libstdcpp`, `libgomp`, `libatomic`, `libssp`, and `libquadmath` on
+amd64) and only glibc as a runtime dep; `libgfortran` is in `gcc-runtime-fortran`
+(`subsetOf gcc-runtime-fortran ["libgfortran"]`). Take them from there; `.github/scripts/gcc_runtime_guard.py`
+rejects `subsetOf gcc` and a whole `gcc` in `runtime_deps` (only `toolchain` may ship the compiler).
+Building with gcc (`build_deps`, `toolchain`) is unaffected.
+
+A binary that calls `pthread_cancel`, `pthread_exit`, `thrd_exit` or `backtrace` needs `libgcc_s.so.1`
+at runtime even though it does not NEED it: glibc dlopens it to unwind, and aborts without it. The
+missing-runtime_deps check cannot see a dlopen, so give such a package `subsetOf gcc-runtime ["libgcc"]`.
+`.github/scripts/libgcc_dlopen_guard.py` fails a PR when a package listed in
+`libgcc_dlopen_importers.toml` has no libgcc in its runtime closure, and the weekly
+`libgcc-dlopen-scan` workflow regenerates that list from the built artifacts and fails when it is out of
+date. A package that only runs inside other builds can be exempted in `libgcc_dlopen_build_only.toml`
+(the guard fails if anything takes it at runtime).
 
 
 ### Build steps/script
@@ -422,6 +442,35 @@ needs = {
 Declares the package's output as a checked-in prebuilt binary rather than something built from source during the pipeline. Typically used for toolchain-bootstrap packages that need a working binary before the toolchain itself can compile anything — see `packages/bash-bootstrap/build.ncl` as an example.
 
 The source tarball for a `prebuilt = true` package must already match the on-disk layout that the package emits — there's no build step to move files around. For example, a prebuilt `bash` package needs its tarball to contain the binary at `usr/bin/bash` so it lands where the `OutputBin` glob expects it.
+
+#### Behavioural tests on trust-boundary packages
+
+A `--version` smoketest shows the binary starts, not that it is safe. A package on a
+security or trust boundary carries at least one standalone test of the behaviour that
+boundary depends on. That covers TLS libraries and clients, crypto libraries, CA stores and
+anything that reads them, and packages sensitive to the sandbox or the loader. Such a test:
+
+ * **exercises the real behaviour:** a handshake that verifies a certificate, a signature
+   that checks, a digest that matches a known vector. A TLS test runs a loopback server
+   with a throwaway certificate made in the test (`openssl req -x509 ... -addext
+   subjectAltName=IP:127.0.0.1`);
+ * **has a negative control:** the same check against something that must fail (a
+   certificate signed by another CA, a tampered input), asserted to fail. Write it as
+   `if <cmd>; then echo "<what was accepted>" >&2; exit 1; fi`. A bare `! <cmd>` in
+   the middle of a `set -e` script never fails the test;
+ * **needs no network:** connect to `127.0.0.1`, not `localhost` (the test sandbox has
+   no `/etc/hosts`), and never to a public host.
+
+Templates: `system_ca_store_default` in `packages/bun/build.ncl` (#1134), whose
+rows must fail as well as pass, and `openssl4_behaviour` in `packages/openssl/build.ncl`
+(#1140), which still lacks a negative control.
+
+A PR that adds or changes a patch to a package also adds or updates a test that fails
+without the patch.
+
+Tests are not part of the spec hash, so a change that only edits `tests` does not
+rebuild the package, and build-bot does not run the new test until something else does
+(#1149). Run it yourself before asking for review.
 
 ## Trust store
 
@@ -786,7 +835,7 @@ done
 
 `openssl` is the 4.x line: `libssl.so.4` / `libcrypto.so.4` in `/usr/lib`, providers in `/usr/lib/ossl-modules`, no engines. `openssl-3.5` is a compat package on the 3.5 LTS line for code that cannot build or run against 4.x. Its runtime libraries are `/usr/lib/libssl.so.3` and `/usr/lib/libcrypto.so.3`, and everything else (headers, `.so` dev links, pkg-config, CMake files) sits under `/usr/lib/openssl-3.5`, so its paths are disjoint from `openssl`'s and both can be in one closure. Their symbols are versioned (`OPENSSL_4.*` vs `OPENSSL_3.*`), so a process that loads both binds each reference to its own library.
 
-- **Port to 4.x first.** Most breakage is a removed API with a small upstream fix: python carries cpython#149783, socat a Debian ASN1 patch, wget drops `SSLv3_client_method`, foundationdb 7.3 carries a const-X509 patch, and Rust crates move to `openssl-sys` 0.9.117+. Use `openssl-3.5` only when that isn't possible: a sealed or prebuilt binary that NEEDs `libssl.so.3` (the bedrock rustc's cargo, actions-runner's bundled .NET 8), or a codebase that doesn't build on 4.x yet.
+- **Port to 4.x first.** Most breakage is a removed API with a small upstream fix: python carries cpython#149783, socat a Debian ASN1 patch, wget drops `SSLv3_client_method`, foundationdb 7.3 carries a const-X509 patch, and Rust crates move to `openssl-sys` 0.9.117+. Use `openssl-3.5` only when that isn't possible: a sealed or prebuilt binary that NEEDs `libssl.so.3` (the bedrock rustc's cargo), or a codebase that doesn't build on 4.x yet.
 - **To build against it:** add `openssl-3-5` (`import "../openssl-3.5/build.ncl"`) to `build_deps` and point the build at the prefix: `PKG_CONFIG_PATH=/usr/lib/openssl-3.5/lib/pkgconfig`, `OPENSSL_ROOT_DIR=/usr/lib/openssl-3.5` (CMake) or `OPENSSL_DIR=/usr/lib/openssl-3.5` (openssl-sys).
 - **At runtime, depend on the libraries only:** `subsetOf openssl-3-5 ["libssl", "libcrypto"]`.
 - **Check the result in build.sh**, fail-closed: `readelf -d` should show the binary NEEDs `libssl.so.3` and never `lib(ssl|crypto).so.4` (`packages/foundationdb/build.sh` has the same check in the 4.x direction).

@@ -8,9 +8,15 @@ let findutils = import "../findutils/build.ncl" in
 let gawk = import "../gawk/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let gzip = import "../gzip/build.ncl" in
+let os-release = import "../os-release/build.ncl" in
+# ps, w, uptime, top, free, pgrep, pkill, watch; killall, pstree; which: what a
+# person reaches for in a box (gominimal/pkgs#1841). Each builds on base-bootstrap.
+let procps-ng = import "../procps-ng/build.ncl" in
+let psmisc = import "../psmisc/build.ncl" in
 let sed = import "../sed/build.ncl" in
 let tar = import "../tar/build.ncl" in
 let tzdata = import "../tzdata/build.ncl" in
+let which = import "../which/build.ncl" in
 let xz = import "../xz/build.ncl" in
 {
   name = "base",
@@ -27,9 +33,13 @@ let xz = import "../xz/build.ncl" in
     gawk,
     grep,
     gzip,
+    os-release,
+    procps-ng,
+    psmisc,
     sed,
     tar,
     tzdata,
+    which,
     xz,
   ],
   cmd = "build.sh",

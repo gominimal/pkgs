@@ -3,6 +3,7 @@ let base = import "../base/build.ncl" in
 let make = import "../make/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let ncurses = import "../ncurses/build.ncl" in
+let patch = import "../patch/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let version = "710" in
 {
@@ -14,8 +15,13 @@ let version = "710" in
       url = "gs://minimal-staging-archives/less-%{version}.tar.gz",
       sha256 = "d1008fb78dcae1323ddab664bcb352a61f022b1b131bd8018548e021d975ec7a"
     } | Source,
+    # CVE-2026-145754: with -R, an escape sequence nested in an OSC 8 URI
+    # reached the terminal unfiltered. Upstream 7590475b, first in the 713
+    # beta; 710 is the latest release.
+    { file = "CVE-2026-145754.patch" } | Local,
     base,
     make,
+    patch,
     toolchain,
   ],
   runtime_deps = [

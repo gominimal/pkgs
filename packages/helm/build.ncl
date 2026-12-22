@@ -2,14 +2,14 @@ let { standaloneTest, BuildSpec, Local, Needs, OutputBin, Source, .. } = import 
 let base = import "../base/build.ncl" in
 let go = import "../go/build.ncl" in
 
-let version = "4.3.2" in
+let version = "4.3.3" in
 {
   name = "helm",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/helm/helm/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "7d848fa8880cca40f9548e46255d38e3e25259847fe81775c5a09af0c3dda2e1",
+      sha256 = "f955a81b2716ae85bd373e324893952b087bcd0cdaa08a39fde10161eb528189",
       extract = true,
       strip_prefix = "helm-%{version}",
     } | Source,

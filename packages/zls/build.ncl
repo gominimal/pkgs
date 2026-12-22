@@ -3,12 +3,12 @@ let { standaloneTest, upstream, Attrs, BuildSpec, Local, Needs, OutputBin, Sourc
 let base = import "../base/build.ncl" in
 let zig = import "../zig/build.ncl" in
 
-let version = "0.17.0" in
+let version = "0.17.1" in
 {
   name = "zls",
   # Zig language server, built from source with the zig package.
   # zls versions track zig minor versions; keep this in lockstep with
-  # the upstream zig package (currently 0.17.0).
+  # the upstream zig package (currently 0.17.1).
   #
   # Needs network: `zig build` fetches the dependencies declared in
   # build.zig.zon (known_folders, diffz, lsp_kit, ...), each verified
@@ -17,7 +17,7 @@ let version = "0.17.0" in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/zigtools/zls/archive/refs/tags/%{version}.tar.gz",
-      sha256 = "f77940720768daf67c01802ea3cf3029dfd8a74afd7b68b39676c4f814dd992e",
+      sha256 = "59dc5e8846b12dfd4da7e768ea29192dad621f30057dd4074e1b1746aedf6066",
       extract = true,
       strip_prefix = "zls-%{version}",
     } | Source,

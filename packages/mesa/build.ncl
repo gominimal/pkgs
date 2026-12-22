@@ -1,12 +1,15 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let base = import "../base/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let meson = import "../meson/build.ncl" in
 let ninja = import "../ninja/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
 let python = import "../python/build.ncl" in
+let py-mako = import "../py-mako/build.ncl" in
+let py-packaging = import "../py-packaging/build.ncl" in
+let py-pyyaml = import "../py-pyyaml/build.ncl" in
 let bison = import "../bison/build.ncl" in
 let flex = import "../flex/build.ncl" in
 let m4 = import "../m4/build.ncl" in
@@ -22,6 +25,7 @@ let xorgproto = import "../xorgproto/build.ncl" in
 let expat = import "../expat/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
+let zstd = import "../zstd/build.ncl" in
 
 let version = "26.3.1" in
 {
@@ -43,6 +47,10 @@ let version = "26.3.1" in
     pkgconf,
     toolchain,
     python,
+    # Python modules meson.build imports while it configures.
+    py-mako,
+    py-packaging,
+    py-pyyaml,
     bison,
     flex,
     m4,
@@ -58,8 +66,9 @@ let version = "26.3.1" in
     libxshmfence,
     expat,
     zlib,
+    zstd, # libgallium NEEDs libzstd.so.1
     glibc,
-    subsetOf gcc ["libstdcpp", "libgcc"],
+    subsetOf gcc-runtime ["libstdcpp", "libgcc"],
   ],
 
   cmd = "./build.sh",

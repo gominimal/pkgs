@@ -1,8 +1,9 @@
-let { Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
+let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 
 let base = import "../base/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let make = import "../make/build.ncl" in
@@ -10,7 +11,7 @@ let openssl = import "../openssl/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let version = "3.22.1" in
+let version = "3.22.2" in
 
 # Start a server on loopback, wait until it accepts, run one client test against it and
 # require a non-zero receiver bitrate. `flags` are extra client options.
@@ -39,7 +40,7 @@ in
       # GitHub release asset (not the tag archive): it carries the generated configure.
       # Its sha256 matches the iperf-%{version}.tar.gz.sha256 published beside it.
       url = "https://github.com/esnet/iperf/releases/download/%{version}/iperf-%{version}.tar.gz",
-      sha256 = "de018b5252e2a7068c89fac8b35a295d83334f2b7814aa9532a2a8107b04a4a9",
+      sha256 = "b9c1cc6c7e16152e0fff7921bd3a88d9d242c4670edf4df6ef815e89d9b260a4",
       extract = true,
       strip_prefix = "iperf-%{version}",
     } | Source,
@@ -51,6 +52,11 @@ in
   ],
   runtime_deps = [
     glibc,
+    # iperf3 cancels its worker threads (pthread_cancel); glibc then dlopens
+    # libgcc_s.so.1 for unwinding and aborts without it ("libgcc_s.so.1 must be
+    # installed for pthread_cancel to work"). A dlopen is not DT_NEEDED, so the
+    # missing-runtime_deps check cannot see it.
+    subsetOf gcc-runtime ["libgcc"],
     openssl,
   ],
   cmd = "./build.sh",
@@ -66,10 +72,19 @@ in
       upstream_version = version,
       # LICENSE: iperf itself is the LBNL BSD variant (three clauses naming UC, LBNL and
       # DOE, plus the "Enhancements" grant), SPDX BSD-3-Clause-LBNL. The binary also
-      # compiles in src/cjson.c (MIT), src/net.c (MIT, Russ Cox / MIT; plus a BSD-3-Clause
-      # part by Eric Jackson), src/queue.h (BSD-3-Clause, UC) and src/units.c (the iperf2
-      # NCSA licence). GitHub's licence API reports NOASSERTION for this file.
-      license_spdx = "BSD-3-Clause-LBNL AND MIT AND BSD-3-Clause AND NCSA",
+      # compiles in src/cjson.c (MIT), src/net.{c,h} (MIT, Russ Cox / MIT; plus a
+      # BSD-3-Clause part by Eric Jackson), src/queue.h (BSD-3-Clause, UC), src/units.c (the
+      # iperf2 NCSA licence) and src/portable_endian.h (public domain, Mathias Panzenböck;
+      # LicenseRef-Public-Domain as in libbsd). GitHub's licence API reports NOASSERTION for
+      # LICENSE.
+      # LicenseRef-Lucent-Notice: LICENSE says net.{c,h} also contain parts of an earlier
+      # library by Rob Pike, Sape Mullender and Russ Cox, (c) 2003 Lucent Technologies,
+      # under a permission notice ("Permission to use, copy, modify, and distribute this
+      # software for any purpose without fee is hereby granted, provided that this entire
+      # notice is included ..."). It is the same family as SPDX dtoa but does not match it
+      # ("NEITHER THE AUTHORS NOR LUCENT TECHNOLOGIES MAKE" against dtoa's "NEITHER THE
+      # AUTHOR NOR <company> MAKES"), and no other SPDX licence carries it.
+      license_spdx = "BSD-3-Clause-LBNL AND MIT AND BSD-3-Clause AND NCSA AND LicenseRef-Public-Domain AND LicenseRef-Lucent-Notice",
       source_provenance = {
         category = 'GithubRepo,
         owner = "esnet",

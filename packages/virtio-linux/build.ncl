@@ -13,7 +13,7 @@ let perl = import "../perl/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let version = "6.12.118" in
+let version = "6.12.123" in
 {
   name = "virtio-linux",
 
@@ -21,7 +21,7 @@ let version = "6.12.118" in
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/linux-%{version}.tar.xz",
-      sha256 = "08308460320e852ac0745b2be3c7ae1cd81bdad713506ed7d817ba1ec9e1a5a5",
+      sha256 = "392e4f76ff9c70efabf4dc6d35ed340934b8b8c58e1c02fe8e19c53d842d37d5",
       extract = true,
       strip_prefix = "linux-%{version}",
     } | Source,

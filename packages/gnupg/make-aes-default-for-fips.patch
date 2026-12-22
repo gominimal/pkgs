@@ -5,9 +5,9 @@ Subject: disable 3DES
 
 gnupg: add patch to not use 3DES in FIPS mode
 
---- gnupg-2.4.8.orig/g10/main.h
-+++ gnupg-2.4.8/g10/main.h
-@@ -38,7 +38,7 @@
+--- gnupg-2.5.25.orig/g10/main.h
++++ gnupg-2.5.25/g10/main.h
+@@ -39,7 +39,7 @@
  #elif GPG_USE_CAST5
  # define DEFAULT_CIPHER_ALGO     CIPHER_ALGO_CAST5
  #else
@@ -15,10 +15,10 @@ gnupg: add patch to not use 3DES in FIPS mode
 +# define DEFAULT_CIPHER_ALGO     (gcry_fips_mode_active() ? CIPHER_ALGO_AES256 : CIPHER_ALGO_3DES)
  #endif
  
- #define DEFAULT_DIGEST_ALGO     ((GNUPG)? DIGEST_ALGO_SHA512:DIGEST_ALGO_SHA1)
---- gnupg-2.4.8.orig/g10/pkclist.c
-+++ gnupg-2.4.8/g10/pkclist.c
-@@ -1523,7 +1523,9 @@ select_algo_from_prefs(PK_LIST pk_list,
+ #define DEFAULT_DIGEST_ALGO     ((GNUPG)? DIGEST_ALGO_SHA256:DIGEST_ALGO_SHA1)
+--- gnupg-2.5.25.orig/g10/pkclist.c
++++ gnupg-2.5.25/g10/pkclist.c
+@@ -1523,7 +1523,9 @@ select_algo_from_prefs(PK_LIST pk_list, int preftype,
  	     thing that was dropped from 4880 but is still relevant to
  	     GPG's 1991 support.  All this doesn't mean IDEA is
  	     actually available, of course. */

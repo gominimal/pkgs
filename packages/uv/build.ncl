@@ -1,17 +1,19 @@
-let { Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
+let { subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let patch = import "../patch/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let make = import "../make/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
+let pkgconf = import "../pkgconf/build.ncl" in
+let zstd = import "../zstd/build.ncl" in
 
-let version = "0.13.9" in
+let version = "0.14.0" in
 {
   name = "uv",
   build_deps = [
@@ -22,17 +24,23 @@ let version = "0.13.9" in
     { file = "security-floors-lock.patch" } | Local,
     {
       url = "gs://minimal-staging-archives/uv-%{version}.tar.gz",
-      sha256 = "66b26bd860dd35790bd7e3b721bbb3d39451cb18e3ff25fb0557d25a26f06c00"
+      sha256 = "7104c5c72c4d820f0f17827185eeae6e49130c734ee216d57f9dac8366ec0d45"
     } | Source,
     base,
     patch,
     make,
     rust,
     toolchain,
+    # zstd-sys links pkgs' libzstd through pkg-config instead of its
+    # vendored copy (see build.sh).
+    pkgconf,
+    zstd,
   ],
   runtime_deps = [
     glibc,
-    gcc, # TODO, weird
+    subsetOf gcc-runtime ["libgcc"],
+    # uv NEEDs libzstd.so.1 (build.sh checks it).
+    subsetOf zstd ["libzstd"],
   ],
   needs =
     {
@@ -68,11 +76,12 @@ let version = "0.13.9" in
 
   tests = {
     # /etc/uv/uv.toml turns on system-certs, and the opt-outs still work:
-    # --no-system-certs, a user uv.toml saying `system-certs = false`, and
-    # UV_NO_SYSTEM_CONFIG. (UV_SYSTEM_CERTS=false is NOT one: uv only lets
-    # the variable turn the setting on.) `--show-settings` prints the
-    # resolved settings and exits before doing any work, so this needs no
-    # network.
+    # --no-system-certs, --tls-ca-store bundled, a user uv.toml saying
+    # `system-certs = false`, and UV_NO_SYSTEM_CONFIG. (UV_SYSTEM_CERTS=false
+    # is NOT one: uv only lets the variable turn the setting on.)
+    # `--show-settings` prints the resolved settings and exits before doing
+    # any work, so this needs no network. It reports the choice as
+    # `stores: System` or `stores: Bundled` (the `certificates` block).
     system_certs =
       {
         class = 'Standalone,
@@ -83,19 +92,21 @@ let version = "0.13.9" in
             "-c",
             m%"
               set -eu
-              unset UV_SYSTEM_CERTS UV_NATIVE_TLS UV_NO_SYSTEM_CONFIG XDG_CONFIG_DIRS
+              unset UV_SYSTEM_CERTS UV_NATIVE_TLS UV_TLS_CA_STORE UV_NO_SYSTEM_CONFIG XDG_CONFIG_DIRS
               export XDG_CONFIG_HOME="$(mktemp -d)"
               cd "$(mktemp -d)"
               uv cache dir --show-settings > on
-              grep -q 'system_certs: true,' on
+              grep -q 'stores: System,' on
               uv cache dir --no-system-certs --show-settings > cli_off
-              grep -q 'system_certs: false,' cli_off
+              grep -q 'stores: Bundled,' cli_off
+              uv cache dir --tls-ca-store bundled --show-settings > store_off
+              grep -q 'stores: Bundled,' store_off
               UV_NO_SYSTEM_CONFIG=1 uv cache dir --show-settings > no_config
-              grep -q 'system_certs: false,' no_config
+              grep -q 'stores: Bundled,' no_config
               mkdir -p "$XDG_CONFIG_HOME/uv"
               echo 'system-certs = false' > "$XDG_CONFIG_HOME/uv/uv.toml"
               uv cache dir --show-settings > user_off
-              grep -q 'system_certs: false,' user_off
+              grep -q 'stores: Bundled,' user_off
             "%
           ],
         ],

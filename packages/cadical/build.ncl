@@ -1,9 +1,10 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputBin, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
+let grep = import "../grep/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let make = import "../make/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
 # The latest upstream release, deliberately NOT the one Lean bundles (lean4
@@ -22,7 +23,7 @@ let glibc = import "../glibc/build.ncl" in
 #     ends in `bv_decide` (BvTac's examples, its Tests and 30 simp lemmas).
 #     The goals are 8- to 128-bit scalar goals. Any failure fails that build,
 #     and a cadical change re-keys it, so the build-bot rebuilds it.
-let version = "3.0.1" in
+let version = "3.1.1" in
 {
   name = "cadical",
   # CaDiCaL, the SAT solver behind Lean's `bv_decide`. Official Lean releases
@@ -33,7 +34,7 @@ let version = "3.0.1" in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/arminbiere/cadical/archive/refs/tags/rel-%{version}.tar.gz",
-      sha256 = "0a8ea563b5a25f5aa064634814edab45cc0e45111ea0f5d412a565f806fd7e11",
+      sha256 = "dad0837f6b49d6ede0f4f50fa91df4dee3b7a217ba069a23f16304916f99cdee",
       extract = true,
       strip_prefix = "cadical-rel-%{version}",
     } | Source,
@@ -44,7 +45,7 @@ let version = "3.0.1" in
 
   runtime_deps = [
     glibc,
-    subsetOf gcc ["libgcc", "libstdcpp"],
+    subsetOf gcc-runtime ["libgcc", "libstdcpp"],
   ],
 
   cmd = "./build.sh",
@@ -71,11 +72,15 @@ let version = "3.0.1" in
     smoke =
       {
         class = 'Standalone,
-        test_deps = [bash-bootstrap],
+        test_deps = [bash-bootstrap, grep],
         cmds = [
           ["/bin/bash", "-c", "cadical --version"],
           # A two-clause satisfiable formula: exit code 10 is SAT by DIMACS convention.
           ["/bin/bash", "-c", "printf 'p cnf 2 2\\n1 2 0\\n-1 0\\n' > /tmp/f.cnf; cadical -q /tmp/f.cnf; test $? -eq 10"],
+          # An unsatisfiable one: exit code 20, and a text LRAT proof whose LAST
+          # line is the empty clause (lrat-trim, drat-trim and rate check these
+          # proofs).
+          ["/bin/bash", "-c", "printf 'p cnf 2 4\\n1 2 0\\n-1 2 0\\n1 -2 0\\n-1 -2 0\\n' > /tmp/u.cnf; cadical -q --lrat --no-binary /tmp/u.cnf /tmp/u.lrat; test $? -eq 20 || exit 1; mapfile -t L < /tmp/u.lrat; printf '%s\\n' \"${L[-1]}\" | grep -qE '^[0-9]+ 0( -?[0-9]+)* 0$'"],
         ],
       } | Test,
   },

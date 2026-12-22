@@ -17,7 +17,7 @@ export RESERVOIR_API_URL=""
 export MATHLIB_NO_CACHE_ON_UPDATE=1
 
 ROOT="$(pwd)"
-cd leanprover-community-mathlib4-56a0058
+cd leanprover-community-mathlib4-fc4f59e
 
 # 1. A Mathlib tag supports exactly one Lean. Refuse to compile it against
 #    another rather than produce oleans that fail at import time.
@@ -32,14 +32,14 @@ fi
 # 2. Vendored dependencies into place (Lake package name -> extracted top-dir).
 #    Names are the `name` fields of Mathlib's lake-manifest.json.
 mkdir -p .lake/packages
-mv "$ROOT/leanprover-community-plausible-dfa4f38" ".lake/packages/plausible"
-mv "$ROOT/leanprover-community-LeanSearchClient-d6b4c7b" ".lake/packages/LeanSearchClient"
-mv "$ROOT/leanprover-community-import-graph-a41f0e9" ".lake/packages/importGraph"
-mv "$ROOT/leanprover-community-ProofWidgets4-df72b02" ".lake/packages/proofwidgets"
-mv "$ROOT/leanprover-community-aesop-4a174c4" ".lake/packages/aesop"
-mv "$ROOT/leanprover-community-quote4-dce0ad7" ".lake/packages/Qq"
-mv "$ROOT/leanprover-community-batteries-66e4691" ".lake/packages/batteries"
-mv "$ROOT/leanprover-lean4-cli-c24fe60" ".lake/packages/Cli"
+mv "$ROOT/leanprover-community-plausible-054b228" ".lake/packages/plausible"
+mv "$ROOT/leanprover-community-LeanSearchClient-4fb58e7" ".lake/packages/LeanSearchClient"
+mv "$ROOT/leanprover-community-import-graph-8370c64" ".lake/packages/importGraph"
+mv "$ROOT/leanprover-community-ProofWidgets4-2f0f352" ".lake/packages/proofwidgets"
+mv "$ROOT/leanprover-community-aesop-66ff77c" ".lake/packages/aesop"
+mv "$ROOT/leanprover-community-quote4-ff055a2" ".lake/packages/Qq"
+mv "$ROOT/leanprover-community-batteries-b4b25a3" ".lake/packages/batteries"
+mv "$ROOT/leanprover-lean4-cli-50810f7" ".lake/packages/Cli"
 
 # 3. The on-disk overrides file: lake resolves every `require` to these dirs.
 {

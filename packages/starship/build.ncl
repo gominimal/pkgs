@@ -1,11 +1,11 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let version = "1.27.0" in
+let version = "1.28.1" in
 {
   name = "starship",
 
@@ -13,7 +13,7 @@ let version = "1.27.0" in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/starship/starship/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "f1887ffa88a7ba437d2932501794047e28d03387996f7d1c364631c053cffc44",
+      sha256 = "5594f98715739cd399f5ffccedafe1ae3b159985d8bcd6cbc73ccf7e1b2c2c34",
       extract = true,
       strip_prefix = "starship-%{version}",
     } | Source,
@@ -24,7 +24,7 @@ let version = "1.27.0" in
 
   runtime_deps = [
     glibc,
-    subsetOf gcc ["libgcc"],
+    subsetOf gcc-runtime ["libgcc"],
   ],
 
   needs =

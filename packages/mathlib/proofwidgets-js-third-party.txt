@@ -1,4 +1,4 @@
-Third-party npm packages in ProofWidgets4 df72b02's widget JavaScript
+Third-party npm packages in ProofWidgets4 2f0f352's widget JavaScript
 =====================================================================
 
 ProofWidgets commits its infoview JavaScript prebuilt (widget/js/*.js,

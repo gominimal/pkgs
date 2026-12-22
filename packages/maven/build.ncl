@@ -7,14 +7,14 @@ let bash = import "../bash/build.ncl" in
 let sed = import "../sed/build.ncl" in
 let jdk = import "../jdk/build.ncl" in
 
-let version = "3.10.1" in
+let version = "3.10.3" in
 {
   name = "maven",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://archive.apache.org/dist/maven/maven-3/%{version}/binaries/apache-maven-%{version}-bin.tar.gz",
-      sha256 = "810b8348f0a40f9116c202093fae007ebeabf67699bf34d81ee7e272289e085a",
+      sha256 = "b1700e1b386c37af31b844749c33b478b7074646af6bd7f399eede47538176a1",
     } | Source,
     base,
   ],

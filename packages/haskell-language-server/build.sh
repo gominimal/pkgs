@@ -27,18 +27,37 @@ cabal update
 # tests:True and benchmarks:True, which makes the solver consider test/benchmark
 # deps for every transitive dependency — pass --disable-tests/--disable-benchmarks
 # to build only the executable.
-set +e
-cabal build \
-  --disable-tests \
-  --disable-benchmarks \
-  --with-compiler="$(command -v ghc)" \
-  --with-alex="$(command -v alex)" \
-  --with-happy="$(command -v happy)" \
-  --jobs="$(nproc)" \
-  -v1 \
-  exe:haskell-language-server 2>&1 | tee /tmp/hls-build.log
-rc=${PIPESTATUS[0]}
-set -e
+#
+# Dependencies are fetched live from Hackage. A fetch can fail for reasons that
+# have nothing to do with the build: on 2026-12-04 (pkgs#1850's world rebuild)
+# 82 tarballs failed, the error naming the last place tried, the
+# objects-us-east-1.dream.io mirror from hackage's mirrors.json, which answers
+# 403 for every package. Retry only that failure: tarballs that did download
+# stay in $CABAL_DIR, so a retry fetches just the rest. A compile error is not
+# retried.
+attempt=1
+max_attempts=3
+while :; do
+  set +e
+  cabal build \
+    --disable-tests \
+    --disable-benchmarks \
+    --with-compiler="$(command -v ghc)" \
+    --with-alex="$(command -v alex)" \
+    --with-happy="$(command -v happy)" \
+    --jobs="$(nproc)" \
+    -v1 \
+    exe:haskell-language-server 2>&1 | tee /tmp/hls-build.log
+  rc=${PIPESTATUS[0]}
+  set -e
+  if [ "$rc" -eq 0 ] || [ "$attempt" -ge "$max_attempts" ] \
+     || ! grep -q '^Failed to download ' /tmp/hls-build.log; then
+    break
+  fi
+  echo "retry: cabal build failed to download $(grep -c '^Failed to download ' /tmp/hls-build.log) package(s) (attempt $attempt/$max_attempts); retrying in $(( attempt * 30 ))s" >&2
+  sleep $(( attempt * 30 ))
+  attempt=$(( attempt + 1 ))
+done
 if [ "$rc" -ne 0 ]; then
     echo "===== cabal build failed (rc=$rc) — real error: ====="
     grep -iE "\.hs:[0-9]+:[0-9]+: error|error:\s*\[GHC|error:\s*\[Cabal|undefined reference|cannot find -l|panic|internal error|cannot satisfy|conflict|could not be determined|Failed to build" /tmp/hls-build.log | tail -25 \

@@ -6,6 +6,7 @@ let pkgconf = import "../pkgconf/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let node-lts = import "../node-lts/build.ncl" in
 let pnpm = import "../pnpm/build.ncl" in
+let detbuild = import "../detbuild/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
 
 let bash = import "../bash/build.ncl" in
@@ -50,14 +51,14 @@ let glibc = import "../glibc/build.ncl" in
 # Bumping chromium-headless-shell-bin to 158 closes the root gap.
 let chromium-headless-shell-bin = import "../chromium-headless-shell-bin/build.ncl" in
 
-let version = "0.43.0" in
+let version = "0.45.1" in
 {
   name = "agent-browser",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/vercel-labs/agent-browser/v%{version}.tar.gz",
-      sha256 = "ed52840279526f057977a98e99d60fe0ab760122ee73ce11f4cf050e47938913",
+      sha256 = "3933d62c5cd4795e50100ece43b8bfd996e97a1f5e00911b2ba2ff7bb6ae872f",
       extract = true,
       strip_prefix = "agent-browser-%{version}",
     } | Source,
@@ -68,6 +69,7 @@ let version = "0.43.0" in
     rust,
     node-lts,
     pnpm,
+    detbuild,
   ],
   # node-lts and pnpm build only the dashboard the binary embeds. The CLI is a
   # native Rust binary: 0.20.0 removed the Node.js daemon (upstream #754), and
