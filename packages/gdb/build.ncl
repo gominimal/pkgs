@@ -6,6 +6,7 @@ let bash = import "../bash/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let expat = import "../expat/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let gmp = import "../gmp/build.ncl" in
 let make = import "../make/build.ncl" in
@@ -36,7 +37,7 @@ let version = "18.1" in
     glibc,
     # Terminal + line editing. Built --with-system-readline so gdb uses OUR
     # readline rather than its bundled copy — a bundled copy would be invisible
-    # to pkgscan, which is the same reasoning applied to rizin's use_sys_* flags.
+    # to pkgscan.
     ncurses,
     readline,
     # XML target descriptions and remote memory maps. Effectively required in
@@ -71,7 +72,7 @@ let version = "18.1" in
     # gdb 18 links libatomic.so.1 (DT_NEEDED); without it the binary cannot
     # load ("error while loading shared libraries: libatomic.so.1") and gef,
     # which runs through gdb, fails with it. Only the library, not all of gcc.
-    subsetOf gcc ["libatomic"],
+    subsetOf gcc-runtime ["libatomic", "libgcc", "libstdcpp"], # gdb is C++
   ],
 
   cmd = "./build.sh",

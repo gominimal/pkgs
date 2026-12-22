@@ -33,7 +33,7 @@ are read.
 Where the UI lives. Between b12359 and b12640 it moved to ui/: the app (Llama
 Chat) in ui/apps/chat, and the ui/lib/* libraries it compiles from source
 rather than installing (Llama UI's src/lib, and the src of the others: voice,
-harness, huggingface). Each such library goes in both SRC_TREES and WORKSPACE
+harness, huggingface, mcp). Each such library goes in both SRC_TREES and WORKSPACE
 below, or in NOT_BUNDLED with the reason it is not compiled in; load_src dies
 on a ui/lib/<name>/ in neither, on a package name WORKSPACE lacks, and on a
 bundled source that imports a NOT_BUNDLED package. The app's vite config resolves every bare import of those library
@@ -155,6 +155,7 @@ SRC_TREES = (
     "lib/voice/src/",
     "lib/harness/src/",
     "lib/huggingface/src/",
+    "lib/mcp/src/",
 )
 # ui/lib/* libraries that are not compiled into the app, each with the reason.
 # load_src dies on any other ui/lib/<name>/ missing from SRC_TREES, and on a
@@ -170,6 +171,7 @@ WORKSPACE = {
     "@ggml-org/llama-voice",
     "@ggml-org/llama-harness",
     "@ggml-org/llama-huggingface",
+    "@ggml-org/llama-mcp",
 }
 # Bare-specifier aliases in ui/apps/chat/vite.config.ts, to the package they name.
 ALIASES = {"katex-fonts": "katex"}

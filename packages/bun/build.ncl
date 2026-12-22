@@ -1,4 +1,5 @@
-let { standaloneTest, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
+let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let { target, .. } = import "config.ncl" in
 let base = import "../base/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
@@ -9,7 +10,7 @@ let toolchain = import "../toolchain/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
 let ninja = import "../ninja/build.ncl" in
 let nasm = import "../nasm/build.ncl" in
-let llvm-23 = import "../llvm-23/build.ncl" in
+let llvm = import "../llvm/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let go = import "../go/build.ncl" in
 let python = import "../python/build.ncl" in
@@ -69,11 +70,11 @@ in
     nasm,
     # bun 1.4.x's configure accepts only clang / ld.lld of the pinned release series
     # (scripts/build/ci-images/spec.ts pins.llvm 23.1.1; tools.ts LLVM_VERSION_RANGE
-    # >=23.1.0 <23.1.99) and searches /usr/lib/llvm-23/bin, so it builds on the prefixed
-    # llvm-23 (pkgs#1057). It also refuses a rustc whose LLVM major differs from clang's
-    # (config.ts): rust is built on the default llvm, also 23 today. When the default llvm
-    # moves to 24, bun moves with it or rust's LLVM has to stay 23.
-    llvm-23,
+    # >=23.1.0 <23.1.99): the default llvm, 23.1.x. It also refuses a rustc whose LLVM
+    # major differs from clang's (config.ts): rust is built on the same default llvm.
+    # When the default llvm moves to 24, bun has to move with it (build.sh fails on a
+    # clang outside 23.1.x), or be pointed at a prefixed llvm-23 line again.
+    llvm,
     rust,
     go,
     python,
@@ -89,6 +90,9 @@ in
     patch,
   ],
   runtime_deps = [
+    # glibc dlopens libgcc_s.so.1 to unwind on pthread_exit and aborts without it.
+    # A dlopen is not DT_NEEDED, so missing-runtime_deps can't see it.
+    subsetOf gcc-runtime ["libgcc"],
     glibc,
     git,
     bash, # the /usr/bin wrappers are #!/bin/sh scripts (bash provides bin/sh)

@@ -11,13 +11,14 @@ let toolchain = import "../toolchain/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
+let zstd = import "../zstd/build.ncl" in
 let version = "23.1.8" in
 
 # The default, UNPREFIXED LLVM (/usr/bin/clang, /usr/lib/libLLVM.so.23.1, ...). Consumers
-# that must stay on an older major use the prefixed lines instead (llvm-22: zig, odin;
-# llvm-23: bun, emscripten, rustc-1.99.1), which live under /usr/lib/llvm-<major> so
-# they can share a closure with this package. Built by llvm-bootstrap (LLVM 21, built by
+# that must stay on an older major use a prefixed line instead (llvm-22: zig, odin),
+# which lives under /usr/lib/llvm-<major> so it can share a closure with this package. Built by llvm-bootstrap (LLVM 21, built by
 # gcc): LLVM 23 needs a GCC 7.4 / Clang 5.0 host and CMake 3.20, same as 21.
 {
   name = "llvm",
@@ -42,7 +43,10 @@ let version = "23.1.8" in
     glibc,
     libffi,
     zlib,
-    subsetOf gcc ["libgcc", "libstdcpp"],
+    # libLLVM, lld and llvm-config NEED libzstd.so.1 (published llvm 23.1.5,
+    # readelf).
+    zstd,
+    subsetOf gcc-runtime ["libgcc", "libstdcpp"],
   ],
 
   cmd = "./build.sh",

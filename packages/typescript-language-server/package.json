@@ -1,0 +1,9 @@
+{
+  "name": "pkgmgr-node-import",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "typescript-language-server": "6.1.0",
+    "typescript": "5.9.3"
+  }
+}

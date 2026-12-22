@@ -118,7 +118,16 @@ let version = "0.121.0" in
               otelcol-contrib --config "file:$d/otelcol.yaml" >"$d/otelcol.log" 2>&1 &
               opid=$!
               trap 'kill $opid 2>/dev/null || true; tail -n 40 "$d/otelcol.log"' EXIT
-              for i in $(seq 100); do (exec 3<>/dev/tcp/127.0.0.1/43170) 2>/dev/null && break; sleep 0.2; done
+              # The collector can take a while to listen when many checks start at
+              # once. Wait up to 90 s, and stop at once if it exits; without the port,
+              # fail here rather than as a misleading "connection refused" from ghz.
+              up=
+              for i in $(seq 450); do
+                (exec 3<>/dev/tcp/127.0.0.1/43170) 2>/dev/null && { up=1; break; }
+                kill -0 "$opid" 2>/dev/null || break
+                sleep 0.2
+              done
+              [ -n "$up" ] || { echo "otelcol-contrib is not listening on 127.0.0.1:43170"; exit 1; }
               span='{"resource_spans":[{"scope_spans":[{"spans":[{"trace_id":"AAAAAAAAAAAAAAAAAAAAAQ==","span_id":"AAAAAAAAAAE=","name":"ghz-smoke"}]}]}]}'
               ghz --insecure --proto "$d/trace.proto" \
                 --call opentelemetry.proto.collector.trace.v1.TraceService.Export \

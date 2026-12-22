@@ -1,4 +1,5 @@
-let { Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
+let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let curl = import "../curl/build.ncl" in
 let gettext = import "../gettext/build.ncl" in
 let expat = import "../expat/build.ncl" in
@@ -14,15 +15,15 @@ let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
 
-let version = "2.56.1" in
+let version = "2.98.0" in
 {
   name = "git",
   build_deps = [
     { file = "build.sh" } | Local,
     {
-      # https://www.kernel.org/pub/software/scm/git/git-2.56.1.tar.xz
+      # https://www.kernel.org/pub/software/scm/git/git-2.98.0.tar.xz
       url = "gs://minimal-staging-archives/git-%{version}.tar.xz",
-      sha256 = "f0b0bf89264b9bd2e1c640363e7529643989da76281600473c50745cd34a607f",
+      sha256 = "e47d8a27b093a7f1c3bb7dd0b11af9a9f187b14b62349033f45e7e3c7ad15725",
       extract = true,
       strip_prefix = "git-%{version}",
     } | Source,
@@ -35,6 +36,9 @@ let version = "2.56.1" in
     toolchain,
   ],
   runtime_deps = [
+    # glibc dlopens libgcc_s.so.1 to unwind on pthread_exit and aborts without it.
+    # A dlopen is not DT_NEEDED, so missing-runtime_deps can't see it.
+    subsetOf gcc-runtime ["libgcc"],
     curl,
     expat,
     openssl,
