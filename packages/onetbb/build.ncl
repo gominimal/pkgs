@@ -9,14 +9,14 @@ let ninja = import "../ninja/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 
-let version = "2023.2.0" in
+let version = "2023.3.0" in
 {
   name = "onetbb",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/uxlfoundation/oneTBB/v%{version}.tar.gz",
-      sha256 = "80cb62e62defeee67ea1885a6f72d97ac81404f8fde9cded62fb51524808a30c",
+      sha256 = "f2d7d19d8ae965723bf28d39325c29b1eee4c2f7529adbd8a5853017014e0c20",
       extract = true,
       strip_prefix = "oneTBB-%{version}",
     } | Source,
