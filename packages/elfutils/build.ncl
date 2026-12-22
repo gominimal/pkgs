@@ -1,5 +1,5 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let m4 = import "../m4/build.ncl" in
@@ -24,7 +24,7 @@ let version = "0.197" in
       url = "gs://minimal-staging-archives/elfutils-%{version}.tar.bz2",
       sha256 = "1fdf525f22dcf796d99a99ba3ea00a1f7b1ae5421bc62e8443a708920b99b904",
     } | Source,
-    base,
+    base-build,
     m4,
     make,
     toolchain,

@@ -1,5 +1,5 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let grep = import "../grep/build.ncl" in
@@ -36,7 +36,7 @@ let api = std.string.join "." (std.array.slice 0 2 (std.string.split "." version
       url = "https://cache.ruby-lang.org/pub/ruby/%{api}/ruby-%{version}.tar.gz",
       sha256 = "b53eef3371fa5d3e3b74340edcd015f06d5d8853968d4e539a5264fce41ed9f1",
     } | Source,
-    base,
+    base-build,
     make,
     toolchain,
     pkgconf,

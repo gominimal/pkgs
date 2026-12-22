@@ -1,6 +1,6 @@
 let { subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let { target, .. } = import "config.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
@@ -65,7 +65,7 @@ let swc_arm64_sha256 = "3f45007deda67202767dcab6b264bd7018b9c21f074d8253e5caa3ba
           sha256 = swc_arm64_sha256,
         } | Source,
     } target,
-    base,
+    base-build,
     glib,
     make,
     node-lts,

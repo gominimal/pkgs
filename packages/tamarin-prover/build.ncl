@@ -5,7 +5,7 @@
 # solver pick 9.10-compatible Hackage versions. Pioneering — upstream hasn't
 # published a 9.10 build (pkgmgr-rs#528).
 let { standaloneTest, Attrs, BuildSpec, Local, Needs, OutputBin, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let ghc = import "../ghc/build.ncl" in
 let cabal = import "../cabal/build.ncl" in
 let gmp = import "../gmp/build.ncl" in
@@ -40,7 +40,7 @@ let version = "1.12.0" in
       extract = true,
       strip_prefix = "tamarin-prover-%{version}",
     } | Source,
-    base,
+    base-build,
     ghc,
     cabal,
     gmp,

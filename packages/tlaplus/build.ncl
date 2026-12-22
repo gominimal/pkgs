@@ -2,7 +2,7 @@ let { Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = impor
 # The TLA+ tools (tla2tools.jar): the TLC model checker, the SANY parser and
 # semantic checker, and the PlusCal translator, built from tlaplus/tlaplus
 # source with the JDK alone (see build.sh), plus /usr/bin launchers.
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let grep = import "../grep/build.ncl" in
@@ -25,7 +25,7 @@ let commit = "5a47802b5c391f59ecdd44117981f4ff8c0656ba" in
       extract = true,
       strip_prefix = "tlaplus-%{version}",
     } | Source,
-    base,
+    base-build,
   ],
   runtime_deps = [
     bash, # the launchers are /bin/sh scripts

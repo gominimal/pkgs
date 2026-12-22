@@ -1,6 +1,6 @@
 let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, Source, .. } = import "minimal.ncl" in
 let { target, .. } = import "config.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
 let version = "0.12.0" in
@@ -20,7 +20,7 @@ let version = "0.12.0" in
           sha256 = "ce1d8583a588c1065afc6808ee2d80746d463228323281e625300b3c5df35491",
         } | Source,
     } target,
-    base,
+    base-build,
   ],
   runtime_deps = [
     glibc,

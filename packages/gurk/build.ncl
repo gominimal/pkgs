@@ -1,5 +1,5 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, OutputBin, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let patch = import "../patch/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
 let perl = import "../perl/build.ncl" in
@@ -30,7 +30,7 @@ let version = "0.11.0" in
       extract = true,
       strip_prefix = "gurk-rs-%{version}",
     } | Source,
-    base,
+    base-build,
     patch,
     pkgconf,
     perl,

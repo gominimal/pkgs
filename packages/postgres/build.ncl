@@ -1,7 +1,7 @@
 let { Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let make = import "../make/build.ncl" in
 let perl = import "../perl/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let grep = import "../grep/build.ncl" in
@@ -59,7 +59,7 @@ in
       url = "gs://minimal-staging-archives/postgresql-%{version}.tar.gz",
       sha256 = "763a0da85d78278db309b7fdc63dc7f980b256507a97384f074a6c78dd6d926a",
     } | Source,
-    base,
+    base-build,
     make,
     perl,
     toolchain,

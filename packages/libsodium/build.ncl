@@ -1,6 +1,7 @@
 let { Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let { target, .. } = import "config.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let make = import "../make/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
@@ -27,7 +28,7 @@ let version = "1.0.22" in
           strip_prefix = "libsodium-e18eee6532f5dc4b0f7ee99024e24bf4c8e12fc2",
         } | Source,
     } target,
-    base,
+    base-build,
     make,
     toolchain,
   ],

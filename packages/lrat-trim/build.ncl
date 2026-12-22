@@ -1,5 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputBin, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let cadical = import "../cadical/build.ncl" in
@@ -24,7 +25,7 @@ let commit = "423194927df747528d5b7364806b5b77b2660c12" in
       extract = true,
       strip_prefix = "arminbiere-lrat-trim-4231949",
     } | Source,
-    base,
+    base-build,
     toolchain,
     make,
   ],

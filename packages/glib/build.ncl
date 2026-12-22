@@ -1,6 +1,6 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, .. } = import "minimal.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let meson = import "../meson/build.ncl" in
 let ninja = import "../ninja/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
@@ -23,7 +23,7 @@ let version = "2.90.3" in
       extract = true,
       strip_prefix = "glib-%{version}",
     } | Source,
-    base,
+    base-build,
     meson,
     ninja,
     pkgconf,

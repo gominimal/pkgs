@@ -2,7 +2,7 @@ let { standaloneTest, BuildSpec, Local, OutputBin, OutputData, Source, .. } = im
 
 let version = "3.5.2" in
 
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
 let make = import "../make/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -25,7 +25,7 @@ let zstd = import "../zstd/build.ncl" in
       extract = true,
       strip_prefix = "rsync-%{version}",
     } | Source,
-    base,
+    base-build,
     toolchain,
     make,
     gcc,

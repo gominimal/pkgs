@@ -1,6 +1,6 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let { target, .. } = import "config.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let grep = import "../grep/build.ncl" in
@@ -27,7 +27,7 @@ let version = "2.9.9" in
           sha256 = "038787cef2029b4c8260abfea17bbfd7b7af2d62e023d4d629d0006848c36df1",
         } | Source,
     } target,
-    base,
+    base-build,
     python,
   ],
   runtime_deps = [

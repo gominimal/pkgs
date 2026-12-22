@@ -1,5 +1,5 @@
 let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let make = import "../make/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
@@ -19,7 +19,7 @@ let version = "10.6p2" in
       extract = true,
       strip_prefix = "openssh-%{version}",
     } | Source,
-    base,
+    base-build,
     make,
     pkgconf,
     toolchain,

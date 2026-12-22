@@ -2,6 +2,7 @@ let { Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, OutputLib, Source, 
 let { target, .. } = import "config.ncl" in
 let alex = import "../alex/build.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash = import "../bash/build.ncl" in
 let binutils = import "../binutils/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -34,7 +35,7 @@ let version = "9.10.3" in
         extract = false,
       } | Source,
       alex,
-      base,
+      base-build,
       bash,
       happy,
       perl,

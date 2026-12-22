@@ -1,7 +1,7 @@
 # Imported from Wolfi `sops` by `pkgmgr import-wolfi` (go build),
 # with outputs + runtime_deps refined from a verified `minimal package` build.
 let { Attrs, BuildSpec, Local, Needs, OutputBin, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let go = import "../go/build.ncl" in
 let patch = import "../patch/build.ncl" in
@@ -27,7 +27,7 @@ let version = "3.13.3" in
       extract = true,
       strip_prefix = "sops-%{version}",
     } | Source,
-    base,
+    base-build,
     go,
     patch,
     toolchain,

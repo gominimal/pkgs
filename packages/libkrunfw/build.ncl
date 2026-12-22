@@ -1,6 +1,6 @@
 let { BuildSpec, Local, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bc = import "../bc/build.ncl" in
 let bison = import "../bison/build.ncl" in
 let cpio = import "../cpio/build.ncl" in
@@ -51,7 +51,7 @@ let kernel_version = "6.12.115" in
       url = "https://github.com/libkrun/linux/archive/refs/tags/v%{version}-%{kernel_version}.tar.gz",
       sha256 = "050fcea96b607e49f135f270472bc95346c172c9d6df5f9256aeb6f7972675d5",
     } | Source,
-    base,
+    base-build,
     toolchain,
     make,
     flex,

@@ -1,6 +1,6 @@
 let { Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let { target, .. } = import "config.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let grep = import "../grep/build.ncl" in
@@ -43,7 +43,7 @@ in
           sha256 = arm64_sha256,
         } | Source,
     } target,
-    base,
+    base-build,
   ],
   runtime_deps = [
     bash, # /usr/bin/mvnd wrapper, bin/mvnd.sh and the embedded Maven's scripts

@@ -1,5 +1,5 @@
 let { standaloneTest, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash = import "../bash/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let bun = import "../bun/build.ncl" in
@@ -23,7 +23,7 @@ let models_dev_rev = "5671206159abb8ce8b6765674a23c4ad0bb72674" in
       url = "https://github.com/anomalyco/models.dev/archive/%{models_dev_rev}.tar.gz",
       sha256 = "0f68db87a690c9a85bd747666d7cfca120eaee20acb66acda130bef40ee21b4b",
     } | Source,
-    base,
+    base-build,
     bun,
   ],
 

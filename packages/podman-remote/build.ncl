@@ -1,6 +1,6 @@
 # Auto-bootstrapped from https://github.com/containers/podman by `pkgmgr import github` (go build).
 let { standaloneTest, Attrs, BuildSpec, Local, Needs, OutputBin, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let go = import "../go/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let version = "6.2.1" in
@@ -14,7 +14,7 @@ let version = "6.2.1" in
       extract = true,
       strip_prefix = "podman-%{version}",
     } | Source,
-    base,
+    base-build,
     go,
     toolchain,
   ],

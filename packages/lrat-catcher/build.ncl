@@ -1,5 +1,5 @@
 let { Attrs, BuildSpec, Local, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -25,7 +25,7 @@ let commit = "ae17e8a3475345e87cb0f2e183cb3ce65fb263ab" in
       extract = true,
       strip_prefix = "leansolving-lrat-catcher-ae17e8a",
     } | Source,
-    base,
+    base-build,
     toolchain,
   ],
 

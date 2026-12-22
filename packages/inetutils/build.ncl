@@ -1,5 +1,5 @@
 let { Attrs, BuildSpec, Local, OutputBin, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let grep = import "../grep/build.ncl" in
@@ -17,7 +17,7 @@ let version = "2.8" in
       url = "gs://minimal-staging-archives/inetutils-%{version}.tar.gz",
       sha256 = "57b3cf4f77555992881e5ba2a09a63b05aa2c56342a60ed4305b5f45938390b5"
     } | Source,
-    base,
+    base-build,
     make,
     sed,
     toolchain,

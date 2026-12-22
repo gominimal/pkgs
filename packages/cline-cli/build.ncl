@@ -1,5 +1,6 @@
 let { standaloneTest, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash = import "../bash/build.ncl" in
 let bun = import "../bun/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
@@ -30,7 +31,7 @@ let version = "3.0.77" in
       extract = true,
       strip_prefix = "cline-cli-v%{version}",
     } | Source,
-    base,
+    base-build,
     bun,
   ],
 

@@ -1,5 +1,5 @@
 let { subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
@@ -24,7 +24,7 @@ let version = "4.9.3" in
       extract = true,
       strip_prefix = "fish-%{version}",
     } | Source,
-    base,
+    base-build,
     toolchain,
     rust,
     cmake,

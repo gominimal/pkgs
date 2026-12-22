@@ -1,7 +1,7 @@
 # Imported from Wolfi `esbuild` by `pkgmgr import-wolfi` (go build),
 # with outputs + runtime_deps refined from a verified `minimal package` build.
 let { Attrs, BuildSpec, Local, Needs, OutputBin, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let grep = import "../grep/build.ncl" in
@@ -19,7 +19,7 @@ let version = "0.28.2" in
       extract = true,
       strip_prefix = "esbuild-%{version}",
     } | Source,
-    base,
+    base-build,
     go,
     toolchain,
   ],

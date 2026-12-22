@@ -1,6 +1,7 @@
 # ocaml-community/calendar — date/time library (github release, gs://-mirrored). Needs re + stdlib unix; dep of easy_logging → charon-ml.
 let { Attrs, BuildSpec, Local, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let ocaml = import "../ocaml/build.ncl" in
 let dune = import "../dune/build.ncl" in
 let ocamlfind = import "../ocamlfind/build.ncl" in
@@ -19,7 +20,7 @@ let version = "3.0.0" in
       extract = true,
       strip_prefix = "calendar-3.0.0",
     } | Source,
-    base,
+    base-build,
     ocaml,
     dune,
     ocamlfind,

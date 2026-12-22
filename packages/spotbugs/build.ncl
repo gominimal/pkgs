@@ -1,5 +1,5 @@
 let { Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let bash = import "../bash/build.ncl" in
@@ -20,7 +20,7 @@ let version = "4.10.5" in
       url = "https://github.com/spotbugs/spotbugs/releases/download/%{version}/spotbugs-%{version}.tgz",
       sha256 = "cce3244900cc215ccd9f5a8db29ed9468fc47824faf662f4fad005343d96007e",
     } | Source,
-    base,
+    base-build,
   ],
   runtime_deps = [
     # bin/spotbugs is a POSIX sh script that calls ls, expr, dirname, uname

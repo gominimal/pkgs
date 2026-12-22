@@ -1,5 +1,5 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let meson = import "../meson/build.ncl" in
 let ninja = import "../ninja/build.ncl" in
@@ -19,7 +19,7 @@ let version = "3.2.1" in
       extract = true,
       strip_prefix = "vmaf-%{version}",
     } | Source,
-    base,
+    base-build,
     toolchain,
     meson,
     nasm,

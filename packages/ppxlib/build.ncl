@@ -1,6 +1,7 @@
 # Auto-bootstrapped from https://github.com/ocaml-ppx/ppxlib by `pkgmgr bootstrap` (ocaml/dune build).
 let { Attrs, BuildSpec, Local, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let ocaml = import "../ocaml/build.ncl" in
 let dune = import "../dune/build.ncl" in
 let ocaml-compiler-libs = import "../ocaml-compiler-libs/build.ncl" in
@@ -22,7 +23,7 @@ let version = "0.39.0" in
       extract = true,
       strip_prefix = "ppxlib-%{version}",
     } | Source,
-    base,
+    base-build,
     ocaml,
     dune,
     ocaml-compiler-libs,

@@ -1,5 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
 let make = import "../make/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -53,7 +54,7 @@ let version = "1.11.1" in
     { file = "CVE-2026-66035.patch" } | Local,
     { file = "CVE-2026-58050.patch" } | Local,
     { file = "CVE-2026-58051.patch" } | Local,
-    base,
+    base-build,
     cmake,
     make,
     toolchain,

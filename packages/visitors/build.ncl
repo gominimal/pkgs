@@ -4,6 +4,7 @@
 # ppxlib >= 0.37.0, ppx_deriving >= 5.0) and stays clear of OCaml 5.4+ APIs.
 let { Attrs, BuildSpec, Local, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let ocaml = import "../ocaml/build.ncl" in
 let dune = import "../dune/build.ncl" in
 let ocamlfind = import "../ocamlfind/build.ncl" in
@@ -24,7 +25,7 @@ let version = "20251114" in
       extract = true,
       strip_prefix = "visitors-%{version}",
     } | Source,
-    base,
+    base-build,
     ocaml,
     dune,
     ocamlfind,

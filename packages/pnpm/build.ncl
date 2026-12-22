@@ -1,6 +1,6 @@
 let { subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let { target, .. } = import "config.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let sed = import "../sed/build.ncl" in
@@ -38,7 +38,7 @@ let version = "12.30.1" in
       url = "https://registry.npmjs.org/pnpm/-/pnpm-%{version}.tgz",
       sha256 = "a9b3e7fecaed8b0948da2739d81946ad9b01576b615970eef267e3e7f6432104"
     } | Source,
-    base,
+    base-build,
     tar,
   ],
   runtime_deps = [

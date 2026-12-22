@@ -1,5 +1,5 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash = import "../bash/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
@@ -24,7 +24,7 @@ let version = "1.10.0" in
       url = "https://registry.npmjs.org/@earendil-works/pi-coding-agent/-/pi-coding-agent-%{version}.tgz",
       sha256 = "a8b6f0e05aa30d86a01151faea1a5571b894783fb4c2aefc181005a119f2a7f4",
     } | Source,
-    base,
+    base-build,
     node-lts,
   ],
   runtime_deps = [

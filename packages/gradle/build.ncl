@@ -1,5 +1,5 @@
 let { Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let bash = import "../bash/build.ncl" in
@@ -18,7 +18,7 @@ let version = "9.9.4" in
       url = "https://services.gradle.org/distributions/gradle-%{version}-bin.zip",
       sha256 = "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b",
     } | Source,
-    base,
+    base-build,
     python,
   ],
   runtime_deps = [

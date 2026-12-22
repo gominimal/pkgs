@@ -1,7 +1,7 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, .. } = import "minimal.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let cabal = import "../cabal/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let ghc = import "../ghc/build.ncl" in
 let gmp = import "../gmp/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
@@ -17,7 +17,7 @@ let version = "3.11.1" in
       extract = true,
       strip_prefix = "stack-%{version}",
     } | Source,
-    base,
+    base-build,
     cabal,
     ghc,
     gmp,

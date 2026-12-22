@@ -1,5 +1,5 @@
 let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let make = import "../make/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let ncurses = import "../ncurses/build.ncl" in
@@ -19,7 +19,7 @@ let version = "710" in
     # reached the terminal unfiltered. Upstream 7590475b, first in the 713
     # beta; 710 is the latest release.
     { file = "CVE-2026-145754.patch" } | Local,
-    base,
+    base-build,
     make,
     patch,
     toolchain,

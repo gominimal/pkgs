@@ -1,5 +1,5 @@
 let { Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let make = import "../make/build.ncl" in
 
@@ -26,7 +26,7 @@ let version = "5.9.2" in
       extract = true,
       strip_prefix = "zsh-%{version}",
     } | Source,
-    base,
+    base-build,
     toolchain,
     make,
     ncurses,

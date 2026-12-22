@@ -1,5 +1,5 @@
 let { Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
 let gettext = import "../gettext/build.ncl" in
@@ -32,7 +32,7 @@ let version = "0.13.0" in
       extract = true,
       strip_prefix = "neovim-%{version}",
     } | Source,
-    base,
+    base-build,
     cmake,
     gettext, # msgfmt, for building the locale files
     make, # cmake/Deps.cmake hard-requires GNU Make even for non-bundled builds

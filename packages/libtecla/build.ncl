@@ -5,7 +5,7 @@
 # archive sources; there is no `source_provenance` category that fits it.
 let { Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let make = import "../make/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let ncurses = import "../ncurses/build.ncl" in
@@ -38,7 +38,7 @@ let version = "1.6.3" in
       # `strip_prefix = "libtecla"` doesn't match — extract as-is and `cd
       # libtecla` in build.sh instead. Tecla builds in its own source tree.
     } | Source,
-    base,
+    base-build,
     make,
     toolchain,
     ncurses,

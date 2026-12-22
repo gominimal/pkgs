@@ -1,5 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputData, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let lean = import "../lean/build.ncl" in
 let mathlib-oleans = import "../mathlib-oleans/build.ncl" in
 
@@ -40,7 +41,7 @@ let version = "4.36.0" in
   build_deps =
     [
       { file = "build.sh" } | Local,
-      base,
+      base-build,
       # lean and mathlib-oleans are runtime deps (below), so they are in
       # this build too.
     ]

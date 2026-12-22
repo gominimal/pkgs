@@ -1,6 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let tar = import "../tar/build.ncl" in
 let make = import "../make/build.ncl" in
 
@@ -13,7 +13,7 @@ let version = "2.19.0" in
       url = "https://github.com/scop/bash-completion/releases/download/%{version}/bash-completion-%{version}.tar.xz",
       sha256 = "2cd4103fedb5ab801d5dcee45fecc894a5452a76c9d4986039692b2f8899829f",
     } | Source,
-    base,
+    base-build,
     make,
     tar,
   ],

@@ -2,6 +2,7 @@
 # and links system GMP — the T3 "C-system-lib" path, Phase A's capstone.
 let { Attrs, BuildSpec, Local, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let ocaml = import "../ocaml/build.ncl" in
 let ocamlfind = import "../ocamlfind/build.ncl" in
 let make = import "../make/build.ncl" in
@@ -21,7 +22,7 @@ let version = "1.14" in
       extract = true,
       strip_prefix = "Zarith-release-%{version}",
     } | Source,
-    base,
+    base-build,
     ocaml,
     ocamlfind,
     make,

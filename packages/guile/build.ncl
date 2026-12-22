@@ -1,6 +1,6 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let make = import "../make/build.ncl" in
@@ -30,7 +30,7 @@ let version = "3.0.12" in
       # untarred by build.sh: prebuilt/<triple>/Makefile.in are hard links, which extraction drops
       extract = false,
     } | Source,
-    base,
+    base-build,
     make,
     pkgconf,
     toolchain,

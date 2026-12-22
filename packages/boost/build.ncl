@@ -1,7 +1,8 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let { target, .. } = import "config.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
+let which = import "../which/build.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let python = import "../python/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -20,7 +21,8 @@ let version = "1.93.0" in
       url = "gs://minimal-staging-archives/boost-%{version}-b2-nodocs.tar.xz",
       sha256 = "1baff5ff15cf3a36b09711761b2487bab4ad8a32b752419e60ea0c99ee04320f",
     } | Source,
-    base,
+    base-build,
+    which, # the build runs `which` (gominimal/pkgs#2031)
     python,
     toolchain,
     bzip2,

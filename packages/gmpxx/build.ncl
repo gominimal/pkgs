@@ -1,5 +1,6 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let gmp = import "../gmp/build.ncl" in
@@ -22,7 +23,7 @@ let version = "6.3.0" in
       url = "https://mirrors.kernel.org/gnu/gmp/gmp-%{version}.tar.xz",
       sha256 = "a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898"
     } | Source,
-    base,
+    base-build,
     gmp,
     m4,
     make,

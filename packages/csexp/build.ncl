@@ -1,5 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let ocaml = import "../ocaml/build.ncl" in
 let dune = import "../dune/build.ncl" in
 let ocamlfind = import "../ocamlfind/build.ncl" in
@@ -18,7 +19,7 @@ let version = "1.6.0" in
       sha256 = "83cd85f3af9d37d2da68205cf5ead34f347ce4518cc50705913fa844b24502a5",
       extract = false,
     } | Source,
-    base,
+    base-build,
     ocaml,
     dune,
     toolchain,

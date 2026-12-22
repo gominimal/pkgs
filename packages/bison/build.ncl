@@ -3,7 +3,7 @@ let { target, .. } = import "config.ncl" in
 
 # TODO: When packaging i see errors like: /usr/bin/bison: m4 subprocess failed: No such file or directory
 # Maybe m4 needs to be a runtime_dep here?
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let flex = import "../flex/build.ncl" in
 let m4 = import "../m4/build.ncl" in
 let make = import "../make/build.ncl" in
@@ -31,7 +31,7 @@ let version = "3.8.2" in
     # output file names"). The patch also carries the matching edit to the
     # shipped, generated src/parse-gram.[ch].
     { file = "0002-CVE-2026-56390-output-file-names.patch" } | Local,
-    base,
+    base-build,
     make,
     flex,
     m4,

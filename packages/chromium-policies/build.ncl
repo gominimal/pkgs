@@ -1,5 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputData, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let jq = import "../jq/build.ncl" in
 let openssl = import "../openssl/build.ncl" in
 
@@ -54,7 +55,7 @@ let openssl = import "../openssl/build.ncl" in
   build_deps = [
     { file = "build.sh" } | Local,
     { file = "ca-distrusted-certificates.json" } | Local,
-    base,
+    base-build,
     jq,
     openssl,
   ],

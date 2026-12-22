@@ -2,7 +2,7 @@ let { Attrs, BuildSpec, Local, OutputData, Source, Test, .. } = import "minimal.
 # Leaflet, the browser map library. No bin: installed from the sha256-pinned registry
 # tarball into a package-private prefix under /usr/libexec (the same layout `npm install
 # -g --prefix` produces for `serve` and `next`), so a project can link it into node_modules.
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let node-lts = import "../node-lts/build.ncl" in
 let version = "1.9.4" in
 {
@@ -13,7 +13,7 @@ let version = "1.9.4" in
       url = "https://registry.npmjs.org/leaflet/-/leaflet-%{version}.tgz",
       sha256 = "84c65a256e50657896f54c33bd857b6849ebe94c817803be818bf32a3dde0b77",
     } | Source,
-    base,
+    base-build,
   ],
   runtime_deps = [],
   cmd = "./build.sh",

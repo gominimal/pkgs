@@ -1,5 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let pi-coding-agent = import "../pi-coding-agent/build.ncl" in
 
 # No release tag of minimal-skills holds sandbox/pi yet, so the pin is a commit.
@@ -15,7 +16,7 @@ let commit = "a7d1e9462dcb91338403ba7c0ab141cc3ab1c37b" in
       extract = true,
       strip_prefix = "minimal-skills-%{commit}",
     } | Source,
-    base,
+    base-build,
   ],
 
   # The pi wrapper in pi-coding-agent passes /usr/share/pi/minimal to pi when

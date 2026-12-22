@@ -1,7 +1,7 @@
 let { Attrs, BuildSpec, Local, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let tree-sitter = import "../tree-sitter/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
@@ -18,7 +18,7 @@ let version = "0.5.4" in
       extract = true,
       strip_prefix = "tree-sitter-markdown-%{version}",
     } | Source,
-    base,
+    base-build,
     toolchain,
   ],
   runtime_deps = [

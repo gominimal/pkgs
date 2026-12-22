@@ -1,5 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let maki-cli = import "../maki-cli/build.ncl" in
 
 # No release tag of minimal-skills holds the Maki files yet, so the pin is a
@@ -16,7 +17,7 @@ let commit = "a7d1e9462dcb91338403ba7c0ab141cc3ab1c37b" in
       extract = true,
       strip_prefix = "minimal-skills-%{commit}",
     } | Source,
-    base,
+    base-build,
   ],
 
   # The maki wrapper in maki-cli reads the primer this package installs. The

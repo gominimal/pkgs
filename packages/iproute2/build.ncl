@@ -1,5 +1,5 @@
 let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bison = import "../bison/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let flex = import "../flex/build.ncl" in
@@ -21,7 +21,7 @@ let version = "7.3.0" in
       extract = true,
       strip_prefix = "iproute2-%{version}",
     } | Source,
-    base,
+    base-build,
     bison,
     flex,
     m4,

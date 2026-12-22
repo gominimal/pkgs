@@ -1,5 +1,5 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let bun = import "../bun/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
@@ -33,7 +33,7 @@ let version = "19.8.6" in
       url = "https://github.com/can1357/oh-my-pi/archive/refs/tags/v%{version}.tar.gz",
       sha256 = "1c98a5175ca5b5e83d0dfc83a31a8bf568803752ca120232a266b18bd36ca2e9",
     } | Source,
-    base,
+    base-build,
     bun,
     cmake,
     # Deterministic getrandom/getentropy for the offline cargo build (see build.sh).
