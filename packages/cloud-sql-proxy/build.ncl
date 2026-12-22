@@ -4,7 +4,7 @@ let go = import "../go/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "2.28.3" in
+let version = "2.28.4" in
 {
   name = "cloud-sql-proxy",
   build_deps = [
@@ -13,7 +13,7 @@ let version = "2.28.3" in
     { file = "minimal-build.sh" } | Local,
     {
       url = "https://github.com/GoogleCloudPlatform/cloud-sql-proxy/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "badb2859a320b0da4d700f623260d4685744c4ce6992f8fd6e7ab67933293aba",
+      sha256 = "95c522af4f71ab29483b7c27d02e762b47ce2a97315369afd885537bbbc639d2",
       extract = true,
       strip_prefix = "cloud-sql-proxy-%{version}",
     } | Source,
