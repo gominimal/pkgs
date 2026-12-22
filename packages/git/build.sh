@@ -30,6 +30,14 @@ make DESTDIR=$OUTPUT_DIR INSTALL_SYMLINKS=1 install
 # Remove some ancillary tools that ship with git by default, but depend on random packages like perl
 rm "${OUTPUT_DIR}/usr/bin/gitk"
 rm "${OUTPUT_DIR}/usr/bin/git-cvsserver"
+# git-core/git-cvsserver is a link to the one just removed.
+rm "${OUTPUT_DIR}/usr/libexec/git-core/git-cvsserver"
+
+broken=$(find -L "${OUTPUT_DIR}/usr/libexec/git-core" -type l)
+[ -z "$broken" ] || {
+  echo "ERROR: broken links in git-core: $broken" >&2
+  exit 1
+}
 
 find -L "${OUTPUT_DIR}/usr/bin" -xtype f -executable | xargs strip --strip-debug || true
 find -L "${OUTPUT_DIR}/usr/libexec/git-core" -xtype f -executable | xargs strip --strip-debug || true
