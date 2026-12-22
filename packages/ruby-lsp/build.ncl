@@ -23,7 +23,7 @@ let pinned_version = version in
   # nor toolchain carries make.
   build_deps = [
     { file = "build.sh" } | Local,
-    # Pins the composed bundle's ruby-lsp to this version (#799).
+    # Caps the composed bundle's ruby-lsp at this version (#799).
     { file = "pin-composed-ruby-lsp.rb" } | Local,
     {
       url = "https://rubygems.org/downloads/ruby-lsp-%{version}.gem",
@@ -90,26 +90,43 @@ let pinned_version = version in
         ],
       } | Test,
 
-    # The composed Gemfile for an empty project pins ruby-lsp exactly to the
-    # packaged version, and the unpinned ">= 0.18.0" is absent.
-    composed_bundle_pins_ruby_lsp =
+    # The composed Gemfile for an empty project caps ruby-lsp at the packaged
+    # version.
+    composed_bundle_caps_ruby_lsp =
       {
         class = 'Standalone,
         test_deps = [],
         cmds = [
-          ["/bin/bash", "-c", "cd $(mktemp -d) && mkdir .ruby-lsp && ruby -I /usr/lib/ruby-lsp/gems/gems/ruby-lsp-%{pinned_version}/lib -e 'require \"ruby_lsp/setup_bundler\"; RubyLsp::SetupBundler.new(Dir.pwd, launcher: true).send(:write_custom_gemfile)' && grep -qxF 'gem \"ruby-lsp\", \"= %{pinned_version}\", require: false, group: :development' .ruby-lsp/Gemfile && ! grep -qF '>= 0.18.0' .ruby-lsp/Gemfile"],
+          ["/bin/bash", "-c", "cd $(mktemp -d) && mkdir .ruby-lsp && ruby -I /usr/lib/ruby-lsp/gems/gems/ruby-lsp-%{pinned_version}/lib -e 'require \"ruby_lsp/setup_bundler\"; RubyLsp::SetupBundler.new(Dir.pwd, launcher: true).send(:write_custom_gemfile)' && grep -qxE 'gem \"ruby-lsp\", \">= [0-9.]+\", \"<= %{pinned_version}\", require: false, group: :development' .ruby-lsp/Gemfile"],
         ],
       } | Test,
 
     # The launcher runs the packaged ruby-lsp even when the cache holds a newer
-    # one (a fake 99.0.0 that prints "fake"). Without the wrapper's
-    # _<version>_ argument the binstub activates the fake.
-    launcher_ignores_newer_cached_ruby_lsp =
+    # one, or another copy of the same version (fakes that print "fake"). The
+    # wrapper's _<version>_ argument covers the first, its GEM_PATH order the
+    # second.
+    launcher_ignores_cached_ruby_lsp =
       {
         class = 'Standalone,
         test_deps = [],
         cmds = [
-          ["/bin/bash", "-c", "export XDG_CACHE_HOME=$(mktemp -d) && c=$XDG_CACHE_HOME/ruby-lsp/gems && mkdir -p $c/specifications $c/gems/ruby-lsp-99.0.0/exe && printf '#!/usr/bin/env ruby\\nputs \"fake\"\\n' > $c/gems/ruby-lsp-99.0.0/exe/ruby-lsp && chmod +x $c/gems/ruby-lsp-99.0.0/exe/ruby-lsp && printf 'Gem::Specification.new { |s| s.name = \"ruby-lsp\"; s.version = \"99.0.0\"; s.summary = \"t\"; s.authors = [\"t\"]; s.files = []; s.bindir = \"exe\"; s.executables = [\"ruby-lsp\"] }\\n' > $c/specifications/ruby-lsp-99.0.0.gemspec && out=$(ruby-lsp --version) && echo \"$out\" && ! echo \"$out\" | grep -q fake && echo \"$out\" | grep -qF %{pinned_version}"],
+          [
+            "/bin/bash",
+            "-euc",
+            m%"
+              for v in 99.0.0 %{pinned_version}; do
+                export XDG_CACHE_HOME=$(mktemp -d)
+                c=$XDG_CACHE_HOME/ruby-lsp/gems
+                mkdir -p "$c/specifications" "$c/gems/ruby-lsp-$v/exe"
+                printf '#!/usr/bin/env ruby\nputs "fake"\n' > "$c/gems/ruby-lsp-$v/exe/ruby-lsp"
+                chmod +x "$c/gems/ruby-lsp-$v/exe/ruby-lsp"
+                echo "Gem::Specification.new { |s| s.name = 'ruby-lsp'; s.version = '$v'; s.summary = 't'; s.authors = ['t']; s.files = []; s.bindir = 'exe'; s.executables = ['ruby-lsp'] }" > "$c/specifications/ruby-lsp-$v.gemspec"
+                out=$(ruby-lsp --version)
+                echo "cached $v: launcher ran $out"
+                if [ "$out" != "%{pinned_version}" ]; then exit 1; fi
+              done
+            "%,
+          ],
         ],
       } | Test,
   },
