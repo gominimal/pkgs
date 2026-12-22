@@ -9,6 +9,8 @@ let version = "10.1.3" in
   name = "lerna",
   build_deps = [
     { file = "build.sh" } | Local,
+    { file = "package.json" } | Local,
+    { file = "package-lock.json" } | Local,
     base,
     node-lts,
   ],

@@ -5,7 +5,7 @@ let toolchain = import "../toolchain/build.ncl" in
 let make = import "../make/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "4.0.4" in
+let version = "4.0.5" in
 {
   name = "kissat",
   # Kissat, the SAT solver Kani runs CBMC with by default (`--solver kissat`
@@ -15,7 +15,7 @@ let version = "4.0.4" in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/arminbiere/kissat/archive/refs/tags/rel-%{version}.tar.gz",
-      sha256 = "bfe93eaa6323b48011e4b1fcf74b3f2e20f9de544767e728009e5b2018296193",
+      sha256 = "85c90b2d66572a24b3e2a9e88b65de321c5aa2104f9af2e5b5ec028f458bb057",
       extract = true,
       strip_prefix = "kissat-rel-%{version}",
     } | Source,

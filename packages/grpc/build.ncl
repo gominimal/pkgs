@@ -1,12 +1,12 @@
 let { subsetOf, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 
-let version = "1.86.0" in
+let version = "1.86.1" in
 
 let base = import "../base/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let binutils = import "../binutils/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let linux_headers = import "../linux_headers/build.ncl" in
 let make = import "../make/build.ncl" in
@@ -28,14 +28,14 @@ let python = import "../python/build.ncl" in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/grpc/grpc/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "03d350c8823a82a01612032a564a98d98bf20755d66dbc23107a853c5517cf32",
+      sha256 = "b53ea98ecd8f5faeb0243aa51e9890ebe2e3350c7c1fbb32b5704cea08d95f29",
       extract = true,
       strip_prefix = "grpc-%{version}",
     } | Source,
     # grpc 1.84.0 added `third_party/grpc-proto` as a git submodule, which the
     # GitHub tag archive leaves empty (CMake then can't find
     # grpc/reflection/v1/reflection.proto). Pinned to the submodule commit at
-    # v1.86.0; the sha256 is the one grpc's own CMakeLists.txt records for this
+    # v1.86.1; the sha256 is the one grpc's own CMakeLists.txt records for this
     # archive. build.sh unpacks it into place. Re-check the pin on every bump.
     {
       url = "https://github.com/grpc/grpc-proto/archive/dd549fc4ed04b60b0fdd3866b82ef0a7c87c6e4f.tar.gz",
@@ -58,7 +58,7 @@ let python = import "../python/build.ncl" in
     glibc,
     # The system trust store grpc reads instead of its own roots.pem (build.sh).
     ca-certificates,
-    subsetOf gcc ["libgcc", "libstdcpp"],
+    subsetOf gcc-runtime ["libgcc", "libstdcpp"],
     abseil-cpp,
     c-ares,
     openssl,

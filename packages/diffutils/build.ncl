@@ -88,6 +88,9 @@ let version = "3.12" in
             } | Source,
         } target,
       ],
+      runtime_deps = [
+        glibc,
+      ],
       outputs = {
         usr_bin = { glob = "usr/bin/**/*" } | OutputLib,
         usr_share = { glob = "usr/share/**/*" } | OutputLib,

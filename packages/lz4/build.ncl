@@ -72,6 +72,9 @@ let version = "1.11.1" in
             } | Source,
         } target,
       ],
+      runtime_deps = [
+        glibc,
+      ],
       outputs = {
         lz4 = { glob = "usr/bin/lz4" } | OutputBin,
         lz4c = { glob = "usr/bin/lz4c" } | OutputBin,

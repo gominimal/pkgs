@@ -7,6 +7,10 @@ set -e
 tar -xof sqlite-autoconf-3550000.tar.gz
 cd sqlite-autoconf-3550000
 
+# FTS5 fixes from sqlite trunk past 3.55.0 (CVE-2026-152923, -154739, -154740,
+# -154741, -154742), rewritten against the amalgamation; see the patch header.
+patch -Np1 -F0 -i ../fts5-cve-2026-12.patch
+
 case $(uname -m) in
   x86_64)  MARCH="-march=x86-64-v3" ;;
   aarch64) MARCH="-march=armv8-a" ;;

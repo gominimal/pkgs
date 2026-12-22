@@ -4,6 +4,11 @@ set -e
 tar -xof "util-linux-${MINIMAL_ARG_VERSION}.tar.xz"
 cd "util-linux-${MINIMAL_ARG_VERSION}"
 
+# GHSA-j69r-f6qq-4874 backport (see build.ncl). -F0 refuses fuzzy hunks, so a
+# bump that moves the context fails here instead of landing the change
+# elsewhere; -N + set -e fail the build once a release already carries it.
+patch -Np1 -F0 -i ../0001-libblkid-gpt-extend-partition-validation-GHSA-j69r.patch
+
 # 2.42.3 needed a sed here: its own CVE fix (fb8e26535, CVE-2026-78410) passed
 # RESOLVE_NO_SYMLINKS out of hook_mount_post() without including the header that
 # defines it, and this build is hermetic with no linux_headers dep, so

@@ -9,14 +9,14 @@ let setuptools = import "../setuptools/build.ncl" in
 #
 # Pure Python: build.sh turns off the optional libyaml extension, which would
 # need Cython, a C compiler and libyaml.
-let version = "6.0.4" in
+let version = "6.0.5" in
 {
   name = "py-pyyaml",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://files.pythonhosted.org/packages/source/p/pyyaml/pyyaml-%{version}.tar.gz",
-      sha256 = "e24bf71af8a432d7808fabff134d38dfe16d3cbb41f2873bb4b1e42422de0a1a",
+      sha256 = "0a4ff1cc504d5eb9d6b29df2b701379809d9a98a6d30c09a0ae135feb9b3b5f4",
       extract = true,
       strip_prefix = "pyyaml-%{version}",
     } | Source,

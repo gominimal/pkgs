@@ -3,17 +3,17 @@ let base = import "../base/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let gcc = import "../gcc/build.ncl" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "1.59.0" in
+let version = "1.60.0" in
 {
   name = "just",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/casey/just/archive/refs/tags/%{version}.tar.gz",
-      sha256 = "20f876880851f1cc67fc7eb7589c7f7ccaa7612d827feac75797cf4a6ed729aa",
+      sha256 = "cafc7ad44e53829ff49b1c678a7c203490e209b54ba2285a76a76ae28531ef59",
       extract = true,
       strip_prefix = "just-%{version}",
     } | Source,
@@ -24,7 +24,7 @@ let version = "1.59.0" in
 
   runtime_deps = [
     glibc,
-    subsetOf gcc ["libgcc"],
+    subsetOf gcc-runtime ["libgcc"],
   ],
 
   cmd = "./build.sh",

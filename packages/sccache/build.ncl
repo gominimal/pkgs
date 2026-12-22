@@ -10,15 +10,15 @@ let make = import "../make/build.ncl" in
 let openssl = import "../openssl/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
-let gcc = import "../gcc/build.ncl" in
-let version = "0.21.0" in
+let gcc-runtime = import "../gcc-runtime/build.ncl" in
+let version = "0.22.0" in
 {
   name = "sccache",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/mozilla/sccache/v%{version}.tar.gz",
-      sha256 = "9c4e1b4f0da88a35b4018141d8331535b538a662027d8138b39d1f8099df7027",
+      sha256 = "0ae6beb0d06d5816b2057edbb16febc497c55109859a8642b8549e2422a26d6c",
       extract = true,
       strip_prefix = "sccache-%{version}",
     } | Source,
@@ -38,7 +38,7 @@ let version = "0.21.0" in
   outputs = {
     sccache = { glob = "usr/bin/sccache" } | OutputBin,
   },
-  runtime_deps = [glibc, subsetOf gcc ["libgcc"], openssl],
+  runtime_deps = [glibc, subsetOf gcc-runtime ["libgcc"], openssl],
   attrs =
     {
       upstream_version = version,

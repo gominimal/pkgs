@@ -73,12 +73,13 @@ if grep -rnF 'webpki_roots::' "$chrs_dir/src" >&2; then
 fi
 
 # --- toolchain ---------------------------------------------------------------
-# Upstream's release toolchain is clang-22 + lld (ci/defs/defs.py). PreLoad.cmake
-# then selects the hermetic toolchain file, which compiles against the glibc
-# 2.17 sysroot in contrib/sysroot (not the build host's glibc) and links
-# ClickHouse's own libc++ from contrib/llvm-project.
-LLVM=/usr/lib/llvm-22/bin
-export PATH="$LLVM:$PATH"
+# The default llvm (23): clang + lld. Upstream's release toolchain for 26.8 is
+# clang-22 (ci/defs/defs.py); cmake/tools.cmake requires clang >= 21 and sets no
+# maximum, and WERROR=0 (below) keeps a newer compiler's new warnings from
+# failing the build. PreLoad.cmake then selects the hermetic toolchain file,
+# which compiles against the glibc 2.17 sysroot in contrib/sysroot (not the
+# build host's glibc) and links ClickHouse's own libc++ from contrib/llvm-project.
+LLVM=/usr/bin
 export CC="$LLVM/clang" CXX="$LLVM/clang++"
 
 # --- Rust ----------------------------------------------------------------------
@@ -122,17 +123,20 @@ unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS ARFLAGS
 
 # --- parallelism -------------------------------------------------------------
 # The cap comes from the build: nproc and /proc/meminfo describe the whole
-# builder (96 CPUs / 355 GB on a res-server, shared by several builds), not this
-# build's share. Like foundationdb, mono and or-tools, take a quarter of the
-# CPUs; also a quarter of available memory at 3.5 GiB per job (ClickHouse
-# translation units peak at 2-3.5 GB), and never more than 16 jobs. Links run
-# one at a time (the final link alone needs several GB).
+# builder, which several builds share, not this build's share. This build is
+# weighted build_cost_multiple = 12 (build.ncl), so a shared builder reserves
+# about half of a 48-core machine, or a third of a 96-thread one, for it. Take
+# half of the CPUs and at most 32 jobs, which stays near that share on every
+# size of builder; also at most half of available memory at 3.5 GiB per job
+# (ClickHouse translation units peak at 2-3.5 GB). Links run one at a time (the
+# final link alone needs several GB). The output does not depend on the job
+# count: 16 and 48 jobs give byte-identical trees.
 mem_mib=$(awk '/^MemAvailable:/ {print int($2/1024)}' /proc/meminfo)
 cpus=$(nproc)
-jobs=$(( cpus / 4 ))
-mem_jobs=$(( mem_mib / 4 / 3584 ))
+jobs=$(( cpus / 2 ))
+mem_jobs=$(( mem_mib / 2 / 3584 ))
 if (( mem_jobs < jobs )); then jobs=$mem_jobs; fi
-if (( jobs > 16 )); then jobs=16; fi
+if (( jobs > 32 )); then jobs=32; fi
 if (( jobs < 1 )); then jobs=1; fi
 echo "clickhouse: $cpus CPUs, ${mem_mib} MiB available -> $jobs compile jobs, 1 link job"
 
