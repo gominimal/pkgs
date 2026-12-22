@@ -55,5 +55,5 @@ for lib in libldns.so.3 libuv.so.1 libgnutls.so.30 libnghttp2.so.14; do
   grep -qx "$lib" <<<"$needed" || { echo "ERROR: flame does not NEED $lib" >&2; exit 1; }
 done
 
-# Logged so two builds can be compared (reproducibility).
+# Logged so the binaries of two builds can be compared (reproducibility).
 sha256sum "$OUTPUT_DIR/usr/bin/flame"
