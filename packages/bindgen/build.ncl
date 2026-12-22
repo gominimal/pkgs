@@ -17,7 +17,9 @@ let llvm-runtime = import "../llvm-runtime/build.ncl" in
 #
 # libclang is a RUNTIME dependency: bindgen dlopens libclang.so to parse
 # headers, and needs clang's resource headers (usr/lib/clang/<ver>/) for
-# builtin includes — both from llvm-runtime.
+# builtin includes — both from llvm-runtime. bindgen finds those headers by
+# running `clang`; where there is none, pass the directory yourself:
+# `bindgen foo.h -- -resource-dir /usr/lib/clang/<ver>`.
 let version = "0.73.2" in
 {
   name = "bindgen",
@@ -59,6 +61,7 @@ let version = "0.73.2" in
   tests = {
     smoketest = standaloneTest "/bin/bindgen --version",
     # --version never loads libclang; this does, and needs clang's stddef.h too.
+    # -resource-dir because there is no `clang` here to ask (see above).
     generates_bindings =
       {
         class = 'Standalone,
@@ -67,7 +70,7 @@ let version = "0.73.2" in
           [
             "/bin/bash",
             "-c",
-            "printf '#include <stddef.h>\nstruct probe { size_t n; };\n' > h.h; out=$(/usr/bin/bindgen --formatter none h.h) || exit 1; [[ $out == *'struct probe'* ]]",
+            "printf '#include <stddef.h>\nstruct probe { size_t n; };\n' > h.h; r=(/usr/lib/clang/*); [ ${#r[@]} -eq 1 ] || exit 2; out=$(/usr/bin/bindgen --formatter none h.h -- -resource-dir \"${r[0]}\") || exit 1; [[ $out == *'struct probe'* ]]",
           ],
         ],
       } | Test,

@@ -1,6 +1,7 @@
 let { subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
+let coreutils = import "../coreutils/build.ncl" in
 let detbuild = import "../detbuild/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let rust = import "../rust/build.ncl" in
@@ -66,7 +67,7 @@ let version = "27.1.0" in
     list =
       {
         class = 'Standalone,
-        test_deps = [bash-bootstrap, grep, rust],
+        test_deps = [bash-bootstrap, coreutils, grep, rust],
         cmds = [
           [
             "/bin/bash",
