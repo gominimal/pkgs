@@ -8,6 +8,8 @@ let version = "5.8.1" in
   name = "bash-language-server",
   build_deps = [
     { file = "build.sh" } | Local,
+    { file = "package.json" } | Local,
+    { file = "package-lock.json" } | Local,
     base,
     node-lts,
   ],

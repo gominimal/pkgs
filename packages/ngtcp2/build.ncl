@@ -7,14 +7,14 @@ let pkgconf = import "../pkgconf/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let openssl = import "../openssl/build.ncl" in
 
-let version = "1.26.0" in
+let version = "1.27.0" in
 {
   name = "ngtcp2",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/ngtcp2/ngtcp2/releases/download/v%{version}/ngtcp2-%{version}.tar.gz",
-      sha256 = "85174d674e7f8fd911a827c6e483fd417b21b1f54d7853dac464cee446c8d35f",
+      sha256 = "de9ca2a5b23715d465af6345272155a629fff0c4cd61e2cf4d60d1605dd22f77",
       extract = true,
       strip_prefix = "ngtcp2-%{version}",
     } | Source,

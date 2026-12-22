@@ -37,7 +37,7 @@ let version = "18.1" in
     glibc,
     # Terminal + line editing. Built --with-system-readline so gdb uses OUR
     # readline rather than its bundled copy — a bundled copy would be invisible
-    # to pkgscan, which is the same reasoning applied to rizin's use_sys_* flags.
+    # to pkgscan.
     ncurses,
     readline,
     # XML target descriptions and remote memory maps. Effectively required in

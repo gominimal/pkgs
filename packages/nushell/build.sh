@@ -31,7 +31,7 @@ fi
 # checked against Cargo.lock) before the shim below is loaded, so no TLS session
 # runs on the shim's fixed bytes. This build has the network through `rust`,
 # which declares needs.internet. No build script in the dependency graph
-# downloads anything (checked for 0.117.0), so the build below needs no network.
+# downloads anything (checked for 0.118.0), so the build below needs no network.
 cargo fetch --locked
 
 # Deterministic build-time entropy (packages/detbuild, replacing the copy of the

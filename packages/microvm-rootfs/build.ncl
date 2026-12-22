@@ -106,9 +106,9 @@ in
       "2a8f896aec5059e80c3e57bbb678d38470cdaaa6a0926ce631baf3bc70d7e92d"
       "2344b70dc160afdcbc3aaee5763e894b59b93b383daf9a75b40b461af814ecc5",
     apk
-      "git-2.54.0-r0"
-      "ea41e2f837f1f6a8b66e72a5ece0fc75cca44f76f49cf5500d467fc5627d0ab7"
-      "5a2c6782774d2e891fc2fc3fdc50c3c2743b8eb2dc7cda69b6b723af2eedcf78",
+      "git-2.54.1-r0"
+      "6a9dc5e00013a8daecedd1c2951ec16fc69f0e5ade6847db81e86a9e658323b7"
+      "a8d6464152f823b28d80876142649bfddd8ac7959b5c24be9f8f7f2b5e2421dc",
     apk
       "iproute2-minimal-7.0.0-r0"
       "5ef23a7fd11df32dae739de6f3faca463711809eeab0391c38ad268636ee0b70"
@@ -171,9 +171,9 @@ in
       "1c108314af454a885ac0b053201db57027470c4f2309412c016897e2a2bf5d0e"
       "78c5a1993342ab1bdcdce30639fd0937e8000f6d0d85cea171f573d31decd036",
     apk
-      "libexpat-2.10.0-r0"
-      "99144fe0b1bb9316a3bc30c38707996767806661f4a0456fcf4565ac92e79b0f"
-      "e7e7408ea787ed06d00159b0ff1f9b65a63cf634f36d9e0fa7512ce2c489a503",
+      "libexpat-2.11.0-r0"
+      "cf19455af9c5c9dcd3915294d299f743553855519431bba38577b8c4a23c4373"
+      "3779d8b0dfac33f82fd4ca0749318066e6beabe77cd788aa2d9f502e74a87b07",
     apk
       "libfdisk-2.42.3-r1"
       "061e5c9c82eff00f806bd51bdd414d3ff6aaec99de02ed4c1b60f3e13578e2b7"
@@ -292,27 +292,27 @@ in
     # 1.37.0-r32 (CVE-2026-140044).
     # DROP THIS once `alpine_release` reaches a minirootfs carrying >= 1.37.0-r32.
     apk
-      "busybox-1.37.0-r32"
-      "eaeb4010d202044699cf0d58dcf4359bc05091d30cc32f1697daa984a7ec1d00"
-      "5aa726009dd00e4b0f07cc78b8ed7310c02dd628e2cc093cd8d2af577538b88b",
+      "busybox-1.37.0-r35"
+      "98d432c13f7dfcfa0e8d2c5d7e10a4f7a8d82149fb29cf22ca717b94fd96c6c9"
+      "a3b1ce37f7196f6996a01815b530cbabbef2240880d453302b5a6e5bc9f24dc2",
 
     # Base-layer override added by `pkgmgr alpine-pins --update`: the
     # alpine-minirootfs-3.24.4 base layer ships busybox-binsh 1.37.0-r31, missing
     # 1.37.0-r32 (CVE-2026-140044).
     # DROP THIS once `alpine_release` reaches a minirootfs carrying >= 1.37.0-r32.
     apk
-      "busybox-binsh-1.37.0-r32"
-      "532756e34e7416f67a49a95823a37930657edb122b59c43f4c30488558ad52c5"
-      "d07c503fd58968b3246c37a03084f053e58aaa81e7317a89983e603e93c30b8b",
+      "busybox-binsh-1.37.0-r35"
+      "85d13cc9ae34f3d91be5faa35887691a8297cc88df1c0cafde5a9ee10850b238"
+      "be137b9cc3e728ce2535d1f32eaeb7700865e7595562c61a2962913e21bf7b6e",
 
     # Base-layer override added by `pkgmgr alpine-pins --update`: the
     # alpine-minirootfs-3.24.4 base layer ships ssl_client 1.37.0-r31, missing
     # 1.37.0-r32 (CVE-2026-140044).
     # DROP THIS once `alpine_release` reaches a minirootfs carrying >= 1.37.0-r32.
     apk
-      "ssl_client-1.37.0-r32"
-      "35ae2327d35ec12592ee3e46718dbcb42cac665ec16a1b0b430c331cd4628a97"
-      "4e3079af6bfb7ff406283fca446100744543defdbae4baa61b1787028e4d7739",
+      "ssl_client-1.37.0-r35"
+      "f4b4e14d4497ae214c77ecd3b2a0715819f00dcd4034d6a41cc7a0273a3c7349"
+      "80d68aab6e9dbab419e3c0b1db4ad09ba3bd383fcb70661508fc2f1a2625bbcf",
   ],
 
   cmd = "./build.sh",
