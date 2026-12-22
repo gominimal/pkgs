@@ -8,14 +8,14 @@ let ncurses = import "../ncurses/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let libxcrypt = import "../libxcrypt/build.ncl" in
 
-let version = "5.0.3" in
+let version = "5.0.4" in
 {
   name = "screen",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/screen-%{version}.tar.gz",
-      sha256 = "941c98ffecdca4bff4bbd1cd6f08fbd18967353affc46521040a999dafbd39a2",
+      sha256 = "8abd465f20e7f5e0eb506557bfdb8f9dea411667a34403aad20b6391c718aa21",
       extract = true,
       strip_prefix = "screen-%{version}",
     } | Source,
