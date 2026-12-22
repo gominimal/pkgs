@@ -86,7 +86,8 @@ fi
 # In the two errors below: which manifest to look at first.
 manifest_hint() {
   [ -z "$carried" ] || echo "       The manifest is packages/aeneas-latest/lake-manifest.json, not the aeneas source's: when
-       lean-toolchain moved there, copy the manifest of Mathlib's tag for that lean next to it." >&2
+       lean-toolchain moved there, set its mathlib entry to Mathlib's tag for that lean, and copy
+       the other packages' revisions from that tag's own lake-manifest.json." >&2
 }
 mathlib_tag="v$(sed -n '1s/^mathlib //p' "$MATHLIB_SHARE/MANIFEST")"
 aeneas_tag="$(jq -r '.packages[] | select(.name == "mathlib") | .inputRev' lake-manifest.json)"
