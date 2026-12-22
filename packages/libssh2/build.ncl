@@ -57,6 +57,11 @@ let version = "1.11.1" in
     # kex->exchange_keys during key exchange, so a server can crash the client.
     # Upstream 631e2f82 (one line in src/kex.c), not in any release.
     { file = "OSV-2025-90.patch" } | Local,
+    # Needed with the patch above, which alone lets a server skip the key
+    # exchange. Upstream 22bba2ef, backported (NOT verbatim: the patch header
+    # says what differs). kex-marker-test.c, run by build.sh, covers both.
+    { file = "GHSA-92x4-f995-pjxq.patch" } | Local,
+    { file = "kex-marker-test.c" } | Local,
     base,
     cmake,
     make,
