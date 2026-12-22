@@ -44,12 +44,15 @@ let patch = import "../patch/build.ncl" in
     } | Attrs,
 
   tests = {
+    # Checked with bash (German writes 1.5 as 1,5) and not with `locale`: Ubuntu
+    # hosts have an AppArmor profile for /usr/bin/locale that also applies in the
+    # sandbox and stops it reading locales outside the system path.
     compiles_a_locale =
       {
         class = 'Standalone,
         test_deps = [bash-bootstrap],
         cmds = [
-          ["/bin/bash", "-c", "localedef --no-archive -i de_DE -f ISO-8859-1 ./de_DE.iso88591 && [ \"$(LOCPATH=$PWD LC_ALL=de_DE.ISO-8859-1 locale charmap)\" = ISO-8859-1 ]"],
+          ["/bin/bash", "-c", "localedef --no-archive -i de_DE -f ISO-8859-1 ./de_DE.iso88591 && [ \"$(LOCPATH=$PWD LC_ALL=de_DE.ISO-8859-1 /bin/bash -c 'printf %.1f 1,5')\" = 1,5 ]"],
         ],
       } | Test,
   },
