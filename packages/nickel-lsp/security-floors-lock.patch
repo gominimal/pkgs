@@ -14,12 +14,13 @@
 # floor: rustix 1.1.4 -> 1.1.6 (RUSTSEC-2026-0486)
 # floor: rustls 0.23.31 -> 0.23.46 (RUSTSEC-2026-0285, RUSTSEC-2026-0346, RUSTSEC-2026-0348, RUSTSEC-2026-0349)
 # floor: rustls-webpki 0.103.13 -> 0.103.16 (RUSTSEC-2026-0382)
+# floor: serde_json 1.0.145 -> 1.0.157 (RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659)
 # floor: tokio 1.47.1 -> 1.51.6 (RUSTSEC-2026-0386)
 # floor: url 2.5.7 -> 2.5.9 (RUSTSEC-2026-0592)
 # floor: webpki-root-certs 1.0.7 -> 1.0.10 (RUSTSEC-2026-0383)
-# companion: autocfg 1.5.0 -> 1.5.1
-# companion: aws-lc-rs 1.17.0 -> 1.19.0
-# companion: aws-lc-sys 0.41.0 -> 0.47.0
+# companion: autocfg 1.5.0 -> 1.5.2
+# companion: aws-lc-rs 1.17.0 -> 1.20.0
+# companion: aws-lc-sys 0.41.0 -> 0.48.0
 # companion: codespan-reporting - 0.12.0
 # companion: cxx-build 1.0.184 -> 1.0.195
 # companion: cxxbridge-cmd 1.0.184 -> 1.0.195
@@ -30,14 +31,18 @@
 # companion: defmt-macros + 1.2.0
 # companion: defmt-parser + 1.1.0
 # companion: form_urlencoded 1.2.2 -> 1.2.3
+# companion: fs_extra - 1.3.0
 # companion: io-uring - 0.7.10
-# companion: mio 1.0.4 -> 1.2.4
+# companion: libc 0.2.186 -> 0.2.192
+# companion: mio 1.0.4 -> 1.2.6
 # companion: rustls-webpki 0.103.13 -> 0.103.17
 # companion: signal-hook-mio 0.2.4 -> 0.2.5
-# companion: socket2 0.6.0 -> 0.6.5
+# companion: socket2 0.6.0 -> 0.6.7
 # companion: syn + 3.0.10
 # companion: tokio-macros 2.5.0 -> 2.7.2
+# companion: zmij + 1.0.23
 # unresolved: bitmaps 3.2.1 RUSTSEC-2025-0167 (no fixed release; needs [patch.crates-io] with a vendored fix (human))
+# unresolved: gix 0.84.0 GHSA-q54r-jf2p-rfr2 (cargo refused the move (human): error: failed to select a version for the requirement `gix = "^0.84"` (required by nickel-lang-cli v1.18.0))
 # unresolved: heapless 0.8.0 RUSTSEC-2026-0574, RUSTSEC-2026-0575, RUSTSEC-2026-0576, RUSTSEC-2026-0577, RUSTSEC-2026-0578, RUSTSEC-2026-0579, RUSTSEC-2026-0580, RUSTSEC-2026-0581, RUSTSEC-2026-0582 (cargo refused the move (human): error: failed to select a version for the requirement `heapless = "^0.8"` (required by faster-hex v0.10.1))
 # unresolved: imbl-sized-chunks 0.1.3 RUSTSEC-2026-0292 (cargo refused the move (human): error: failed to select a version for the requirement `imbl-sized-chunks = "^0.1"` (required by nickel-lang-vector v0.2.0))
 # unresolved: quick-xml 0.26.0 RUSTSEC-2026-0194, RUSTSEC-2026-0195 (cargo refused the move (human): error: failed to select a version for the requirement `quick-xml = "^0.26"` (required by inferno v0.11.21))
@@ -64,62 +69,64 @@
  [[package]]
  name = "autocfg"
 -version = "1.5.0"
-+version = "1.5.1"
++version = "1.5.2"
  source = "registry+https://github.com/rust-lang/crates.io-index"
 -checksum = "c08606f8c3cbf4ce6ec8e28fb0014a2c086708fe954eaa885384a6165172e7e8"
-+checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
++checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
  
  [[package]]
  name = "aws-lc-rs"
 -version = "1.17.0"
-+version = "1.19.0"
++version = "1.20.0"
  source = "registry+https://github.com/rust-lang/crates.io-index"
 -checksum = "5ec2f1fc3ec205783a5da9a7e6c1509cc69dedf09a1949e412c1e18469326d00"
-+checksum = "048006790404103c488e6c5616b3e7e702a71292aadda08e8f7698a9e0d2eb53"
++checksum = "2dbbdc8722ddc7f6da71858a981715a41419aec33c97fee383567cece1b67ba8"
  dependencies = [
   "aws-lc-sys",
   "zeroize",
-@@ -258,14 +255,15 @@
+@@ -258,14 +255,14 @@
  
  [[package]]
  name = "aws-lc-sys"
 -version = "0.41.0"
-+version = "0.47.0"
++version = "0.48.0"
  source = "registry+https://github.com/rust-lang/crates.io-index"
 -checksum = "1a2f9779ce85b93ab6170dd940ad0169b5766ff848247aff13bb788b832fe3f4"
-+checksum = "8bfbe32ac36b3c428696ce315464181bc4029d689fd58e3f2a4e58c252242f52"
++checksum = "82ec955e13eec806cd038e664fd67b891ed5df90d973b525ce6b61464f0e2563"
  dependencies = [
   "cc",
   "cmake",
   "dunce",
-  "fs_extra",
+- "fs_extra",
 + "pkg-config",
  ]
  
  [[package]]
-@@ -624,20 +622,9 @@
- version = "0.13.1"
+@@ -625,30 +622,19 @@
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "583f52b0658b321b25fd6b209b6c76cf058f433071297de64e5980c3d9aad937"
--dependencies = [
+ dependencies = [
 - "codespan-reporting 0.13.1",
++ "codespan-reporting",
+  "serde",
+ ]
+ 
+ [[package]]
+ name = "codespan-reporting"
+-version = "0.12.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "fe6d2e5af09e8c8ad56c969f2157a3d4238cebc7c55f0a517728c38f7b200f81"
+-dependencies = [
 - "serde",
+- "termcolor",
+- "unicode-width 0.1.14",
 -]
 -
 -[[package]]
 -name = "codespan-reporting"
--version = "0.12.0"
--source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "fe6d2e5af09e8c8ad56c969f2157a3d4238cebc7c55f0a517728c38f7b200f81"
- dependencies = [
-+ "codespan-reporting",
-  "serde",
-- "termcolor",
-- "unicode-width 0.1.14",
- ]
- 
- [[package]]
-@@ -648,7 +635,7 @@
+ version = "0.13.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "af491d569909a7e4dee0ad7db7f5341fef5c614d5b8ec8cf765732aba3cff681"
  dependencies = [
   "serde",
   "termcolor",
@@ -128,7 +135,7 @@
  ]
  
  [[package]]
-@@ -875,9 +862,9 @@
+@@ -875,9 +861,9 @@
  
  [[package]]
  name = "crossbeam-epoch"
@@ -140,7 +147,7 @@
  dependencies = [
   "crossbeam-utils",
  ]
-@@ -972,9 +959,9 @@
+@@ -972,9 +958,9 @@
  
  [[package]]
  name = "cxx"
@@ -152,7 +159,7 @@
  dependencies = [
   "cc",
   "cxx-build",
-@@ -987,12 +974,12 @@
+@@ -987,12 +973,12 @@
  
  [[package]]
  name = "cxx-build"
@@ -168,7 +175,7 @@
   "indexmap",
   "proc-macro2 1.0.106",
   "quote 1.0.45",
-@@ -1002,12 +989,12 @@
+@@ -1002,12 +988,12 @@
  
  [[package]]
  name = "cxxbridge-cmd"
@@ -184,7 +191,7 @@
   "indexmap",
   "proc-macro2 1.0.106",
   "quote 1.0.45",
-@@ -1016,20 +1003,19 @@
+@@ -1016,20 +1002,19 @@
  
  [[package]]
  name = "cxxbridge-flags"
@@ -209,7 +216,7 @@
   "syn 2.0.117",
  ]
  
-@@ -1126,6 +1112,46 @@
+@@ -1126,6 +1111,46 @@
  ]
  
  [[package]]
@@ -256,7 +263,7 @@
  name = "deranged"
  version = "0.5.3"
  source = "registry+https://github.com/rust-lang/crates.io-index"
-@@ -1217,7 +1243,7 @@
+@@ -1217,7 +1242,7 @@
   "libc",
   "option-ext",
   "redox_users",
@@ -265,7 +272,7 @@
  ]
  
  [[package]]
-@@ -1365,7 +1391,7 @@
+@@ -1365,7 +1390,7 @@
  checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
  dependencies = [
   "libc",
@@ -274,7 +281,7 @@
  ]
  
  [[package]]
-@@ -1392,10 +1418,12 @@
+@@ -1392,10 +1417,12 @@
  
  [[package]]
  name = "faster-hex"
@@ -289,7 +296,7 @@
   "heapless",
   "serde",
  ]
-@@ -1491,9 +1519,9 @@
+@@ -1491,18 +1518,12 @@
  
  [[package]]
  name = "form_urlencoded"
@@ -301,7 +308,16 @@
  dependencies = [
   "percent-encoding",
  ]
-@@ -2613,9 +2641,9 @@
+-
+-[[package]]
+-name = "fs_extra"
+-version = "1.3.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "42703706b716c37f96a77aea830392ad231f44c9e9a67872fa5548707e11b11c"
+ 
+ [[package]]
+ name = "fsevent-sys"
+@@ -2613,9 +2634,9 @@
  
  [[package]]
  name = "h2"
@@ -313,7 +329,7 @@
  dependencies = [
   "atomic-waker",
   "bytes",
-@@ -3048,17 +3076,6 @@
+@@ -3048,17 +3069,6 @@
  ]
  
  [[package]]
@@ -331,7 +347,7 @@
  name = "ipnet"
  version = "2.11.0"
  source = "registry+https://github.com/rust-lang/crates.io-index"
-@@ -3072,7 +3089,7 @@
+@@ -3072,7 +3082,7 @@
  dependencies = [
   "hermit-abi",
   "libc",
@@ -340,7 +356,19 @@
  ]
  
  [[package]]
-@@ -3602,9 +3619,9 @@
+@@ -3346,9 +3356,9 @@
+ 
+ [[package]]
+ name = "libc"
+-version = "0.2.186"
++version = "0.2.192"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "68ab91017fe16c622486840e4c83c9a37afeff978bd239b5293d61ece587de66"
++checksum = "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308"
+ 
+ [[package]]
+ name = "libm"
+@@ -3602,9 +3612,9 @@
  
  [[package]]
  name = "memmap2"
@@ -352,15 +380,15 @@
  dependencies = [
   "libc",
  ]
-@@ -3696,14 +3713,14 @@
+@@ -3696,14 +3706,14 @@
  
  [[package]]
  name = "mio"
 -version = "1.0.4"
-+version = "1.2.4"
++version = "1.2.6"
  source = "registry+https://github.com/rust-lang/crates.io-index"
 -checksum = "78bed444cc8a2160f01cbcf811ef18cac863ad68ae8ca62092e8db51d51c761c"
-+checksum = "1788edb87fdc09c7e26304471e2f5be8cdefb1b6930d6e3985fc02ff53bf86ee"
++checksum = "2cdc282e00476816b4c0672d24e3cbf09caf9fef4916d8910fd9ffcefaebdc0b"
  dependencies = [
   "libc",
   "log",
@@ -370,7 +398,7 @@
  ]
  
  [[package]]
-@@ -3734,7 +3751,7 @@
+@@ -3734,7 +3744,7 @@
  name = "nickel-lang"
  version = "2.2.0"
  dependencies = [
@@ -379,7 +407,7 @@
   "indexmap",
   "malachite",
   "nickel-lang-core",
-@@ -3779,7 +3796,7 @@
+@@ -3779,7 +3789,7 @@
   "bumpalo",
   "clap",
   "codespan",
@@ -388,7 +416,7 @@
   "colorchoice",
   "comrak",
   "criterion",
-@@ -3863,7 +3880,7 @@
+@@ -3863,7 +3873,7 @@
   "bincode 2.0.1",
   "clap",
   "codespan",
@@ -397,7 +425,7 @@
   "criterion",
   "crossbeam",
   "csv",
-@@ -3927,7 +3944,7 @@
+@@ -3927,7 +3937,7 @@
   "bumpalo",
   "clap",
   "codespan",
@@ -406,7 +434,7 @@
   "indexmap",
   "indoc",
   "insta",
-@@ -4526,7 +4543,7 @@
+@@ -4526,7 +4536,7 @@
  name = "py-nickel"
  version = "1.18.0"
  dependencies = [
@@ -415,7 +443,7 @@
   "nickel-lang-core",
   "pyo3",
   "pyo3-build-config 0.28.3",
-@@ -4653,9 +4670,9 @@
+@@ -4653,9 +4663,9 @@
  
  [[package]]
  name = "quinn-proto"
@@ -427,7 +455,7 @@
  dependencies = [
   "aws-lc-rs",
   "bytes",
-@@ -4676,16 +4693,16 @@
+@@ -4676,16 +4686,16 @@
  
  [[package]]
  name = "quinn-udp"
@@ -447,7 +475,7 @@
  ]
  
  [[package]]
-@@ -4984,22 +5001,22 @@
+@@ -4984,22 +4994,22 @@
  
  [[package]]
  name = "rustix"
@@ -475,7 +503,7 @@
  dependencies = [
   "aws-lc-rs",
   "once_cell",
-@@ -5049,7 +5066,7 @@
+@@ -5049,7 +5059,7 @@
   "security-framework",
   "security-framework-sys",
   "webpki-root-certs",
@@ -484,7 +512,7 @@
  ]
  
  [[package]]
-@@ -5060,9 +5077,9 @@
+@@ -5060,9 +5070,9 @@
  
  [[package]]
  name = "rustls-webpki"
@@ -496,7 +524,28 @@
  dependencies = [
   "aws-lc-rs",
   "ring",
-@@ -5393,9 +5410,9 @@
+@@ -5239,16 +5249,17 @@
+ 
+ [[package]]
+ name = "serde_json"
+-version = "1.0.145"
++version = "1.0.157"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "402a6f66d8c709116cf22f558eab210f5a50187f702eb4d7e5ef38d9a7f1c79c"
++checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
+ dependencies = [
++ "foldhash 0.2.0",
+  "indexmap",
+  "itoa",
+  "memchr",
+- "ryu",
+  "serde",
+  "serde_core",
++ "zmij",
+ ]
+ 
+ [[package]]
+@@ -5393,9 +5404,9 @@
  
  [[package]]
  name = "signal-hook-mio"
@@ -508,15 +557,15 @@
  dependencies = [
   "libc",
   "mio",
-@@ -5478,12 +5495,12 @@
+@@ -5478,12 +5489,12 @@
  
  [[package]]
  name = "socket2"
 -version = "0.6.0"
-+version = "0.6.5"
++version = "0.6.7"
  source = "registry+https://github.com/rust-lang/crates.io-index"
 -checksum = "233504af464074f9d066d7b5416c5f9b894a5862a6506e306f7b816cdd6f1807"
-+checksum = "c3d1e2c7f27f8d4cb10542a02c49005dbd6e93095799d6f3be745fae9f8fedd4"
++checksum = "6c82ecb6d3ec0fdcb95f7888314ae961077031c05fb6977ed0f27dab5433f17b"
  dependencies = [
   "libc",
 - "windows-sys 0.59.0",
@@ -524,7 +573,7 @@
  ]
  
  [[package]]
-@@ -5625,6 +5642,17 @@
+@@ -5625,6 +5636,17 @@
  ]
  
  [[package]]
@@ -542,7 +591,7 @@
  name = "sync_wrapper"
  version = "1.0.2"
  source = "registry+https://github.com/rust-lang/crates.io-index"
-@@ -5680,10 +5708,10 @@
+@@ -5680,10 +5702,10 @@
  checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
  dependencies = [
   "fastrand",
@@ -555,7 +604,7 @@
  ]
  
  [[package]]
-@@ -5692,7 +5720,7 @@
+@@ -5692,7 +5714,7 @@
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "2111ef44dae28680ae9752bb89409e7310ca33a8c621ebe7b106cf5c928b3ac0"
  dependencies = [
@@ -564,7 +613,7 @@
  ]
  
  [[package]]
-@@ -5866,31 +5894,28 @@
+@@ -5866,31 +5888,28 @@
  
  [[package]]
  name = "tokio"
@@ -602,7 +651,7 @@
  ]
  
  [[package]]
-@@ -6229,14 +6254,15 @@
+@@ -6229,14 +6248,15 @@
  
  [[package]]
  name = "url"
@@ -620,7 +669,7 @@
  ]
  
  [[package]]
-@@ -6438,9 +6464,9 @@
+@@ -6438,9 +6458,9 @@
  
  [[package]]
  name = "webpki-root-certs"
@@ -632,7 +681,7 @@
  dependencies = [
   "rustls-pki-types",
  ]
-@@ -6477,7 +6503,7 @@
+@@ -6477,7 +6497,7 @@
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
  dependencies = [
@@ -641,3 +690,13 @@
  ]
  
  [[package]]
+@@ -6814,3 +6834,9 @@
+ version = "0.6.3"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "3be3d40e40a133f9c916ee3f9f4fa2d9d63435b5fbe1bfc6d9dae0aa0ada1513"
++
++[[package]]
++name = "zmij"
++version = "1.0.23"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"

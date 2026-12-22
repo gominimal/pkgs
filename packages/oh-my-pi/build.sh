@@ -15,6 +15,33 @@ export CARGO_INCREMENTAL=0
 # -Z flags; the packaged stable rust accepts them with RUSTC_BOOTSTRAP.
 export RUSTC_BOOTSTRAP=1
 : > rust-toolchain.toml
+# >>> pkgmgr lock-patch (generated; regenerate with `pkgmgr lock-patch oh-my-pi`, never edit)
+# not floored (unreachable): zip 7.4.0 RUSTSEC-2026-0367
+# not floored (unreachable): zip 7.4.0 RUSTSEC-2026-0368
+# not floored (unreachable): zip 7.4.0 RUSTSEC-2026-0369
+# not floored (unreachable): zip 7.4.0 RUSTSEC-2026-0429
+# not floored (unreachable): zip 7.4.0 RUSTSEC-2026-0545
+# not floored (unreachable): zip 7.4.0 RUSTSEC-2026-0546
+# not floored (unreachable): zip 7.4.0 RUSTSEC-2026-0547
+# not floored (unreachable): zip 7.4.0 RUSTSEC-2026-0548
+# security-floors-lock.patch is a cargo-resolved delta against upstream's Cargo.lock; it is
+# only valid for the exact lock it was generated from.
+echo "a4bc2dd8d11100db3b08f6d528159bfc7e9ebfb9a6d87af2561bea04344b9b26  Cargo.lock" | sha256sum -c --status - || {
+  echo "ERROR: upstream Cargo.lock changed; run: pkgmgr lock-patch oh-my-pi" >&2
+  exit 1
+}
+patch -Np1 -i ../security-floors-lock.patch
+# Security floors (version-agnostic): no locked version below a fixed release.
+if grep -A1 '^name = "serde_json"$' Cargo.lock | grep -qE '^version = "1[.]0[.](([0-9]|[1-9][0-9]|1[0-4][0-9]|15[0-6])([-+][^"]*)?|157-[^"]*)"$'; then
+  echo "ERROR: serde_json below its security floor 1.0.157 is in Cargo.lock (RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659)" >&2
+  exit 1
+fi
+if grep -A1 '^name = "wasmtime"$' Cargo.lock | grep -qE '^version = "36[.]0[.](([0-9]|1[0-9]|2[0-4])([-+][^"]*)?|25-[^"]*)"$'; then
+  echo "ERROR: wasmtime below its security floor 36.0.25 is in Cargo.lock (RUSTSEC-2026-0633, RUSTSEC-2026-0634, RUSTSEC-2026-0637, RUSTSEC-2026-0638, RUSTSEC-2026-0639, RUSTSEC-2026-0640, RUSTSEC-2026-0642, RUSTSEC-2026-0646, RUSTSEC-2026-0648, RUSTSEC-2026-0691, RUSTSEC-2026-0693)" >&2
+  exit 1
+fi
+# <<< pkgmgr lock-patch
+
 cargo fetch --locked
 
 # x86-64-v2 floor and generic tuning match upstream's shipped addon; the rest pins
