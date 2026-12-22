@@ -21,7 +21,7 @@ export HOME="$(pwd)/home"; mkdir -p "$HOME"
 
 ROOT="$(pwd)"
 MATHLIB_SHARE=/usr/share/mathlib
-cd AeneasVerif-aeneas-b434e6e/backends/lean
+cd AeneasVerif-aeneas-6aaefc2/backends/lean
 
 # 0. Our Lean-compatibility patch (lean-compat.patch, see build.ncl). Refuse a
 #    source that already contains it: then upstream has the change, and the

@@ -8,9 +8,9 @@ let jq = import "../jq/build.ncl" in
 let cadical = import "../cadical/build.ncl" in
 let patch = import "../patch/build.ncl" in
 
-# The date of the AeneasVerif/aeneas main commit this tracks (b434e6e8).
-let version = "20261127" in
-let aeneas_sha = "b434e6e83413c88a359dd15a2068885ccc4744c2" in
+# The date of the AeneasVerif/aeneas main commit this tracks (6aaefc2b).
+let version = "20261220" in
+let aeneas_sha = "6aaefc2be07fd1dc53a4074c383c29b33ff369fb" in
 {
   name = "aeneas-latest",
   # The Lean side of aeneas — the `Aeneas` Lean library that every model
@@ -59,8 +59,8 @@ let aeneas_sha = "b434e6e83413c88a359dd15a2068885ccc4744c2" in
     { file = "lean-toolchain" } | Local,
     { file = "lean-compat.patch" } | Local,
     {
-      url = "gs://minimal-staging-archives/aeneas-latest/aeneas-b434e6e.tar.gz",
-      sha256 = "2776b00c1ac864e7365daced22dc64f621a1db8efa4437ac6e5f9f9f082a8acd",
+      url = "gs://minimal-staging-archives/aeneas-latest/aeneas-6aaefc2.tar.gz",
+      sha256 = "469a804a8aa5d152843f187ece094f6ccadef7f2a408a629f47adddfaa079927",
       extract = true,
     } | Source,
     base,
