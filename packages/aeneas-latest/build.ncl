@@ -28,8 +28,9 @@ let aeneas_sha = "b434e6e83413c88a359dd15a2068885ccc4744c2" in
   # `lean`, `mathlib-oleans`, `mathlib` and this package move TOGETHER: a
   # Mathlib tag supports exactly one Lean, and Aeneas pins one Mathlib tag.
   # build.sh refuses a lean-toolchain mismatch, and refuses a `mathlib`
-  # package whose tag or Lake dependency revisions differ from the pinned
-  # Aeneas source's lake-manifest.json (`mathlib` itself refuses oleans not
+  # package whose tag or Lake dependency revisions differ from the
+  # lake-manifest.json this build uses (the pinned Aeneas source's, or the
+  # Local one when lean-toolchain is newer) (`mathlib` itself refuses oleans not
   # compiled from its sources). Bump lean with an aeneas commit whose
   # backends/lean/lean-toolchain names it, or with lean-compat.patch and the
   # Local lean-toolchain and lake-manifest.json for it (pkgs#999).
@@ -48,10 +49,12 @@ let aeneas_sha = "b434e6e83413c88a359dd15a2068885ccc4744c2" in
   # translator is the charon/rust-nightly cascade (`pkgmgr bundle-bump aeneas`).
   build_deps = [
     { file = "build.sh" } | Local,
-    # Verbatim copy of the pinned source's backends/lean/lake-manifest.json.
-    # pkgmgr reads it for Aeneas's Lean version when it checks a lean bump
-    # (data/toolchain_constraints.toml); build.sh refuses a copy that
-    # differs from the tarball's.
+    # The Lake manifest this build uses; pkgmgr reads it for Aeneas's Lean
+    # version when it checks a lean bump (data/toolchain_constraints.toml).
+    # While lean-toolchain equals the pinned source's, it is a verbatim copy of
+    # the source's backends/lean/lake-manifest.json, and build.sh refuses any
+    # other. When lean-toolchain is newer, it is the one for Mathlib's tag for
+    # that lean.
     { file = "lake-manifest.json" } | Local,
     { file = "lean-toolchain" } | Local,
     { file = "lean-compat.patch" } | Local,
