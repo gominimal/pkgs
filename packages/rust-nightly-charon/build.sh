@@ -1,5 +1,5 @@
 #!/bin/sh
-# Assemble the nightly-2026-06-01 rustc-dev sysroot from the official component
+# Assemble the pinned nightly rustc-dev sysroot from the official component
 # tarballs (mirrored to gs://). Each tarball ships an `install.sh` that lays its
 # payload into a --prefix; we install them all into one usr/ tree.
 set -eu
