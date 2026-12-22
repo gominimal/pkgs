@@ -1,4 +1,4 @@
-let { BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, .. } = import "minimal.ncl" in
+let { BuildSpec, Local, OutputBin, OutputLib, Source, .. } = import "minimal.ncl" in
 let { target, .. } = import "config.ncl" in
 let base-bootstrap = import "../base-bootstrap/build.ncl" in
 let make = import "../make/build.ncl" in
@@ -8,14 +8,14 @@ let glibc = import "../glibc/build.ncl" in
 let gmp = import "../gmp/build.ncl" in
 let mpfr = import "../mpfr/build.ncl" in
 
-let version = "5.4.1" in
+let version = "5.4.2" in
 {
   name = "gawk-bootstrap",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/gawk-%{version}.tar.xz",
-      sha256 = "07f6f7342b7febe4313fc2c2542ad93d64fe20ad8717200109f105a826f5fd37"
+      sha256 = "b95e4909533b5f988c6b5e5539b3b3ddf76e7d7df02ca2e5b5b7d6f62db78e6a"
     } | Source,
     base-bootstrap,
     make,
@@ -27,18 +27,13 @@ let version = "5.4.1" in
   ],
 
   cmd = "./build.sh",
+  build_args = {
+    include version,
+  },
+  # Only usr/bin/awk. packages/gawk owns every other gawk path and takes its
+  # awk from here, so no box holds two copies of one path (gominimal/pkgs#973).
   outputs = {
-    gawk_versioned = { glob = "usr/bin/gawk-*" } | OutputBin,
-    gawk = { glob = "usr/bin/gawk" } | OutputBin,
     awk = { glob = "usr/bin/awk" } | OutputBin,
-    libs = { glob = "usr/lib/gawk/*.so" } | OutputLib,
-    libexec = { glob = "usr/libexec/awk/*" } | OutputLib,
-
-    includes = { glob = "usr/include/**" } | OutputData,
-
-    awk_data = { glob = "usr/share/awk/*" } | OutputData,
-    mans = { glob = "usr/share/man/**" } | OutputData,
-    locales = { glob = "usr/share/locale/**" } | OutputData,
   },
 
   attrs = {
