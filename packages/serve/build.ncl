@@ -10,6 +10,8 @@ let version = "14.2.8" in
   name = "serve",
   build_deps = [
     { file = "build.sh" } | Local,
+    { file = "package.json" } | Local,
+    { file = "package-lock.json" } | Local,
     base,
     node-lts,
   ],
