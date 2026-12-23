@@ -26,10 +26,10 @@ in
 # linux build. 10.0.15 is the first that loads OpenSSL 4 (dotnet/runtime#135534).
 # sha256 of the files whose sha512 matches Microsoft's
 # release-metadata/10.0/releases.json.
-let dotnet_version = "10.0.15" in
+let dotnet_version = "10.0.16" in
 let { dotnet_amd64_sha256, dotnet_arm64_sha256 } = {
-  dotnet_amd64_sha256 = "6fd6f9029008e0985271f3bd285de9efe249e38438cd2ea431e3f8a5b2420815",
-  dotnet_arm64_sha256 = "1e963b7c51de5fd51fbd8b7059a8e5b7c19351f46fc5cea8723adf2e458cf4b1",
+  dotnet_amd64_sha256 = "44eba45968ab7c657bb4eed34de8833c0e682703ab86d0748bb837f0e349f123",
+  dotnet_arm64_sha256 = "219cce608c7d8d1c80190c6417a7ebb92cd8889fab6c709bab765707fc8c580a",
 }
 in
 
@@ -85,7 +85,7 @@ in
     grep, # upstream config.sh checks for ICU with `ldconfig -NXv | grep libicu` and exits if grep fails
     icu,
     # .NET dlopens libssl: upstream's bundled .NET 8 knew only libssl.so.3 and
-    # older; build.sh swaps in .NET 10.0.15, which also loads OpenSSL 4's
+    # older; build.sh swaps in .NET 10, which also loads OpenSSL 4's
     # libssl.so.4.
     openssl,
     # flock: the wrappers' per-RUNNER_HOME setup lock (the kernel drops it when
