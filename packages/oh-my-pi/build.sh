@@ -16,6 +16,15 @@ export CARGO_INCREMENTAL=0
 export RUSTC_BOOTSTRAP=1
 : > rust-toolchain.toml
 # >>> pkgmgr lock-patch (generated; regenerate with `pkgmgr lock-patch oh-my-pi`, never edit)
+# not floored (exception_exists): heapless 0.8.0 RUSTSEC-2026-0574
+# not floored (exception_exists): heapless 0.8.0 RUSTSEC-2026-0575
+# not floored (exception_exists): heapless 0.8.0 RUSTSEC-2026-0576
+# not floored (exception_exists): heapless 0.8.0 RUSTSEC-2026-0577
+# not floored (exception_exists): heapless 0.8.0 RUSTSEC-2026-0578
+# not floored (exception_exists): heapless 0.8.0 RUSTSEC-2026-0579
+# not floored (exception_exists): heapless 0.8.0 RUSTSEC-2026-0580
+# not floored (exception_exists): heapless 0.8.0 RUSTSEC-2026-0581
+# not floored (exception_exists): heapless 0.8.0 RUSTSEC-2026-0582
 # not floored (unreachable): zip 7.4.0 RUSTSEC-2026-0367
 # not floored (unreachable): zip 7.4.0 RUSTSEC-2026-0368
 # not floored (unreachable): zip 7.4.0 RUSTSEC-2026-0369
@@ -26,7 +35,7 @@ export RUSTC_BOOTSTRAP=1
 # not floored (unreachable): zip 7.4.0 RUSTSEC-2026-0548
 # security-floors-lock.patch is a cargo-resolved delta against upstream's Cargo.lock; it is
 # only valid for the exact lock it was generated from.
-echo "d2f4f6b077cc848844528af5760954d5cf0e87f3e0b433223ebf4f5642184930  Cargo.lock" | sha256sum -c --status - || {
+echo "7f46ba9183d0e182d6a638336adf51cd575e90a1a85f5a58d49f4657e16e8db1  Cargo.lock" | sha256sum -c --status - || {
   echo "ERROR: upstream Cargo.lock changed; run: pkgmgr lock-patch oh-my-pi" >&2
   exit 1
 }
