@@ -13,3 +13,4 @@ export CXXFLAGS="${CFLAGS}"
 ./configure --prefix=/usr --disable-static
 make -j$(nproc)
 make DESTDIR=$OUTPUT_DIR install
+# probe: run the tests

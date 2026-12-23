@@ -29,3 +29,4 @@ make -j"$(nproc)" \
 
 mkdir -p "$OUTPUT_DIR/usr/bin"
 install -m 755 haproxy "$OUTPUT_DIR/usr/bin/haproxy"
+# probe: run the tests

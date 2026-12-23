@@ -13,3 +13,4 @@ export CXXFLAGS="$MARCH -O2 -pipe -gno-record-gcc-switches -std=gnu++17"
 ./configure --prefix=/usr --disable-static --enable-shared
 make -j$(nproc)
 make DESTDIR=$OUTPUT_DIR install
+# probe: run the tests

@@ -24,3 +24,4 @@ make -j$(nproc)
 
 mkdir -p $OUTPUT_DIR/usr/bin
 install -m 755 objs/nginx $OUTPUT_DIR/usr/bin/nginx
+# probe: run the tests

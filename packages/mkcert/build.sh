@@ -5,3 +5,4 @@ export GOROOT=/usr/go
 go build -trimpath -ldflags "-buildid= -w -s -X main.Version=${MINIMAL_ARG_VERSION}" -o mkcert .
 mkdir -p "$OUTPUT_DIR/usr/bin"
 install -m 755 mkcert "$OUTPUT_DIR/usr/bin/mkcert"
+# probe: run the tests

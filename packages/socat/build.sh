@@ -18,3 +18,4 @@ grep -q 'ASN1_STRING_get0_data(pName->d.iPAddress)' xio-openssl.c
 
 make -j$(nproc)
 make DESTDIR="$OUTPUT_DIR" install
+# probe: run the tests

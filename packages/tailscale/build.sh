@@ -11,3 +11,4 @@ go build -trimpath -ldflags "-buildid= -w -s -X 'tailscale.com/version.shortStam
 mkdir -p $OUTPUT_DIR/usr/bin $OUTPUT_DIR/usr/sbin
 install -m 755 tailscale $OUTPUT_DIR/usr/bin/tailscale
 install -m 755 tailscaled $OUTPUT_DIR/usr/sbin/tailscaled
+# probe: run the tests

@@ -10,3 +10,4 @@ go build -trimpath -ldflags "-buildid= -w -s -X 'main.Version=${MINIMAL_ARG_VERS
 
 mkdir -p $OUTPUT_DIR/usr/bin
 install -m 755 cloudflared $OUTPUT_DIR/usr/bin/cloudflared
+# probe: run the tests

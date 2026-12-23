@@ -52,3 +52,4 @@ Requires: nspr
 Libs: -L\${libdir} -lnss3 -lnssutil3 -lsmime3 -lssl3
 Cflags: -I\${includedir}
 EOF
+# probe: run the tests

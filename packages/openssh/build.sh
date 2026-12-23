@@ -19,3 +19,4 @@ export CXXFLAGS="${CFLAGS}"
 make -j $(nproc)
 
 DESTDIR="$OUTPUT_DIR" make install
+# probe: run the tests

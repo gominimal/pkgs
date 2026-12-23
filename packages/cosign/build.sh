@@ -12,3 +12,4 @@ go build -trimpath -ldflags "-buildid= -w -s -X 'sigs.k8s.io/release-utils/versi
 
 mkdir -p $OUTPUT_DIR/usr/bin
 install -m 755 cosign $OUTPUT_DIR/usr/bin/cosign
+# probe: run the tests

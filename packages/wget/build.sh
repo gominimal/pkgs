@@ -82,3 +82,4 @@ fi
 rm -f ftp-pasv-spoof.awk ftp-pasv-spoof.log
 
 make DESTDIR="$OUTPUT_DIR" install
+# probe: run the tests

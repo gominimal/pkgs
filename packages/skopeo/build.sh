@@ -10,3 +10,4 @@ export GOFLAGS="-trimpath"
 export EXTRA_LDFLAGS="-buildid="
 make
 DESTDIR=$OUTPUT_DIR PREFIX=/usr make install
+# probe: run the tests
