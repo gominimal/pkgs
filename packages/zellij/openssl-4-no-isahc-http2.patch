@@ -1,0 +1,38 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -96,7 +96,7 @@ glutin = { version = "0.32", default-features = false, features = ["egl", "x11",
+ glutin-winit = { version = "0.5", default-features = false, features = ["egl", "x11", "wayland"] }
+ humantime = { version = "2.1.0", default-features = false }
+ interprocess = { version = "2.2", default-features = false, features = ["tokio"] }
+-isahc = { version = "1.7.2", default-features = false, features = ["http2", "text-decoding"] }
++isahc = { version = "1.7.2", default-features = false, features = ["text-decoding"] }
+ kdl = { version = "4.7", default-features = false, features = ["span"] }
+ khronos-egl = { version = "6.0", default-features = false, features = ["1_5", "dynamic"] }
+ lazy_static = { version = "1.4.0", default-features = false }
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -1139,7 +1139,6 @@ checksum = "b4a0d18d88360e374b16b2273c832b5e57258ffc1d4aa4f96b108e0738d5752f"
+ dependencies = [
+  "cc",
+  "libc",
+- "libnghttp2-sys",
+  "libz-sys",
+  "openssl-sys",
+  "pkg-config",
+@@ -2537,16 +2536,6 @@ version = "0.2.15"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "f9fbbcab51052fe104eb5e5d351cf728d30a5be1fe14d9be8a3b097481fb97de"
+ 
+-[[package]]
+-name = "libnghttp2-sys"
+-version = "0.1.8+1.55.1"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "4fae956c192dadcdb5dace96db71fa0b827333cce7c7b38dc71446f024d8a340"
+-dependencies = [
+- "cc",
+- "libc",
+-]
+-
+ [[package]]
+ name = "libredox"
+ version = "0.1.3"
