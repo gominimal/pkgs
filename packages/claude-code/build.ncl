@@ -12,7 +12,7 @@ let ca-certificates = import "../ca-certificates/build.ncl" in
 
 let { version, amd64_sha256, arm64_sha256, gcs_bucket } = {
   gcs_bucket = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases",
-  version = "2.1.356",
+  version = "2.1.357",
   amd64_sha256 = "556830751c7013615cc6a1effdffc6fa8b6f7e851ac618426c58cc319fff68bc",
   arm64_sha256 = "2efbdee23bb8df854289dd31c3a52cb898038fc076142d737e514508b56842b2",
 }
