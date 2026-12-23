@@ -6,14 +6,14 @@ let python = import "../python/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let version = "1.16.0" in
+let version = "1.17.0" in
 {
   name = "maturin",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/PyO3/maturin/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "b22d15b7dc4f27af50b831af0866bcd901bcce2433182c5b2f252dd420531c0d",
+      sha256 = "7720884d604a2bcfa2fc1ba7af160b5937ef57469b58c6e35b7e3c948427df2a",
       extract = true,
       strip_prefix = "maturin-%{version}",
     } | Source,
@@ -52,12 +52,12 @@ let version = "1.16.0" in
     } | Attrs,
 
   tests = {
-    version =
+    version_check =
       {
         class = 'Standalone,
         test_deps = [bash-bootstrap, grep],
         cmds = [
-          ["/bin/bash", "-c", "maturin --version | grep -q 1.16.0"],
+          ["/bin/bash", "-c", "maturin --version | grep -qFx 'maturin %{version}'"],
           ["/bin/bash", "-c", "python3 -c 'import maturin; maturin.get_requires_for_build_wheel'"],
         ],
       } | Test,

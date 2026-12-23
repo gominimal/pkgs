@@ -6,6 +6,8 @@ let ruby = import "../ruby/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
 let version = "0.26.11" in
+# For tests: inside `tests`, `version` names the version test, not this string.
+let pinned_version = version in
 {
   name = "ruby-lsp",
   # Shopify's Ruby language server, vendored into its own gem dir at
@@ -21,6 +23,8 @@ let version = "0.26.11" in
   # nor toolchain carries make.
   build_deps = [
     { file = "build.sh" } | Local,
+    # Caps the composed bundle's ruby-lsp at this version (#799).
+    { file = "pin-composed-ruby-lsp.rb" } | Local,
     {
       url = "https://rubygems.org/downloads/ruby-lsp-%{version}.gem",
       sha256 = "4cc8f1587237ff8c9031680b5491df901a82559eeaa1ae96863ffe700b32583d",
@@ -73,9 +77,9 @@ let version = "0.26.11" in
     # which requires (1) the wrapper to select a writable GEM_HOME under
     # XDG_CACHE_HOME rather than the read-only vendored store, and (2) a
     # runtime env that can compile native-extension gems (prism, debug,
-    # io-console, ...). The full composed startup needs rubygems.org and
-    # floats to the newest release, so it is deliberately not tested here;
-    # these two offline checks cover the failure modes we actually hit.
+    # io-console, ...). The full composed startup needs rubygems.org for the
+    # project's own gems, so it is not run here; these two offline checks
+    # cover the failure modes we actually hit.
     composed_bundle_prereqs =
       {
         class = 'Standalone,
@@ -83,6 +87,46 @@ let version = "0.26.11" in
         cmds = [
           ["/bin/bash", "-c", "export XDG_CACHE_HOME=/tmp/xdg; ruby-lsp --version && test -d /tmp/xdg/ruby-lsp/gems"],
           ["/bin/bash", "-c", "cd $(mktemp -d) && printf 'void Init_t(void) {}\\n' > t.c && printf 'require \"mkmf\"\\ncreate_makefile(\"t\")\\n' > extconf.rb && ruby extconf.rb && make && test -f t.so"],
+        ],
+      } | Test,
+
+    # The composed Gemfile for an empty project caps ruby-lsp at the packaged
+    # version.
+    composed_bundle_caps_ruby_lsp =
+      {
+        class = 'Standalone,
+        test_deps = [],
+        cmds = [
+          ["/bin/bash", "-c", "cd $(mktemp -d) && mkdir .ruby-lsp && ruby -I /usr/lib/ruby-lsp/gems/gems/ruby-lsp-%{pinned_version}/lib -e 'require \"ruby_lsp/setup_bundler\"; RubyLsp::SetupBundler.new(Dir.pwd, launcher: true).send(:write_custom_gemfile)' && grep -qxE 'gem \"ruby-lsp\", \">= [0-9.]+\", \"<= %{pinned_version}\", require: false, group: :development' .ruby-lsp/Gemfile"],
+        ],
+      } | Test,
+
+    # The launcher runs the packaged ruby-lsp even when the cache holds a newer
+    # one, or another copy of the same version (fakes that print "fake"). The
+    # wrapper's _<version>_ argument covers the first, its GEM_PATH order the
+    # second.
+    launcher_ignores_cached_ruby_lsp =
+      {
+        class = 'Standalone,
+        test_deps = [],
+        cmds = [
+          [
+            "/bin/bash",
+            "-euc",
+            m%"
+              for v in 99.0.0 %{pinned_version}; do
+                export XDG_CACHE_HOME=$(mktemp -d)
+                c=$XDG_CACHE_HOME/ruby-lsp/gems
+                mkdir -p "$c/specifications" "$c/gems/ruby-lsp-$v/exe"
+                printf '#!/usr/bin/env ruby\nputs "fake"\n' > "$c/gems/ruby-lsp-$v/exe/ruby-lsp"
+                chmod +x "$c/gems/ruby-lsp-$v/exe/ruby-lsp"
+                echo "Gem::Specification.new { |s| s.name = 'ruby-lsp'; s.version = '$v'; s.summary = 't'; s.authors = ['t']; s.files = []; s.bindir = 'exe'; s.executables = ['ruby-lsp'] }" > "$c/specifications/ruby-lsp-$v.gemspec"
+                out=$(ruby-lsp --version)
+                echo "cached $v: launcher ran $out"
+                if [ "$out" != "%{pinned_version}" ]; then exit 1; fi
+              done
+            "%,
+          ],
         ],
       } | Test,
   },

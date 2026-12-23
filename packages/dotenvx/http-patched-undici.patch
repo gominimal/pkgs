@@ -1,0 +1,27 @@
+src/lib/helpers/http.js: send requests with node_modules/undici
+
+Upstream takes request() from @dotenvx/tooling, whose dist/index.cjs has its own
+minified undici 7 built in. No release of it carries the fixes in undici 7.30.1,
+and no lockfile change can reach it. dotenvx declares undici as a dependency of
+its own; use that one. undici's default dispatcher is process-wide and belongs
+to whichever copy loads first, normally tooling's, so replace it there; Node's
+own (NODE_USE_ENV_PROXY) is kept.
+
+--- a/src/lib/helpers/http.js
++++ b/src/lib/helpers/http.js
+@@ -1,9 +1,13 @@
+-const { request } = require('@dotenvx/tooling')
++const { undici: bundled } = require('@dotenvx/tooling')
++const { Agent, getGlobalDispatcher, request } = require('undici')
+ const { isNetworkError } = require('@dotenvx/providers')
+ 
++const current = getGlobalDispatcher()
++const dispatcher = current instanceof bundled.Agent ? new Agent() : current
++
+ async function http (url, opts = {}) {
+   try {
+-    return await request(url, opts)
++    return await request(url, { dispatcher, ...opts })
+   } catch (error) {
+     if (!isNetworkError(error)) throw error
+     const code = error.code || error.cause?.code || 'NETWORK_ERROR'

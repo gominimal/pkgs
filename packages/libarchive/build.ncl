@@ -12,16 +12,16 @@ let zlib = import "../zlib/build.ncl" in
 let bzip2 = import "../bzip2/build.ncl" in
 let zstd = import "../zstd/build.ncl" in
 
-let version = "3.8.11" in
+let version = "3.8.12" in
 {
   name = "libarchive",
   build_deps = [
     { file = "build.sh" } | Local,
     {
-      # Upstream: https://github.com/libarchive/libarchive/releases/download/v3.8.11/libarchive-3.8.11.tar.gz
-      # STAGING: gcloud storage cp libarchive-3.8.11.tar.gz gs://minimal-staging-archives/
+      # Upstream: https://github.com/libarchive/libarchive/releases/download/v3.8.12/libarchive-3.8.12.tar.gz
+      # STAGING: gcloud storage cp libarchive-3.8.12.tar.gz gs://minimal-staging-archives/
       url = "gs://minimal-staging-archives/libarchive-%{version}.tar.gz",
-      sha256 = "900fe9fc7237c2b04f090f3c3648de8fe597525771f5035016537ce2d667d12b"
+      sha256 = "6f7a14d9988277aa115ef9b6c83a4aaae8e0ff0aa5861ed1e743dbd81f4d7454"
     } | Source,
     bash-bootstrap,
     make,

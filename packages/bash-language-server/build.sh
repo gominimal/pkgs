@@ -12,11 +12,19 @@ set -eu
 # regenerates it on a bump; this catches a hand-edited version drift).
 grep -qF "\"$MINIMAL_ARG_VERSION\"" package.json ||
   { echo "package.json does not pin $MINIMAL_ARG_VERSION — regenerate the lockfile" >&2; exit 1; }
+src=$(pwd)
 prefix="$OUTPUT_DIR/usr/libexec/bash-language-server"
 mkdir -p "$prefix"
 cp package.json package-lock.json "$prefix/"
 cd "$prefix"
 npm ci --omit=dev
+
+# package.json forces zod 4 (a security fix), and this release is written for zod 3.
+# Skipped once upstream releases its own move to zod 4.
+if grep -qF '"zod": "3' node_modules/bash-language-server/package.json; then
+  patch -d node_modules/bash-language-server -Np1 -F0 --no-backup-if-mismatch -i "$src/zod-4.patch"
+fi
+node "$src/check-config.mjs" "$prefix"
 
 # Only the bins the outputs declare; `test -e` follows the link, so a renamed
 # upstream bin fails here instead of shipping a dangling link.

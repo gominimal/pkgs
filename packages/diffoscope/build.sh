@@ -1,10 +1,17 @@
 #!/bin/sh
-set -e
+set -eu
 
-tar -xof diffoscope-343.tar.gz
-cd diffoscope-343
+# Everything comes from the pinned Sources: --no-index keeps pip off PyPI, and
+# --no-build-isolation uses the setuptools package instead of downloading one.
+pip3 wheel -w dist --no-index --no-build-isolation --no-deps --no-cache-dir \
+  "./diffoscope-${MINIMAL_ARG_VERSION}.tar.gz" \
+  ./libarchive_c-*.tar.gz \
+  ./python-magic-*.tar.gz
+pip3 install --no-index --no-deps --no-user --root "$OUTPUT_DIR" dist/*.whl
 
-pip3 install --root $OUTPUT_DIR .
+# --no-deps hides a dependency added by a new release, so check the result.
+SITE="$(ls -d "$OUTPUT_DIR"/usr/lib/python3.*/site-packages)"
+PYTHONPATH="$SITE" python3 -m pip check
 
 # ctypes' find_library() has neither ldconfig nor gcc inside a composed
 # root, so libarchive-c cannot locate libarchive.so on its own — but it
@@ -17,6 +24,3 @@ export LIBARCHIVE="${LIBARCHIVE:-/usr/lib/libarchive.so.13}"
 exec /usr/bin/diffoscope-real "$@"
 WRAP
 chmod 755 "$OUTPUT_DIR/usr/bin/diffoscope"
-
-# TODO does not produce /usr/bin/diffoscope
-# uv pip install --system --prefix $OUTPUT_DIR/usr -r pyproject.toml --extra cmdline
