@@ -13,6 +13,7 @@ let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
+let make = import "../make/build.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let grep = import "../grep/build.ncl" in
@@ -52,6 +53,7 @@ let version = "0.1.343" in
     base,
     rust-nightly-charon,
     gcc,
+    make, # tikv-jemalloc-sys builds jemalloc with it
     toolchain,
   ],
   runtime_deps = [

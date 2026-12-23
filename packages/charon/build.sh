@@ -10,6 +10,8 @@ export LD=gcc
 # Reproducibility (pkgs AGENTS.md, Rust): remap the build path out of debuginfo.
 BUILDROOT="$(pwd)"
 export RUSTFLAGS="-C linker=gcc --remap-path-prefix=$BUILDROOT=/builddir"
+# The same for the C in tikv-jemalloc-sys.
+export CFLAGS="-gno-record-gcc-switches -ffile-prefix-map=$BUILDROOT=/builddir"
 export CARGO_HOME="$BUILDROOT/.cargo-home"
 VENDOR_TARBALL="$BUILDROOT/charon-vendor-0.1.343.tar.gz"
 MINIRUST_TARBALL="$BUILDROOT/charon-minirust-c0b555e.tar.gz"
