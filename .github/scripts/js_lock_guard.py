@@ -29,10 +29,6 @@ from pathlib import Path
 
 ALLOWED: dict[tuple[str, str], str] = {
     (
-        "pi-coding-agent",
-        'npm install -g --prefix="$OUTPUT_DIR/usr/libexec/pi" "pi-coding-agent-$MINIMAL_ARG_VERSION.tgz"',
-    ): "the sha256-pinned tarball bundles npm-shrinkwrap.json, which npm install obeys",
-    (
         "opencode-cli",
         "bun install --ignore-scripts",
     ): "#755: our bun rejects upstream's bun.lock; needs a lock made with our bun",
