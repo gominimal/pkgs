@@ -28,6 +28,8 @@ patch -Np1 -i "CVE-2026-66034.patch"
 patch -Np1 -i "CVE-2026-66035.patch"
 patch -Np1 -i "CVE-2026-58050.patch"
 patch -Np1 -i "CVE-2026-58051.patch"
+patch -Np1 -i "OSV-2025-90.patch"
+patch -Np1 -i "GHSA-92x4-f995-pjxq.patch"
 
 # The source is the GitHub TAG archive, whose include/libssh2.h still says
 # LIBSSH2_VERSION "1.11.1_DEV"; upstream's release tarballs stamp the suffix out.
@@ -65,3 +67,8 @@ grep -qx "Version: ${MINIMAL_ARG_VERSION}" "$OUTPUT_DIR/usr/lib/pkgconfig/libssh
   grep -n '^Version:' "$OUTPUT_DIR/usr/lib/pkgconfig/libssh2.pc" >&2 || true
   exit 1
 }
+
+# A server naming only a KEX marker must fail the handshake, not crash it
+# (OSV-2025-90) or skip the key exchange (GHSA-92x4-f995-pjxq).
+gcc -Wall -I"$OUTPUT_DIR/usr/include" kex-marker-test.c -L"$OUTPUT_DIR/usr/lib" -lssh2 -o build/kex-marker-test
+LD_LIBRARY_PATH="$OUTPUT_DIR/usr/lib" build/kex-marker-test
