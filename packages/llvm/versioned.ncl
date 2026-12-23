@@ -24,7 +24,7 @@ let glibc = import "../glibc/build.ncl" in
 let libffi = import "../libffi/build.ncl" in
 let llvm-bootstrap = import "../llvm-bootstrap/build.ncl" in
 let ninja = import "../ninja/build.ncl" in
-let python = import "../python/build.ncl" in
+let python-bootstrap = import "../python-bootstrap/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
 let zstd = import "../zstd/build.ncl" in
@@ -45,7 +45,7 @@ fun llvm_version llvm_sha256 =>
       cmake,
       llvm-bootstrap,
       ninja,
-      python,
+      python-bootstrap,
       toolchain,
     ],
     runtime_deps = [

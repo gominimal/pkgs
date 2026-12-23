@@ -1,8 +1,16 @@
 #!/bin/sh
 set -ex
 
+# python-bootstrap, not python, and configure, not meson (which runs on python): curl
+# needs libpsl, and cmake, LLVM and Rust need curl, so a python, openssl or sqlite bump
+# must not rebuild this package.
+export PATH="/usr/lib/python-bootstrap/bin:$PATH"
+
 tar -xof libpsl-0.23.3.tar.gz
 cd libpsl-0.23.3
+
+# The tarball ships this file already generated. Generate it here from the public suffix list.
+rm src/suffixes_dafsa.h
 
 mkdir build
 cd    build
@@ -16,9 +24,9 @@ export CFLAGS="$MARCH -O2 -pipe -gno-record-gcc-switches -ffile-prefix-map=$(pwd
 export LDFLAGS="-Wl,--build-id=none"
 export CXXFLAGS="${CFLAGS}"
 
-meson setup --prefix=/usr --buildtype=release
+../configure --prefix=/usr --disable-static --enable-runtime=libidn2
 
-ninja
+make -j"$(nproc)"
 # TODO
-# ninja test
-DESTDIR=$OUTPUT_DIR ninja install
+# make check
+make DESTDIR="$OUTPUT_DIR" install
