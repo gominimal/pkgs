@@ -1,6 +1,5 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
-let patch = import "../patch/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
@@ -12,25 +11,18 @@ let pkgconf = import "../pkgconf/build.ncl" in
 let sqlite = import "../sqlite/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
 
-let version = "0.46.1" in
+let version = "0.46.2" in
 {
   name = "zellij",
   build_deps = [
     { file = "build.sh" } | Local,
-    # OpenSSL 4: drop isahc's `http2` feature (Cargo.toml + the matching
-    # Cargo.lock edit cargo would make: libnghttp2-sys goes). With http2 on,
-    # curl-sys only links a system libcurl that reports HTTP2, and ours has no
-    # nghttp2 (adding it would cycle curl -> nghttp2 -> cmake -> curl), so it
-    # compiled its bundled curl 8.4.0, which does not build on OpenSSL 4.
-    { file = "openssl-4-no-isahc-http2.patch" } | Local,
     {
       url = "gs://minimal-staging-archives/zellij-org/zellij/v%{version}.tar.gz",
-      sha256 = "f512621f3f54970ba46fc736e0f6581a438db9da1e5c3a8b69b314296f938a80",
+      sha256 = "ddaa85dd6c8e773a1486ab27de85e3b9b87e7f2a068b8e9a9e06d38ee005cd85",
       extract = true,
       strip_prefix = "zellij-%{version}",
     } | Source,
     base,
-    patch,
     rust,
     toolchain,
     openssl,
