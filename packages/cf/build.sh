@@ -23,6 +23,9 @@ npm ci --omit=dev
 # The build fails if upstream renames the bin or drops the variable.
 test -x "$prefix/node_modules/.bin/cf"
 grep -rqF CF_SEND_TELEMETRY "$prefix/node_modules/cf/dist"
+# cf checks npm for a newer cf once a day, with no setting to stop it, by
+# starting this script detached. Without the script the check does nothing.
+rm "$prefix/node_modules/cf/dist/update-check-worker.mjs"
 mkdir -p "$OUTPUT_DIR/usr/bin"
 cat > "$OUTPUT_DIR/usr/bin/cf" <<'EOF'
 #!/bin/bash
