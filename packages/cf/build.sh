@@ -18,10 +18,17 @@ cp package.json package-lock.json "$prefix/"
 cd "$prefix"
 npm ci --omit=dev
 
-# Only the bins the outputs declare; `test -e` follows the link, so a renamed
-# upstream bin fails here instead of shipping a dangling link.
+# Usage telemetry is on by default upstream. The wrapper turns it off unless the
+# caller sets CF_SEND_TELEMETRY, which cf reads before its own saved preference.
+# The build fails if upstream renames the bin or drops the variable.
+test -x "$prefix/node_modules/.bin/cf"
+grep -rqF CF_SEND_TELEMETRY "$prefix/node_modules/cf/dist"
 mkdir -p "$OUTPUT_DIR/usr/bin"
-for _tool in cf cloudflare; do
-  ln -s "../libexec/cf/node_modules/.bin/$_tool" "$OUTPUT_DIR/usr/bin/$_tool"
-  test -e "$OUTPUT_DIR/usr/bin/$_tool" || { echo "cf: npm ci did not install bin $_tool" >&2; exit 1; }
-done
+cat > "$OUTPUT_DIR/usr/bin/cf" <<'EOF'
+#!/bin/bash
+: "${CF_SEND_TELEMETRY:=false}"
+export CF_SEND_TELEMETRY
+exec /usr/libexec/cf/node_modules/.bin/cf "$@"
+EOF
+chmod 0755 "$OUTPUT_DIR/usr/bin/cf"
+ln -s cf "$OUTPUT_DIR/usr/bin/cloudflare"

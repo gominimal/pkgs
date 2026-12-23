@@ -1,5 +1,6 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let bash = import "../bash/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let node-lts = import "../node-lts/build.ncl" in
 
@@ -16,6 +17,7 @@ let version = "1.4.0" in
     node-lts,
   ],
   runtime_deps = [
+    bash,
     coreutils,
     subsetOf node-lts ["node"],
   ],
