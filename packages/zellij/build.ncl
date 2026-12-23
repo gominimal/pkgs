@@ -42,7 +42,7 @@ let version = "0.46.2" in
     curl,
     # CVE-2026-119375 (RUSTSEC-2026-0459): link this system SQLite (3.54.1, fixed
     # in 3.54.0) instead of the copy rusqlite's `bundled` feature compiles in.
-    # libsqlite3-sys 0.27.0 bundles a pre-3.54.0 SQLite, and only its bundled
+    # libsqlite3-sys 0.38.2 bundles SQLite 3.53.2, and only its bundled
     # build is affected. See build.sh.
     sqlite,
   ],

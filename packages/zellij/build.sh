@@ -34,19 +34,19 @@ grep -q 'features = \["text-decoding"\]' Cargo.toml || {
   exit 1
 }
 # CVE-2026-119375 (RUSTSEC-2026-0459): zellij-utils turns on rusqlite's
-# `bundled` feature, which compiles libsqlite3-sys 0.27.0's own pre-3.54.0
-# SQLite into the binary. Drop it so libsqlite3-sys links the system
+# `bundled` feature, which compiles libsqlite3-sys 0.38.2's own SQLite 3.53.2
+# into the binary. Drop it so libsqlite3-sys links the system
 # libsqlite3 (packages/sqlite, 3.54.1). Cargo.lock has to follow: `bundled`
 # is what pulls libsqlite3-sys's optional `cc` build-dependency, and without it
 # cargo drops `cc` from libsqlite3-sys's dependency list, which `--locked`
 # refuses to write. `cc` itself stays in the lock (15 other crates use it), so
 # that one list entry is the whole change.
-sed -i 's/rusqlite = { version = "0.30", default-features = false, features = \["bundled"\]/rusqlite = { version = "0.30", default-features = false/' zellij-utils/Cargo.toml
+sed -i 's/rusqlite = { version = "0.40", default-features = false, features = \["bundled"\]/rusqlite = { version = "0.40", default-features = false/' zellij-utils/Cargo.toml
 if grep -q 'rusqlite.*bundled' zellij-utils/Cargo.toml; then
   echo "ERROR: rusqlite's bundled feature is still on (CVE-2026-119375)" >&2
   exit 1
 fi
-grep -q '^rusqlite = { version = "0.30", default-features = false' zellij-utils/Cargo.toml || {
+grep -q '^rusqlite = { version = "0.40", default-features = false' zellij-utils/Cargo.toml || {
   echo "ERROR: zellij-utils no longer declares rusqlite the way this edit expects" >&2
   exit 1
 }
@@ -55,8 +55,8 @@ if awk '/^name = "libsqlite3-sys"$/{f=1} f&&/^]$/{f=0} f&&/^ "cc",$/{found=1} EN
   echo "ERROR: libsqlite3-sys still lists cc in Cargo.lock" >&2
   exit 1
 fi
-grep -A3 '^name = "libsqlite3-sys"$' Cargo.lock | grep -q '^version = "0.27.0"$' || {
-  echo "ERROR: Cargo.lock no longer pins libsqlite3-sys 0.27.0, which this edit expects" >&2
+grep -A3 '^name = "libsqlite3-sys"$' Cargo.lock | grep -q '^version = "0.38.2"$' || {
+  echo "ERROR: Cargo.lock no longer pins libsqlite3-sys 0.38.2, which this edit expects" >&2
   exit 1
 }
 # Features: upstream's defaults are plugins_from_target, vendored_curl,
