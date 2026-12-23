@@ -7,6 +7,21 @@ set -eux
 # npm artifact.
 srcdir="$PWD"
 
+# Upstream's package.json has an override its bun.lock does not record, and
+# --frozen-lockfile refuses the mismatch. It is for @yao-pkg/pkg, which packs
+# upstream's standalone binary and is not used here, so drop it; any other
+# unrecorded override fails the build.
+node -e '
+  const fs = require("fs");
+  const p = JSON.parse(fs.readFileSync("package.json", "utf8"));
+  if (p.overrides && !/^  "overrides"/m.test(fs.readFileSync("bun.lock", "utf8"))) {
+    const other = Object.keys(p.overrides).filter((k) => !k.startsWith("@yao-pkg/"));
+    if (other.length) throw new Error("bun.lock does not record the overrides for " + other);
+    delete p.overrides;
+    fs.writeFileSync("package.json", JSON.stringify(p, null, 2) + "\n");
+  }
+'
+
 # Dependencies come from upstream's bun.lock, integrity hashes included.
 bun install --linker=hoisted --frozen-lockfile --ignore-scripts
 npm run build # tsc -> dist/
