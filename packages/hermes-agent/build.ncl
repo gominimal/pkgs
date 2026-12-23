@@ -156,6 +156,13 @@ let pkg_version = version in
             "-c",
             "P=/usr/libexec/hermes-agent; PYTHONPATH=$P/src:$(echo $P/lib/python3.*/site-packages) python3 -c 'import hermes_cli.main, openai, pydantic, httpx, certifi; assert certifi.where() == \"/etc/ssl/certs/ca-certificates.crt\"' && ! find $P -name cacert.pem | grep -q .",
           ],
+          # The computer_use program tool starts quickjs-ng (built from its sdist)
+          # in a worker process; available() runs one program through it.
+          [
+            "/bin/bash",
+            "-c",
+            "P=/usr/libexec/hermes-agent; PYTHONPATH=$P/src:$(echo $P/lib/python3.*/site-packages) python3 -c 'from tools.computer_use.program import available; assert available()'",
+          ],
         ],
       } | Test,
   },
