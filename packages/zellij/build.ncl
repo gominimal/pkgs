@@ -3,6 +3,8 @@ let base = import "../base/build.ncl" in
 let patch = import "../patch/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
+let llvm = import "../llvm/build.ncl" in
+let wasi-libc = import "../wasi-libc/build.ncl" in
 
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
@@ -33,6 +35,10 @@ let version = "0.46.2" in
     patch,
     rust,
     toolchain,
+    # The built-in plugins are built from source for wasm32-wasip1 (build.sh):
+    # clang and wasm-ld, and the C library Rust's std links.
+    llvm,
+    wasi-libc,
     openssl,
     # OpenSSL 4: build without zellij's default `vendored_curl` feature, so
     # curl-sys links this system libcurl (found through pkgconf) instead of
