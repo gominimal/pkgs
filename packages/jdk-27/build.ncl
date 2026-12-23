@@ -118,7 +118,7 @@ let build_num = "4" in
     jdk.cve.script,
     jdk.cve.program,
     jdk.cve.fixtures,
-    jdk.cve.blocked_sha256,
+    jdk.cve.distrust,
     ca-certificates,
   ],
   # java loads libz; AWT, sound, font and image code load the X libraries, alsa, freetype, fontconfig, lcms2, libpng, giflib and libjpeg

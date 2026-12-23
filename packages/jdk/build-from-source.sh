@@ -55,8 +55,8 @@ echo "${VERSION}" > .src-rev
 # ./cve-2026-111943.sh still runs after the build; it finds every fingerprint present and its
 # rewrite of blocked.certs leaves the bytes as they are (checked at the end on 25+).
 CVE_FPS="${BUILDROOT}/cve-blocked-sha256.sorted"
-grep -E '^[0-9A-F]{64}$' "${BUILDROOT}/cve-2026-111943-blocked-sha256.txt" | LC_ALL=C sort -u > "${CVE_FPS}"
-[ "$(wc -l < "${CVE_FPS}" | tr -d ' ')" = 48 ] || die "cve-2026-111943-blocked-sha256.txt: expected 48 fingerprints"
+sed -nE 's/^cert ([0-9a-f]{64})  EM .*$/\1/p' "${BUILDROOT}/distrust.txt" | tr a-f A-F | LC_ALL=C sort -u > "${CVE_FPS}"
+[ "$(wc -l < "${CVE_FPS}" | tr -d ' ')" = 48 ] || die "distrust.txt: expected 48 compromised-intermediate fingerprints"
 python3 - make/modules/java.base/gendata/GendataBlockedCerts.gmk "${CVE_FPS}" <<'PYEOF'
 import sys
 path, fps = sys.argv[1], sys.argv[2]
