@@ -30,7 +30,7 @@ let zstd = import "../zstd/build.ncl" in
 # Source is MariaDB's official release tarball from archive.mariadb.org,
 # mirrored to gs:// like every other non-github source here. 12.3 is the
 # current Stable LTS series.
-let version = "13.2.1" in
+let version = "13.3.0" in
 
 {
   name = "mariadb",
@@ -38,7 +38,7 @@ let version = "13.2.1" in
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/mariadb-%{version}.tar.gz",
-      sha256 = "b6eba00cc47b1739f084efb4467b6c4c646ec034c008e3cebb2b2ab317356af1",
+      sha256 = "0b8e9ab5101e8f6d2a284806144322e311d729b613624347734352d19d9a5a00",
       extract = true,
       strip_prefix = "mariadb-%{version}",
     } | Source,
