@@ -1,4 +1,4 @@
-let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, .. } = import "minimal.ncl" in
+let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let base = import "../base/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
@@ -70,6 +70,33 @@ let api = std.string.join "." (std.array.slice 0 2 (std.string.split "." version
     } | Attrs,
 
   tests = {
-    smoketest = standaloneTest "/usr/bin/gnutls-cli --version",
+    # A certificate from the given CA is accepted, one from another CA is refused.
+    tls_trust =
+      {
+        class = 'Standalone,
+        test_deps = [base],
+        cmds = [
+          [
+            "/bin/bash",
+            "-c",
+            m%"
+              set -eu
+              refuse() { if "$@"; then echo "accepted but must be refused: $*" >&2; exit 1; fi; }
+              printf 'cn=ca\nca\ncert_signing_key\nexpiration_days=2\n' > ca.tmpl
+              printf 'cn=leaf\nip_address=127.0.0.1\ntls_www_server\nsigning_key\nexpiration_days=2\n' > leaf.tmpl
+              for k in ca other leaf; do certtool --generate-privkey --key-type=ecdsa --outfile $k.key 2>/dev/null; done
+              for k in ca other; do certtool --generate-self-signed --load-privkey $k.key --template ca.tmpl --outfile $k.pem 2>/dev/null; done
+              certtool --generate-certificate --load-privkey leaf.key --load-ca-certificate ca.pem --load-ca-privkey ca.key --template leaf.tmpl --outfile leaf.pem 2>/dev/null
+              gnutls-serv --quiet --http --port 18443 --x509certfile leaf.pem --x509keyfile leaf.key & srv=$!
+              trap 'kill $srv' EXIT
+              for _ in $(seq 100); do (exec 3<>/dev/tcp/127.0.0.1/18443) 2>/dev/null && break; sleep 0.1; done
+              gnutls-cli --x509cafile ca.pem -p 18443 127.0.0.1 < /dev/null > ok.log
+              grep -q 'certificate is trusted' ok.log
+              refuse gnutls-cli --x509cafile other.pem -p 18443 127.0.0.1 < /dev/null > bad.log 2>&1
+              grep -q 'issuer is unknown' bad.log
+            "%,
+          ],
+        ],
+      } | Test,
   },
 } | BuildSpec

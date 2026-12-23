@@ -95,14 +95,47 @@ let version = "1.11.1" in
     } | Attrs,
 
   tests = {
-    link_and_run =
+    # known_hosts: the recorded key matches, a changed key and an unknown host do not.
+    known_hosts =
       {
         class = 'Standalone,
         test_deps = [base, toolchain],
         cmds = [
-          ["/bin/bash", "-c", "echo '#include <libssh2.h>\n#include <stdio.h>\nint main() { printf(\"%s\\n\", libssh2_version(0)); return 0; }' > test.c"],
-          ["/bin/gcc", "test.c", "-lssh2", "-o", "test"],
-          ["/bin/bash", "-c", "./test | grep -q '^1\\.'"],
+          [
+            "/bin/bash",
+            "-c",
+            m%"
+              set -eu
+              refuse() { if "$@"; then echo "accepted but must be refused: $*" >&2; exit 1; fi; }
+              cat > test.c <<'C'
+              #include <libssh2.h>
+              #include <string.h>
+
+              #define KEY_A "AAAAC3NzaC1lZDI1NTE5AAAAIAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"
+              #define KEY_B "AAAAC3NzaC1lZDI1NTE5AAAAIAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
+
+              static int check(LIBSSH2_KNOWNHOSTS *hosts, const char *host, const char *key) {
+                struct libssh2_knownhost *found;
+                return libssh2_knownhost_check(hosts, host, key, strlen(key),
+                  LIBSSH2_KNOWNHOST_TYPE_PLAIN | LIBSSH2_KNOWNHOST_KEYENC_BASE64, &found);
+              }
+
+              int main(void) {
+                const char *line = "server.test ssh-ed25519 " KEY_A;
+                if (libssh2_init(0)) return 1;
+                LIBSSH2_SESSION *session = libssh2_session_init();
+                LIBSSH2_KNOWNHOSTS *hosts = libssh2_knownhost_init(session);
+                if (libssh2_knownhost_readline(hosts, line, strlen(line), LIBSSH2_KNOWNHOST_FILE_OPENSSH)) return 2;
+                if (check(hosts, "server.test", KEY_A) != LIBSSH2_KNOWNHOST_CHECK_MATCH) return 3;
+                if (check(hosts, "server.test", KEY_B) != LIBSSH2_KNOWNHOST_CHECK_MISMATCH) return 4;
+                if (check(hosts, "other.test", KEY_A) != LIBSSH2_KNOWNHOST_CHECK_NOTFOUND) return 5;
+                return 0;
+              }
+              C
+              gcc test.c -lssh2 -o test
+              ./test
+            "%,
+          ],
         ],
       } | Test,
   },

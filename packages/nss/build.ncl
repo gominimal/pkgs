@@ -1,7 +1,5 @@
 let { Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
-let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
-let coreutils = import "../coreutils/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let make = import "../make/build.ncl" in
 let perl = import "../perl/build.ncl" in
@@ -49,11 +47,31 @@ let version = "3.135" in
     } | Attrs,
 
   tests = {
-    smoketest =
+    # A certificate is valid while its CA is trusted, and not after.
+    tls_trust =
       {
         class = 'Standalone,
-        test_deps = [bash-bootstrap, coreutils],
-        cmds = [["/bin/bash", "-c", "mkdir -p /tmp/nssdb && /usr/bin/certutil -N -d sql:/tmp/nssdb --empty-password && /usr/bin/certutil -L -d sql:/tmp/nssdb"]],
+        test_deps = [base],
+        cmds = [
+          [
+            "/bin/bash",
+            "-c",
+            m%"
+              set -eu
+              refuse() { if "$@"; then echo "accepted but must be refused: $*" >&2; exit 1; fi; }
+              mkdir db
+              certutil -N -d sql:db --empty-password
+              head -c 64 /dev/urandom > noise
+              gen() { certutil -S -d sql:db -z noise -k ec -q nistp256 -v 12 "$@"; }
+              printf 'y\n\nn\n' | gen -n ca -s CN=ca -x -t C,, -m 1 -2 > /dev/null
+              gen -n leaf -s CN=leaf -c ca -t ,, -m 2
+              # Usage V: a TLS server certificate.
+              certutil -V -d sql:db -n leaf -u V
+              certutil -M -d sql:db -n ca -t ,,
+              refuse certutil -V -d sql:db -n leaf -u V
+            "%,
+          ],
+        ],
       } | Test,
   },
 } | BuildSpec

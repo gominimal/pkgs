@@ -1,4 +1,4 @@
-let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, .. } = import "minimal.ncl" in
+let { Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let gmp = import "../gmp/build.ncl" in
@@ -51,6 +51,26 @@ let version = "4.0" in
     } | Attrs,
 
   tests = {
-    smoketest = standaloneTest "/usr/bin/nettle-hash --version",
+    # Published test vectors.
+    known_answers =
+      {
+        class = 'Standalone,
+        test_deps = [base],
+        cmds = [
+          [
+            "/bin/bash",
+            "-c",
+            m%"
+              set -eu
+              refuse() { if "$@"; then echo "accepted but must be refused: $*" >&2; exit 1; fi; }
+              # FIPS 180-2 "abc", and the PBKDF2-HMAC-SHA256 vector of RFC 7914 section 11.
+              h=$(printf abc | nettle-hash -a sha256 | tr -d ' \n')
+              case "$h" in *ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad*) ;; *) echo "sha256: $h" >&2; exit 1 ;; esac
+              k=$(printf passwd | nettle-pbkdf2 -i 1 -l 32 salt | tr -d ' \n')
+              case "$k" in *55ac046e56e3089fec1691c22544b605f94185216dde0465e68b9d57c20dacbc*) ;; *) echo "pbkdf2: $k" >&2; exit 1 ;; esac
+            "%,
+          ],
+        ],
+      } | Test,
   },
 } | BuildSpec

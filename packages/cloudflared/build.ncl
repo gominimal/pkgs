@@ -1,4 +1,4 @@
-let { standaloneTest, Attrs, BuildSpec, Local, Needs, OutputBin, Source, .. } = import "minimal.ncl" in
+let { Attrs, BuildSpec, Local, Needs, OutputBin, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
 let go = import "../go/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -54,6 +54,39 @@ let version = "2026.12.2" in
     } | Attrs,
 
   tests = {
-    version_check = standaloneTest "/bin/cloudflared --version",
+    # Requests match the intended rule, and a config without a catch-all is refused.
+    ingress_rules =
+      {
+        class = 'Standalone,
+        test_deps = [base],
+        cmds = [
+          [
+            "/bin/bash",
+            "-c",
+            m%"
+              set -eu
+              refuse() { if "$@"; then echo "accepted but must be refused: $*" >&2; exit 1; fi; }
+              export HOME="$PWD"
+              cat > ok.yml <<'CONF'
+              ingress:
+                - hostname: app.example.com
+                  service: http://127.0.0.1:8001
+                - service: http_status:404
+              CONF
+              # No catch-all rule: requests for other hosts would have no defined answer.
+              cat > open.yml <<'CONF'
+              ingress:
+                - hostname: app.example.com
+                  service: http://127.0.0.1:8001
+              CONF
+              cf() { cloudflared tunnel --config "$1" ingress "${@:2}"; }
+              cf ok.yml validate
+              cf ok.yml rule https://app.example.com/ | grep 'http://127.0.0.1:8001' > /dev/null
+              cf ok.yml rule https://other.example.com/ | grep 'http_status:404' > /dev/null
+              refuse cf open.yml validate
+            "%,
+          ],
+        ],
+      } | Test,
   },
 } | BuildSpec

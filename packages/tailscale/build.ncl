@@ -56,11 +56,29 @@ let version = "1.106.7" in
     } | Attrs,
 
   tests = {
-    version_check =
+    # The daemon starts, and a node that never logged in has no address.
+    logged_out_node =
       {
         class = 'Standalone,
-        test_deps = [],
-        cmds = [["/bin/tailscale", "version"]],
+        test_deps = [base],
+        cmds = [
+          [
+            "/bin/bash",
+            "-c",
+            m%"
+              set -eu
+              refuse() { if "$@"; then echo "accepted but must be refused: $*" >&2; exit 1; fi; }
+              export HOME="$PWD"
+              tailscaled --tun=userspace-networking --state=mem: --statedir="$PWD" --socket="$PWD/ts.sock" --port=0 2> tailscaled.log & srv=$!
+              trap 'kill $srv' EXIT
+              ts() { tailscale --socket="$PWD/ts.sock" "$@"; }
+              # A node nobody has logged in: no address, and nothing is reachable through it.
+              for _ in $(seq 100); do ts status --json > status.json 2>/dev/null && grep -q '"BackendState": "NeedsLogin"' status.json && break; sleep 0.1; done
+              grep -q '"BackendState": "NeedsLogin"' status.json
+              refuse ts ip
+            "%,
+          ],
+        ],
       } | Test,
   },
 } | BuildSpec

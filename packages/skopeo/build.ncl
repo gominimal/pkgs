@@ -1,4 +1,4 @@
-let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, .. } = import "minimal.ncl" in
+let { Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
 let go = import "../go/build.ncl" in
 let make = import "../make/build.ncl" in
@@ -54,6 +54,39 @@ let version = "1.25.2" in
     } | Attrs,
 
   tests = {
-    smoketest = standaloneTest "/usr/bin/skopeo --version",
+    # The policy decides what may be copied, and a blob must match its digest.
+    policy_and_digests =
+      {
+        class = 'Standalone,
+        test_deps = [base],
+        cmds = [
+          [
+            "/bin/bash",
+            "-c",
+            m%"
+              set -eu
+              refuse() { if "$@"; then echo "accepted but must be refused: $*" >&2; exit 1; fi; }
+              mkdir src
+              printf '{"architecture":"amd64","os":"linux","config":{},"rootfs":{"type":"layers","diff_ids":[]}}' > config
+              d=$(sha256sum config | cut -d' ' -f1)
+              cp config src/$d
+              printf 'Directory Transport Version: 1.1\n' > src/version
+              printf '{"schemaVersion":2,"mediaType":"application/vnd.oci.image.manifest.v1+json","config":{"mediaType":"application/vnd.oci.image.config.v1+json","digest":"sha256:%s","size":%s},"layers":[]}' "$d" "$(wc -c < config | tr -d ' ')" > src/manifest.json
+              echo '{"default":[{"type":"insecureAcceptAnything"}]}' > accept.json
+              echo '{"default":[{"type":"reject"}]}' > reject.json
+              copy() { skopeo --tmpdir "$PWD" --policy "$1" copy "dir:$2" "dir:$3"; }
+              copy accept.json src out
+              cmp src/$d out/$d
+              refuse copy reject.json src out-rejected 2> reject.log
+              grep -q 'rejected by policy' reject.log
+              # Same size, other bytes: the blob no longer has the digest the manifest names.
+              cp -r src tampered
+              sed 's/amd64/arm64/' config > tampered/$d
+              refuse copy accept.json tampered out-tampered 2> tampered.log
+              grep -q 'does not match expected' tampered.log
+            "%,
+          ],
+        ],
+      } | Test,
   },
 } | BuildSpec

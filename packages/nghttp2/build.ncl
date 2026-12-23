@@ -55,14 +55,56 @@ let version = "1.72.0" in
     } | Attrs,
 
   tests = {
-    link_and_run =
+    # The server side accepts a client preface and refuses a damaged one.
+    client_preface =
       {
         class = 'Standalone,
         test_deps = [base, toolchain],
         cmds = [
-          ["/bin/bash", "-c", "echo '#include <nghttp2/nghttp2.h>\n#include <stdio.h>\nint main() { printf(\"%s\\n\", nghttp2_version(0)->version_str); return 0; }' > test.c"],
-          ["/bin/gcc", "test.c", "-lnghttp2", "-o", "test"],
-          ["/bin/bash", "-c", "./test | grep -q '^1\\.'"],
+          [
+            "/bin/bash",
+            "-c",
+            m%"
+              set -eu
+              refuse() { if "$@"; then echo "accepted but must be refused: $*" >&2; exit 1; fi; }
+              cat > test.c <<'C'
+              #include <nghttp2/nghttp2.h>
+              #include <string.h>
+
+              static nghttp2_ssize feed(const uint8_t *data, size_t len) {
+                nghttp2_session_callbacks *cb;
+                nghttp2_session *server;
+                nghttp2_session_callbacks_new(&cb);
+                nghttp2_session_server_new(&server, cb, NULL);
+                return nghttp2_session_mem_recv2(server, data, len);
+              }
+
+              int main(void) {
+                nghttp2_session_callbacks *cb;
+                nghttp2_session *client;
+                const uint8_t *out;
+                uint8_t buf[256];
+                nghttp2_session_callbacks_new(&cb);
+                nghttp2_session_client_new(&client, cb, NULL);
+                nghttp2_submit_settings(client, NGHTTP2_FLAG_NONE, NULL, 0);
+                /* The client preface: the 24-byte magic, then a SETTINGS frame. */
+                nghttp2_ssize len = nghttp2_session_mem_send2(client, &out);
+                if (len < 24 || len > 200) return 1;
+                memcpy(buf, out, len);
+                nghttp2_ssize more = nghttp2_session_mem_send2(client, &out);
+                if (more < 0 || more > 56) return 2;
+                memcpy(buf + len, out, more);
+                len += more;
+                if (feed(buf, len) != len) return 3;
+                buf[0] ^= 1;
+                if (feed(buf, len) != NGHTTP2_ERR_BAD_CLIENT_MAGIC) return 4;
+                return 0;
+              }
+              C
+              gcc test.c -lnghttp2 -o test
+              ./test
+            "%,
+          ],
         ],
       } | Test,
   },

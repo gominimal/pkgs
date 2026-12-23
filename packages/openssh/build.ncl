@@ -1,4 +1,4 @@
-let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, .. } = import "minimal.ncl" in
+let { Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let make = import "../make/build.ncl" in
@@ -55,6 +55,31 @@ let version = "10.6p2" in
     } | Attrs,
 
   tests = {
-    smoketest = standaloneTest "/usr/bin/ssh -V",
+    # A signature verifies; a changed file, another key or another namespace does not.
+    sign_verify =
+      {
+        class = 'Standalone,
+        test_deps = [base],
+        cmds = [
+          [
+            "/bin/bash",
+            "-c",
+            m%"
+              set -eu
+              refuse() { if "$@"; then echo "accepted but must be refused: $*" >&2; exit 1; fi; }
+              for k in id other; do ssh-keygen -q -t ed25519 -N '' -C '' -f $k; done
+              echo "me $(cat id.pub)" > allowed
+              echo "me $(cat other.pub)" > allowed-other
+              echo payload > msg; echo tampered > bad
+              ssh-keygen -q -Y sign -f id -n file msg
+              verify() { ssh-keygen -Y verify -f "$1" -I me -n "$2" -s msg.sig < "$3"; }
+              verify allowed file msg
+              refuse verify allowed file bad
+              refuse verify allowed-other file msg
+              refuse verify allowed email msg
+            "%,
+          ],
+        ],
+      } | Test,
   },
 } | BuildSpec
