@@ -14,11 +14,11 @@ let openssl = import "../openssl/build.ncl" in
 let util-linux = import "../util-linux/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
 
-let version = "2.339.0" in
+let version = "2.339.1" in
 
 let { amd64_sha256, arm64_sha256 } = {
-  amd64_sha256 = "f0838d46be1acab720e7d01fdb60ff7b3b5b6c763c3de9d045aadfcbbb4a1599",
-  arm64_sha256 = "e129f0ffb318df105d5bfe077981e1e064fda500be5e9f115574f490d0e21429",
+  amd64_sha256 = "54f810059f43463d2caf9d57fec2fc04fab8f57fd207c6d77be57ff7f07ba11f",
+  arm64_sha256 = "e281e58381a03c67a5f4387b0323ac57c879e24872a46e14570b1ef0690f49d0",
 }
 in
 

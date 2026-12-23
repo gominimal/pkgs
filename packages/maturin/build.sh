@@ -16,6 +16,7 @@ if cargo tree --locked --no-default-features --features "$FEATURES" -e normal --
 fi
 cargo build --release --locked --no-default-features --features "$FEATURES"
 
+# The binary, then the Python module that pip and build call (PEP 517).
 mkdir -p "$OUTPUT_DIR/usr/bin"
 cp target/release/maturin "$OUTPUT_DIR/usr/bin/maturin"
 

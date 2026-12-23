@@ -20,7 +20,7 @@ export RUSTFLAGS="-C linker=gcc -C symbol-mangling-version=v0 --remap-path-prefi
 # >>> pkgmgr lock-patch (generated; regenerate with `pkgmgr lock-patch biome`, never edit)
 # security-floors-lock.patch is a cargo-resolved delta against upstream's Cargo.lock; it is
 # only valid for the exact lock it was generated from.
-echo "5ca14e2b527b40467212dabd2ae1d7099548c3bd4bb3bbd81fd6aacd4bb63d87  Cargo.lock" | sha256sum -c --status - || {
+echo "23a9e9c3a14ec28ffbdd03d1991a1267125defc2d983868f9864c52ef31ad99f  Cargo.lock" | sha256sum -c --status - || {
   echo "ERROR: upstream Cargo.lock changed; run: pkgmgr lock-patch biome" >&2
   exit 1
 }
