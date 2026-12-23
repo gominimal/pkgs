@@ -1,6 +1,10 @@
 #!/bin/sh
 set -e
 
+# -F0 refuses fuzzy hunks, so a patch that no longer fits fails the build.
+patch -d "opencv-$MINIMAL_ARG_VERSION" -Np1 -F0 -i ../CVE-2026-135290.patch   # YAML parser loop (29a31a18)
+patch -d "opencv-$MINIMAL_ARG_VERSION" -Np1 -F0 -i ../CVE-2026-137083.patch   # MJPEG gray scale (a85f8a0d)
+
 # Create build directory
 mkdir -p build && cd build
 
@@ -72,6 +76,64 @@ cmake -G Ninja \
 
 # Build
 ninja -j"$(nproc)"
+
+# Regression tests for the two backports. Unpatched, the YAML document never
+# finishes parsing (hence the timeout), and the gray frame comes back with
+# errors of up to 255.
+cat > cve-test.cpp <<'EOF'
+#include <cstdio>
+#include <opencv2/core.hpp>
+#include <opencv2/videoio.hpp>
+
+static bool yaml_refused()
+{
+    try {
+        cv::FileStorage fs("%YAML:1.0\n---\na: 1\n...\n- 2\n",
+                           cv::FileStorage::READ | cv::FileStorage::MEMORY);
+    } catch (const cv::Exception &) {
+        return true;
+    }
+    return false;
+}
+
+static double gray_error()
+{
+    const cv::String name = "cve-test.avi";
+    cv::Mat frame(24, 32, CV_8UC1, cv::Scalar::all(0)), decoded, gray;
+    frame.colRange(8, 16).setTo(cv::Scalar::all(255));
+    frame.colRange(16, 24).setTo(cv::Scalar::all(100));
+    frame.colRange(24, 32).setTo(cv::Scalar::all(155));
+    {
+        cv::VideoWriter w(name, cv::CAP_OPENCV_MJPEG,
+                          cv::VideoWriter::fourcc('M', 'J', 'P', 'G'), 25.0, frame.size(), false);
+        if (!w.isOpened())
+            return -1;
+        w.set(cv::VIDEOWRITER_PROP_QUALITY, 75);
+        w.write(frame);
+    }
+    cv::VideoCapture cap(name, cv::CAP_OPENCV_MJPEG);
+    if (!cap.read(decoded) || decoded.size() != frame.size())
+        return -1;
+    cv::extractChannel(decoded, gray, 0);
+    return cv::norm(frame, gray, cv::NORM_INF);
+}
+
+int main()
+{
+    if (!yaml_refused()) {
+        std::printf("CVE-2026-135290: the YAML document was accepted\n");
+        return 1;
+    }
+    double err = gray_error();
+    std::printf("MJPEG gray round trip: maximum error %g\n", err);
+    return err >= 0 && err <= 16 ? 0 : 1;
+}
+EOF
+src=../opencv-$MINIMAL_ARG_VERSION
+g++ -std=c++17 -I . -I "$src/include" -I "$src/modules/core/include" \
+    -I "$src/modules/videoio/include" -I "$src/modules/imgcodecs/include" \
+    -o cve-test cve-test.cpp -L lib -Wl,-rpath-link,lib -lopencv_videoio -lopencv_imgcodecs -lopencv_core
+LD_LIBRARY_PATH=$(pwd)/lib timeout 120 ./cve-test
 
 # Fail closed: opencv built no bundled copy of a library we now take from the
 # registry. Every 3rdparty static archive lands in 3rdparty/lib; the bundled
