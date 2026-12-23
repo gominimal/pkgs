@@ -72,8 +72,8 @@ let version = "2.11.9" in
                 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 2 -keyout $n.key -out $n.pem -subj /CN=$n -addext subjectAltName=DNS:caddy.test 2>/dev/null
               done
               up() {
-                for _ in $(seq 100); do (exec 3<>/dev/tcp/127.0.0.1/18443) 2>/dev/null && return; sleep 0.1; done
-                echo "nothing listens on 18443" >&2; exit 1
+                for _ in $(seq 100); do (exec 3<>/dev/tcp/127.0.0.1/18444) 2>/dev/null && return; sleep 0.1; done
+                echo "nothing listens on 18444" >&2; exit 1
               }
               openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 2 -keyout client.key -out client.pem -subj /CN=client 2>/dev/null
               export HOME="$PWD"
@@ -82,7 +82,7 @@ let version = "2.11.9" in
               	admin off
               	auto_https off
               }
-              https://caddy.test:18443 {
+              https://caddy.test:18444 {
               	tls good.pem good.key {
               		client_auth {
               			mode require_and_verify
@@ -97,7 +97,7 @@ let version = "2.11.9" in
               up
               # With client certificates on, Caddy refuses a request whose TLS server name
               # is not its Host, and curl sends no server name for an IP address.
-              get() { curl -sSf --resolve caddy.test:18443:127.0.0.1 --cacert good.pem "$@" https://caddy.test:18443/; }
+              get() { curl -sSf --resolve caddy.test:18444:127.0.0.1 --cacert good.pem "$@" https://caddy.test:18444/; }
               test "$(get --cert client.pem --key client.key)" = hi
               refuse get
               refuse get --cert other.pem --key other.key

@@ -81,8 +81,8 @@ let version = "1.31.11" in
                 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 2 -keyout $n.key -out $n.pem -subj /CN=$n -addext subjectAltName=IP:127.0.0.1 2>/dev/null
               done
               up() {
-                for _ in $(seq 100); do (exec 3<>/dev/tcp/127.0.0.1/18443) 2>/dev/null && return; sleep 0.1; done
-                echo "nothing listens on 18443" >&2; exit 1
+                for _ in $(seq 100); do (exec 3<>/dev/tcp/127.0.0.1/18448) 2>/dev/null && return; sleep 0.1; done
+                echo "nothing listens on 18448" >&2; exit 1
               }
               openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 2 -keyout client.key -out client.pem -subj /CN=client 2>/dev/null
               cat > nginx.conf <<'CONF'
@@ -96,7 +96,7 @@ let version = "1.31.11" in
                 client_body_temp_path body;
                 proxy_temp_path proxy;
                 server {
-                  listen 127.0.0.1:18443 ssl;
+                  listen 127.0.0.1:18448 ssl;
                   ssl_certificate good.pem;
                   ssl_certificate_key good.key;
                   ssl_client_certificate client.pem;
@@ -108,7 +108,7 @@ let version = "1.31.11" in
               nginx -p "$PWD/" -c nginx.conf -e stderr & srv=$!
               trap 'kill $srv' EXIT
               up
-              get() { curl -sSf --cacert good.pem "$@" https://127.0.0.1:18443/; }
+              get() { curl -sSf --cacert good.pem "$@" https://127.0.0.1:18448/; }
               test "$(get --cert client.pem --key client.key)" = hi
               refuse get
               refuse get --cert other.pem --key other.key

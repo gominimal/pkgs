@@ -80,14 +80,14 @@ let version = "1.8.1.3" in
                 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 2 -keyout $n.key -out $n.pem -subj /CN=$n -addext subjectAltName=IP:127.0.0.1 2>/dev/null
               done
               up() {
-                for _ in $(seq 100); do (exec 3<>/dev/tcp/127.0.0.1/18443) 2>/dev/null && return; sleep 0.1; done
-                echo "nothing listens on 18443" >&2; exit 1
+                for _ in $(seq 100); do (exec 3<>/dev/tcp/127.0.0.1/18449) 2>/dev/null && return; sleep 0.1; done
+                echo "nothing listens on 18449" >&2; exit 1
               }
-              socat OPENSSL-LISTEN:18443,bind=127.0.0.1,reuseaddr,fork,cert=good.pem,key=good.key,verify=0 SYSTEM:'echo hi' 2>/dev/null & srv=$!
+              socat OPENSSL-LISTEN:18449,bind=127.0.0.1,reuseaddr,fork,cert=good.pem,key=good.key,verify=0 SYSTEM:'echo hi' 2>/dev/null & srv=$!
               trap 'kill $srv' EXIT
               up
-              test "$(socat -u OPENSSL:127.0.0.1:18443,cafile=good.pem STDOUT)" = hi
-              refuse socat -u OPENSSL:127.0.0.1:18443,cafile=other.pem STDOUT > bad.out 2> bad.log
+              test "$(socat -u OPENSSL:127.0.0.1:18449,cafile=good.pem STDOUT)" = hi
+              refuse socat -u OPENSSL:127.0.0.1:18449,cafile=other.pem STDOUT > bad.out 2> bad.log
               test ! -s bad.out
               grep -qi 'certificate verify failed' bad.log
             "%,

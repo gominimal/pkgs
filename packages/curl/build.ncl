@@ -82,17 +82,17 @@ let version = "8.24.0" in
                 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 2 -keyout $n.key -out $n.pem -subj /CN=$n -addext subjectAltName=IP:127.0.0.1 2>/dev/null
               done
               up() {
-                for _ in $(seq 100); do (exec 3<>/dev/tcp/127.0.0.1/18443) 2>/dev/null && return; sleep 0.1; done
-                echo "nothing listens on 18443" >&2; exit 1
+                for _ in $(seq 100); do (exec 3<>/dev/tcp/127.0.0.1/18445) 2>/dev/null && return; sleep 0.1; done
+                echo "nothing listens on 18445" >&2; exit 1
               }
               echo hi > hello.txt
-              openssl s_server -accept 127.0.0.1:18443 -cert good.pem -key good.key -WWW -quiet & srv=$!
+              openssl s_server -accept 127.0.0.1:18445 -cert good.pem -key good.key -WWW -quiet & srv=$!
               trap 'kill $srv' EXIT
               up
-              test "$(curl -sS --cacert good.pem https://127.0.0.1:18443/hello.txt)" = hi
+              test "$(curl -sS --cacert good.pem https://127.0.0.1:18445/hello.txt)" = hi
               # 60: the peer's certificate does not verify.
-              rc=0; curl -sS --cacert other.pem https://127.0.0.1:18443/hello.txt || rc=$?; test $rc = 60
-              rc=0; curl -sS --cacert good.pem --resolve wrong.test:18443:127.0.0.1 https://wrong.test:18443/hello.txt || rc=$?; test $rc = 60
+              rc=0; curl -sS --cacert other.pem https://127.0.0.1:18445/hello.txt || rc=$?; test $rc = 60
+              rc=0; curl -sS --cacert good.pem --resolve wrong.test:18445:127.0.0.1 https://wrong.test:18445/hello.txt || rc=$?; test $rc = 60
             "%,
           ],
         ],

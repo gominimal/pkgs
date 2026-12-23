@@ -90,8 +90,8 @@ let branch = "3.4" in
                 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 2 -keyout $n.key -out $n.pem -subj /CN=$n -addext subjectAltName=IP:127.0.0.1 2>/dev/null
               done
               up() {
-                for _ in $(seq 100); do (exec 3<>/dev/tcp/127.0.0.1/18443) 2>/dev/null && return; sleep 0.1; done
-                echo "nothing listens on 18443" >&2; exit 1
+                for _ in $(seq 100); do (exec 3<>/dev/tcp/127.0.0.1/18447) 2>/dev/null && return; sleep 0.1; done
+                echo "nothing listens on 18447" >&2; exit 1
               }
               openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 2 -keyout client.key -out client.pem -subj /CN=client 2>/dev/null
               cat good.pem good.key > server.pem
@@ -102,13 +102,13 @@ let branch = "3.4" in
                 timeout client 5s
                 timeout server 5s
               frontend f
-                bind 127.0.0.1:18443 ssl crt server.pem ca-file client.pem verify required
+                bind 127.0.0.1:18447 ssl crt server.pem ca-file client.pem verify required
                 http-request return status 200 content-type text/plain string hi
               CONF
               haproxy -db -f haproxy.cfg & srv=$!
               trap 'kill $srv' EXIT
               up
-              get() { curl -sSf --cacert good.pem "$@" https://127.0.0.1:18443/; }
+              get() { curl -sSf --cacert good.pem "$@" https://127.0.0.1:18447/; }
               test "$(get --cert client.pem --key client.key)" = hi
               refuse get
               refuse get --cert other.pem --key other.key
