@@ -1,11 +1,13 @@
 let { Attrs, BuildSpec, Local, Needs, OutputBin, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
+let coreutils = import "../coreutils/build.ncl" in
+let curl = import "../curl/build.ncl" in
+let openssl = import "../openssl/build.ncl" in
 let go = import "../go/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let curl = import "../curl/build.ncl" in
-let openssl = import "../openssl/build.ncl" in
 let version = "2.11.9" in
 {
   name = "caddy",
@@ -59,7 +61,7 @@ let version = "2.11.9" in
     client_cert_required =
       {
         class = 'Standalone,
-        test_deps = [base, curl, openssl],
+        test_deps = [bash-bootstrap, coreutils, curl, openssl],
         cmds = [
           [
             "/bin/bash",

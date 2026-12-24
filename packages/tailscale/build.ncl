@@ -1,5 +1,8 @@
 let { Attrs, BuildSpec, Local, Needs, OutputBin, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
+let coreutils = import "../coreutils/build.ncl" in
+let grep = import "../grep/build.ncl" in
 let go = import "../go/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
@@ -60,7 +63,7 @@ let version = "1.106.7" in
     logged_out_node =
       {
         class = 'Standalone,
-        test_deps = [base],
+        test_deps = [bash-bootstrap, coreutils, grep],
         cmds = [
           [
             "/bin/bash",
@@ -69,7 +72,7 @@ let version = "1.106.7" in
               set -eu
               refuse() { if "$@"; then echo "accepted but must be refused: $*" >&2; exit 1; fi; }
               export HOME="$PWD"
-              tailscaled --tun=userspace-networking --state=mem: --statedir="$PWD" --socket="$PWD/ts.sock" --port=0 2> tailscaled.log & srv=$!
+              tailscaled --tun=userspace-networking --state=mem: --statedir="$PWD" --socket="$PWD/ts.sock" --port=0 --no-logs-no-support 2> tailscaled.log & srv=$!
               trap 'kill $srv' EXIT
               ts() { tailscale --socket="$PWD/ts.sock" "$@"; }
               # A node nobody has logged in: no address, and nothing is reachable through it.

@@ -1,5 +1,7 @@
 let { Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
+let coreutils = import "../coreutils/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
 let make = import "../make/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -59,23 +61,31 @@ let version = "1.72.0" in
     client_preface =
       {
         class = 'Standalone,
-        test_deps = [base, toolchain],
+        test_deps = [bash-bootstrap, coreutils, toolchain],
         cmds = [
           [
             "/bin/bash",
             "-c",
             m%"
               set -eu
-              refuse() { if "$@"; then echo "accepted but must be refused: $*" >&2; exit 1; fi; }
               cat > test.c <<'C'
               #include <nghttp2/nghttp2.h>
               #include <string.h>
 
-              static nghttp2_ssize feed(const uint8_t *data, size_t len) {
+              static int on_frame(nghttp2_session *session, const nghttp2_frame *frame, void *settings) {
+                (void)session;
+                if (frame->hd.type == NGHTTP2_SETTINGS) *(int *)settings = 1;
+                return 0;
+              }
+
+              /* mem_recv2 also returns len for input it answers with GOAWAY, so note the SETTINGS frame. */
+              static nghttp2_ssize feed(const uint8_t *data, size_t len, int *settings) {
                 nghttp2_session_callbacks *cb;
                 nghttp2_session *server;
                 nghttp2_session_callbacks_new(&cb);
-                nghttp2_session_server_new(&server, cb, NULL);
+                nghttp2_session_callbacks_set_on_frame_recv_callback(cb, on_frame);
+                *settings = 0;
+                nghttp2_session_server_new(&server, cb, settings);
                 return nghttp2_session_mem_recv2(server, data, len);
               }
 
@@ -84,6 +94,7 @@ let version = "1.72.0" in
                 nghttp2_session *client;
                 const uint8_t *out;
                 uint8_t buf[256];
+                int settings;
                 nghttp2_session_callbacks_new(&cb);
                 nghttp2_session_client_new(&client, cb, NULL);
                 nghttp2_submit_settings(client, NGHTTP2_FLAG_NONE, NULL, 0);
@@ -95,9 +106,9 @@ let version = "1.72.0" in
                 if (more < 0 || more > 56) return 2;
                 memcpy(buf + len, out, more);
                 len += more;
-                if (feed(buf, len) != len) return 3;
+                if (feed(buf, len, &settings) != len || !settings) return 3;
                 buf[0] ^= 1;
-                if (feed(buf, len) != NGHTTP2_ERR_BAD_CLIENT_MAGIC) return 4;
+                if (feed(buf, len, &settings) != NGHTTP2_ERR_BAD_CLIENT_MAGIC || settings) return 4;
                 return 0;
               }
               C

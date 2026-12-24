@@ -1,5 +1,8 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputBin, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
+let coreutils = import "../coreutils/build.ncl" in
+let curl = import "../curl/build.ncl" in
 let make = import "../make/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let linux_headers = import "../linux_headers/build.ncl" in
@@ -15,7 +18,6 @@ let zlib = import "../zlib/build.ncl" in
 
 # 3.4 is the current LTS branch. 3.5 (and later odd/non-LTS branches) are
 # short-lived stable releases; stay on the LTS line unless there's a reason.
-let curl = import "../curl/build.ncl" in
 let version = "3.4.9" in
 let branch = "3.4" in
 {
@@ -77,7 +79,7 @@ let branch = "3.4" in
     client_cert_required =
       {
         class = 'Standalone,
-        test_deps = [base, curl, openssl],
+        test_deps = [bash-bootstrap, coreutils, curl, openssl],
         cmds = [
           [
             "/bin/bash",

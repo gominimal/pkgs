@@ -1,6 +1,9 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let base = import "../base/build.ncl" in
+let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
+let coreutils = import "../coreutils/build.ncl" in
+let grep = import "../grep/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let gmp = import "../gmp/build.ncl" in
@@ -74,14 +77,16 @@ let api = std.string.join "." (std.array.slice 0 2 (std.string.split "." version
     tls_trust =
       {
         class = 'Standalone,
-        test_deps = [base],
+        test_deps = [bash-bootstrap, coreutils, grep],
         cmds = [
           [
             "/bin/bash",
             "-c",
             m%"
               set -eu
-              refuse() { if "$@"; then echo "accepted but must be refused: $*" >&2; exit 1; fi; }
+              exec 3>&2
+              # Reports on 3, so a caller can redirect the refused command's own output.
+              refuse() { if "$@"; then echo "accepted but must be refused: $*" >&3; exit 1; fi; }
               printf 'cn=ca\nca\ncert_signing_key\nexpiration_days=2\n' > ca.tmpl
               printf 'cn=leaf\nip_address=127.0.0.1\ntls_www_server\nsigning_key\nexpiration_days=2\n' > leaf.tmpl
               for k in ca other leaf; do certtool --generate-privkey --key-type=ecdsa --outfile $k.key 2>/dev/null; done

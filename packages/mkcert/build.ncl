@@ -2,6 +2,8 @@
 # with outputs + runtime_deps refined from a verified `minimal package` build.
 let { Attrs, BuildSpec, Local, Needs, OutputBin, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
+let coreutils = import "../coreutils/build.ncl" in
 let go = import "../go/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
@@ -45,7 +47,7 @@ let version = "1.4.4" in
     issued_cert_verifies =
       {
         class = 'Standalone,
-        test_deps = [base, openssl],
+        test_deps = [bash-bootstrap, coreutils, openssl],
         cmds = [
           [
             "/bin/bash",

@@ -102,7 +102,9 @@ let version = "5.44.0" in
             "-c",
             m%"
               set -eu
-              refuse() { if "$@"; then echo "accepted but must be refused: $*" >&2; exit 1; fi; }
+              exec 3>&2
+              # Reports on 3, so a caller can redirect the refused command's own output.
+              refuse() { if "$@"; then echo "accepted but must be refused: $*" >&3; exit 1; fi; }
               perl -MDigest::SHA=sha256_hex -e 'exit(sha256_hex("abc") ne "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")'
               # Taint mode: data from outside must be checked before it names a file to write.
               refuse perl -T -e 'open(my $f, ">", $ARGV[0]) or die $!' tainted 2> taint.log

@@ -1,5 +1,7 @@
 let { Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
+let coreutils = import "../coreutils/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let gmp = import "../gmp/build.ncl" in
 let m4 = import "../m4/build.ncl" in
@@ -51,11 +53,11 @@ let version = "4.0" in
     } | Attrs,
 
   tests = {
-    # Published test vectors.
+    # Published test vectors match, and a changed input does not.
     known_answers =
       {
         class = 'Standalone,
-        test_deps = [base],
+        test_deps = [bash-bootstrap, coreutils],
         cmds = [
           [
             "/bin/bash",
@@ -63,11 +65,17 @@ let version = "4.0" in
             m%"
               set -eu
               refuse() { if "$@"; then echo "accepted but must be refused: $*" >&2; exit 1; fi; }
+              has() { case "$1" in *"$2"*) ;; *) echo "got $1, not $2" >&2; return 1 ;; esac; }
+              sha256() { printf %s "$1" | nettle-hash -a sha256 | tr -d ' \n'; }
+              pbkdf2() { printf %s "$1" | nettle-pbkdf2 -i 1 -l 32 salt | tr -d ' \n'; }
               # FIPS 180-2 "abc", and the PBKDF2-HMAC-SHA256 vector of RFC 7914 section 11.
-              h=$(printf abc | nettle-hash -a sha256 | tr -d ' \n')
-              case "$h" in *ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad*) ;; *) echo "sha256: $h" >&2; exit 1 ;; esac
-              k=$(printf passwd | nettle-pbkdf2 -i 1 -l 32 salt | tr -d ' \n')
-              case "$k" in *55ac046e56e3089fec1691c22544b605f94185216dde0465e68b9d57c20dacbc*) ;; *) echo "pbkdf2: $k" >&2; exit 1 ;; esac
+              abc=ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+              passwd=55ac046e56e3089fec1691c22544b605f94185216dde0465e68b9d57c20dacbc
+              has "$(sha256 abc)" $abc
+              has "$(pbkdf2 passwd)" $passwd
+              # A changed input gives another answer.
+              refuse has "$(sha256 abd)" $abc
+              refuse has "$(pbkdf2 passwe)" $passwd
             "%,
           ],
         ],

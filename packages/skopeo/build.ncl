@@ -1,5 +1,10 @@
 let { Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
+let coreutils = import "../coreutils/build.ncl" in
+let diffutils = import "../diffutils/build.ncl" in
+let grep = import "../grep/build.ncl" in
+let sed = import "../sed/build.ncl" in
 let go = import "../go/build.ncl" in
 let make = import "../make/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
@@ -58,14 +63,16 @@ let version = "1.25.2" in
     policy_and_digests =
       {
         class = 'Standalone,
-        test_deps = [base],
+        test_deps = [bash-bootstrap, coreutils, diffutils, grep, sed],
         cmds = [
           [
             "/bin/bash",
             "-c",
             m%"
               set -eu
-              refuse() { if "$@"; then echo "accepted but must be refused: $*" >&2; exit 1; fi; }
+              exec 3>&2
+              # Reports on 3, so a caller can redirect the refused command's own output.
+              refuse() { if "$@"; then echo "accepted but must be refused: $*" >&3; exit 1; fi; }
               mkdir src
               printf '{"architecture":"amd64","os":"linux","config":{},"rootfs":{"type":"layers","diff_ids":[]}}' > config
               d=$(sha256sum config | cut -d' ' -f1)

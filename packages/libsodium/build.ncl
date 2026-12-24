@@ -1,5 +1,7 @@
 let { Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
+let coreutils = import "../coreutils/build.ncl" in
 let make = import "../make/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
@@ -48,14 +50,13 @@ let version = "1.0.23" in
     tamper_detected =
       {
         class = 'Standalone,
-        test_deps = [base, toolchain],
+        test_deps = [bash-bootstrap, coreutils, toolchain],
         cmds = [
           [
             "/bin/bash",
             "-c",
             m%"
               set -eu
-              refuse() { if "$@"; then echo "accepted but must be refused: $*" >&2; exit 1; fi; }
               cat > test.c <<'C'
               #include <sodium.h>
               #include <string.h>

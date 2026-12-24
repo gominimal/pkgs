@@ -1,6 +1,8 @@
 let { Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let { target, .. } = import "config.ncl" in
 let base = import "../base/build.ncl" in
+let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
+let coreutils = import "../coreutils/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 # Both arches bootstrap from go-1.24.9, gen-13 of gominimal/bootstrap: the top of the Go ladder,
 # built from source on the hex0-rooted toolchain and reproduced on two machines (see that package).
@@ -102,15 +104,14 @@ in
     tls_trust =
       {
         class = 'Standalone,
-        test_deps = [base],
+        test_deps = [bash-bootstrap, coreutils],
         cmds = [
           [
             "/bin/bash",
             "-c",
             m%"
               set -eu
-              refuse() { if "$@"; then echo "accepted but must be refused: $*" >&2; exit 1; fi; }
-              export HOME="$PWD" GOCACHE="$PWD/cache" GOPATH="$PWD/gopath" CGO_ENABLED=0 GOTOOLCHAIN=local
+              export HOME="$PWD" GOCACHE="$PWD/cache" GOTMPDIR="$PWD" GOPATH="$PWD/gopath" CGO_ENABLED=0 GOTOOLCHAIN=local
               cat > main.go <<'GO'
               package main
 
