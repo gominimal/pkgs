@@ -4,5 +4,9 @@
   "private": true,
   "dependencies": {
     "bash-language-server": "5.8.1"
+  },
+  "overrides": {
+    "minimatch": "^11.0.10",
+    "zod": "^4.6.6"
   }
 }

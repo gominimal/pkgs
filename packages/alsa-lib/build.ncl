@@ -40,6 +40,20 @@ let version = "1.2.16.1" in
     # upstream release contains the fix, withdraw that statement in the same
     # change.
     { file = "CVE-2026-90781-numid.patch" } | Local,
+    # Security backport: CVE-2026-96674. The topology decoder adds two 32-bit
+    # sizes from the file, so a crafted file wraps the sum past the bounds check
+    # and the decoder reads beyond the buffer. Upstream commit f8253a68baf9.
+    { file = "CVE-2026-96674.patch" } | Local,
+    # Security backport: CVE-2026-96675. The multi PCM plugin indexes an array
+    # with -1 for a channel the config leaves unbound, then aborts. Upstream
+    # commit 81c4a89eb445, plus the two that follow it: it also refused valid
+    # configs with unbound channels, which edffc5f7d5ac accepts again and
+    # 36c34b261b80 makes safe in the channel-map handlers.
+    # All four are verbatim upstream patches, not in 1.2.16.1; drop them with
+    # the first release that contains them.
+    { file = "CVE-2026-96675.patch" } | Local,
+    { file = "CVE-2026-96675-sparse.patch" } | Local,
+    { file = "CVE-2026-96675-chmap.patch" } | Local,
     base,
     make,
     patch,

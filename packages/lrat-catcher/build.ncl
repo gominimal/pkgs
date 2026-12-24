@@ -11,19 +11,20 @@ let cadical = import "../cadical/build.ncl" in
 # library. Built as a library to import, not as a Lake dependency: a file that
 # does `import LRATCatcher` checks with
 #   LEAN_PATH=$(cat /usr/share/lrat-catcher/LEAN_PATH) lean f.lean
-# Its upstream lean-toolchain must name the lean we ship (build.sh checks).
-let version = "0.3.2" in
-let commit = "ae17e8a3475345e87cb0f2e183cb3ce65fb263ab" in
+# Its upstream lean-toolchain must name the same Lean minor release as the lean
+# we ship; the patch release may differ (build.sh checks).
+let version = "0.4.0" in
+let commit = "6b1b7ded2d3c36a3f04a07611fb59752097e384e" in
 {
   name = "lrat-catcher",
   build_deps = [
     { file = "build.sh" } | Local,
-    # Tag v0.3.2: `gh api repos/leansolving/lrat-catcher/tarball/<commit>`, mirrored.
+    # Tag v0.4.0: `gh api repos/leansolving/lrat-catcher/tarball/<commit>`, mirrored.
     {
       url = "gs://minimal-staging-archives/leansolving/lrat-catcher/%{commit}.tar.gz",
-      sha256 = "56f015be2de99d0dad12c7808371cd0bb4f231a79c35ffa30b71038c07094f3d",
+      sha256 = "76d9d53c20120755f0477182dd7124d7643c8faa7f8bd69bd1ceb59223d27d38",
       extract = true,
-      strip_prefix = "leansolving-lrat-catcher-ae17e8a",
+      strip_prefix = "leansolving-lrat-catcher-6b1b7de",
     } | Source,
     base,
     toolchain,
