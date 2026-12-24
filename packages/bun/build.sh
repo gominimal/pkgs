@@ -74,6 +74,11 @@ test -d "$(rustc --print sysroot)/lib/rustlib/src/rust/library" || { echo "ERROR
 sed -i 's/^  rustflags\.push("-Cforce-frame-pointers=yes");$/  rustflags.push("-Cforce-frame-pointers=yes", "-Zpolonius=next");/' scripts/build/rust.ts
 [ "$(grep -cF 'rustflags.push("-Cforce-frame-pointers=yes", "-Zpolonius=next");' scripts/build/rust.ts)" -eq 1 ] || { echo "ERROR: could not add -Zpolonius=next to scripts/build/rust.ts" >&2; exit 1; }
 
+# Arc::is_unique is stable from Rust 1.102 (rust-lang/rust#138938). Arc::get_mut
+# makes the same check and is stable already. Drop this with rust 1.102.
+sed -i 's/^    if !Arc::is_unique(this) {$/    if Arc::get_mut(this).is_none() {/' src/icu/common/memory.rs
+[ "$(grep -cF 'if Arc::get_mut(this).is_none() {' src/icu/common/memory.rs)" -eq 1 ] || { echo "ERROR: could not replace Arc::is_unique in src/icu/common/memory.rs" >&2; exit 1; }
+
 # CVE-2026-111943: upstream dropped the three emSign roots NSS 3.131.1 removed
 # in oven-sh/bun#46159. Prove the source still agrees, by label in the
 # generated list, before building. The built binary is checked by fingerprint
