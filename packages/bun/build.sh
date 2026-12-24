@@ -67,6 +67,12 @@ rust_minor=$(rustc --version | sed -nE 's/^rustc 1\.([0-9]+)\..*/\1/p')
 [ -n "$rust_minor" ] || { echo "ERROR: cannot parse rustc --version: $(rustc --version)" >&2; exit 1; }
 [ "$rust_minor" -ge 101 ] || { echo "ERROR: bun needs rustc >= 1.101; got 1.$rust_minor" >&2; exit 1; }
 test -d "$(rustc --print sysroot)/lib/rustlib/src/rust/library" || { echo "ERROR: rust-src missing from the rust sysroot; bun builds std with -Zbuild-std" >&2; exit 1; }
+# bun's code needs the Polonius borrow checker (e.g. which() in src/bun_core/util.rs
+# is E0499 without it). It is the default on nightly, not on stable
+# (rust-lang/rust#159343), so add it to the target rustflags. Drop this when
+# stable rust turns it on by default.
+sed -i 's/^  rustflags\.push("-Cforce-frame-pointers=yes");$/  rustflags.push("-Cforce-frame-pointers=yes", "-Zpolonius=next");/' scripts/build/rust.ts
+[ "$(grep -cF 'rustflags.push("-Cforce-frame-pointers=yes", "-Zpolonius=next");' scripts/build/rust.ts)" -eq 1 ] || { echo "ERROR: could not add -Zpolonius=next to scripts/build/rust.ts" >&2; exit 1; }
 
 # CVE-2026-111943: upstream dropped the three emSign roots NSS 3.131.1 removed
 # in oven-sh/bun#46159. Prove the source still agrees, by label in the
