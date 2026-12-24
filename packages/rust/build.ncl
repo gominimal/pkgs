@@ -13,8 +13,8 @@ let libffi = import "../libffi/build.ncl" in
 let libssh2 = import "../libssh2/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
-let rustc-1-99-1 = import "../rustc-1.99.1/build.ncl" in # the stage0
-let version = "1.100.1" in
+let rustc-1-100-0 = import "../rustc-1.100.0/build.ncl" in # the stage0
+let version = "1.101.0" in
 {
   name = "rust",
   build_deps =
@@ -23,7 +23,7 @@ let version = "1.100.1" in
       { file = "build.sh" } | Local,
       {
         url = "gs://minimal-staging-archives/rustc-%{version}-src.tar.xz",
-        sha256 = "0478d9d8c0e462dfc51bc277c77dab80de8f93d83a39ad8f258bf92e6678a5ad",
+        sha256 = "cbf1722005834f9a35d2154c8030a20a948da03c5299d6aa33dbca82ea43a04a",
         extract = true,
         strip_prefix = "rustc-%{version}-src",
       } | Source,
@@ -36,11 +36,11 @@ let version = "1.100.1" in
       python,
       toolchain,
     ]
-    # stage0 = rustc-1.99.1 on BOTH arches (1.100.0's src/stage0 pins 1.99.0; x.py's
-    # check_stage0_version accepts any 1.99.x): the top of the source-only ladder mrustc 0.12.0 ->
-    # rustc-1.90.0 -> ... -> 1.98.1 -> 1.99.1, built in gominimal/bootstrap (gen-16, on LLVM 23).
+    # stage0 = rustc-1.100.0 on BOTH arches (1.101.0's src/stage0 pins 1.100.0; x.py's
+    # check_stage0_version accepts any 1.100.x): the top of the source-only ladder mrustc 0.12.0 ->
+    # rustc-1.90.0 -> ... -> 1.99.1 -> 1.100.0, built in gominimal/bootstrap (gen-18, on LLVM 23).
     # build.sh injects it into bootstrap.toml [build] rustc/cargo; x.py never downloads a stage0.
-    @ [rustc-1-99-1],
+    @ [rustc-1-100-0],
   # The build itself is offline (build.sh stubs curl/wget/git and fails on any attempt). The flags stay
   # because the builder grants a package network access when ANY of its dependencies declares it, and
   # the Rust programs that depend on this package still fetch their crates during their own builds.
