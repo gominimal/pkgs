@@ -6,14 +6,14 @@ let toolchain = import "../toolchain/build.ncl" in
 let acl = import "../acl/build.ncl" in
 let ncurses = import "../ncurses/build.ncl" in
 
-let version = "9.2.1586" in
+let version = "9.2.1588" in
 {
   name = "vim",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/vim-%{version}.tar.gz",
-      sha256 = "5b43dc380431050ff56b3fda8448ec05765b80bb1d57dd3629d257c07e210a7c"
+      sha256 = "4fd77e3e9b5573251cf8a5eb59c306913498c5520c85bacfbcccc12e0661b9e0"
     } | Source,
     base,
     make,
