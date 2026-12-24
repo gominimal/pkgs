@@ -46,9 +46,9 @@ let zlib = import "../zlib/build.ncl" in
 #
 # The wrapper sets HERMES_DISABLE_LAZY_INSTALLS=1, so Hermes' package manager does
 # not download prebuilt tools or extras into HERMES_HOME at run time.
-let version = "1.0.8" in
-# The commit the v1.0.8 tag points at, recorded in the install stamp.
-let commit = "a6a705983d77be85fa50121eb5f7768f4f6c321d" in
+let version = "1.1.0" in
+# The commit the v1.1.0 tag points at, recorded in the install stamp.
+let commit = "064c0c9df2d1df27a813b5978bcd11fd757dcb2d" in
 # For tests: inside `tests`, `version` names the version test, not this string.
 let pkg_version = version in
 
@@ -58,7 +58,7 @@ let pkg_version = version in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/NousResearch/hermes-agent/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "fd71bb59a1edd44c2cb88786d63055535694d7edce086c5616db7b6a33ce9307",
+      sha256 = "8fd8a1fb0ef5ba975b5dc77fd75a7d10ae0b7a96ddd4529e6a4e367ab4e2b4f3",
       extract = true,
       strip_prefix = "hermes-agent-%{version}",
     } | Source,
@@ -155,6 +155,13 @@ let pkg_version = version in
             "/bin/bash",
             "-c",
             "P=/usr/libexec/hermes-agent; PYTHONPATH=$P/src:$(echo $P/lib/python3.*/site-packages) python3 -c 'import hermes_cli.main, openai, pydantic, httpx, certifi; assert certifi.where() == \"/etc/ssl/certs/ca-certificates.crt\"' && ! find $P -name cacert.pem | grep -q .",
+          ],
+          # The computer_use program tool starts quickjs-ng (built from its sdist)
+          # in a worker process; available() runs one program through it.
+          [
+            "/bin/bash",
+            "-c",
+            "P=/usr/libexec/hermes-agent; PYTHONPATH=$P/src:$(echo $P/lib/python3.*/site-packages) python3 -c 'from tools.computer_use.program import available; assert available()'",
           ],
         ],
       } | Test,

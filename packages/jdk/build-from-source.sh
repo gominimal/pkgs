@@ -56,7 +56,8 @@ echo "${VERSION}" > .src-rev
 # rewrite of blocked.certs leaves the bytes as they are (checked at the end on 25+).
 CVE_FPS="${BUILDROOT}/cve-blocked-sha256.sorted"
 sed -nE 's/^cert ([0-9a-f]{64})  EM .*$/\1/p' "${BUILDROOT}/distrust.txt" | tr a-f A-F | LC_ALL=C sort -u > "${CVE_FPS}"
-[ "$(wc -l < "${CVE_FPS}" | tr -d ' ')" = 48 ] || die "distrust.txt: expected 48 compromised-intermediate fingerprints"
+cve_found=$(wc -l < "${CVE_FPS}" | tr -d ' ')
+[ "${cve_found}" = 48 ] || die "distrust.txt: found ${cve_found} distinct cert lines whose note starts with \"EM \", expected 48"
 python3 - make/modules/java.base/gendata/GendataBlockedCerts.gmk "${CVE_FPS}" <<'PYEOF'
 import sys
 path, fps = sys.argv[1], sys.argv[2]

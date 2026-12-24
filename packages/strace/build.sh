@@ -1,8 +1,8 @@
 #!/bin/sh
 set -e
 
-tar -xof strace-7.3.tar.xz
-cd strace-7.3
+tar -xof strace-7.4.tar.xz
+cd strace-7.4
 
 case $(uname -m) in
   x86_64)  MARCH="-march=x86-64-v3" ;;

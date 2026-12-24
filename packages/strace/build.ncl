@@ -6,14 +6,14 @@ let make = import "../make/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let file = import "../file/build.ncl" in
 
-let version = "7.3" in
+let version = "7.4" in
 {
   name = "strace",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/strace-%{version}.tar.xz",
-      sha256 = "529634c40910895a9a1f3c5c1e65da2ca9ed72fb158dfc4bcc89efdf05e39b72"
+      sha256 = "0f25f761009ddf1da342570ee30ebcda48306a30a88c3689aa99f7ee8f4ec2b4"
     } | Source,
     base,
     make,

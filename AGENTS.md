@@ -493,7 +493,7 @@ The planner also adds `needed_for_internet` packages to the top level of every b
 - **Do not embed a trust store.** A runtime reads `/etc/ssl/certs` through a build flag, a config default or a wrapper. It does not compile in its own roots or vendor a certifi-style bundle. Several upstreams default to a store of their own: node's bundled roots, bun, deno's webpki-roots, the JDK `cacerts` keystore, Chromium's root store, gcloud's vendored bundles, and Rust crates that pin `webpki-roots`. Switch them to the system store where upstream allows it. Where it does not, the package applies the denylist below, and its `build.ncl` says why it cannot use the system store.
 - **One denylist.** `packages/ca-certificates/distrust.txt` lists distrusted roots, intermediates and keys as SHA-256 fingerprints (`<cert|spki> <sha256>  <note>` lines, one block per distrust response citing its CVE and the Mozilla/NSS bugs). It is read by:
   - the `ca-certificates` build gate: the build fails if any certificate it ships matches;
-  - the JDK patch (`packages/jdk/cve-2026-111943.sh`, used by jdk-21, jdk-25 and jdk-27), which adds the compromised intermediates' `cert` lines to `blocked.certs`. That file matches whole certificates, not keys, so the list carries all 48 encodings of them;
+  - the JDK patch (`packages/jdk/cve-2026-111943.sh`, used by jdk-21, jdk-25-full and jdk-27), which adds the compromised intermediates' `cert` lines to `blocked.certs`. That file matches whole certificates, not keys, so the list carries all 48 encodings of them;
   - the Chromium policy checker (`.github/scripts/chromium_policy_distrust_check.py`), which requires every key in `packages/chromium-policies/ca-distrusted-certificates.json` to be an `spki` line here;
   - `pkgmgr truststores`.
 

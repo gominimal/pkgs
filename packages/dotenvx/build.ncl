@@ -4,6 +4,7 @@ let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let node-lts = import "../node-lts/build.ncl" in
+let patch = import "../patch/build.ncl" in
 
 # Runs on node-lts from upstream's source release, NOT the prebuilt release
 # binary. CVE-2026-111943 (eMudhra intermediate key compromise): the release
@@ -30,6 +31,8 @@ let version = "2.38.2" in
   name = "dotenvx",
   build_deps = [
     { file = "build.sh" } | Local,
+    { file = "undici-6.29.2.patch" } | Local,
+    { file = "http-patched-undici.patch" } | Local,
     {
       url = "https://github.com/dotenvx/dotenvx/archive/refs/tags/v%{version}.tar.gz",
       sha256 = "521cee25b8aa23e427220eed8b255e4c05ce5e71bffcf55598086a3fd0252f02",
@@ -38,6 +41,7 @@ let version = "2.38.2" in
     } | Source,
     base,
     node-lts,
+    patch,
   ],
   runtime_deps = [
     coreutils,

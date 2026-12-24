@@ -11,14 +11,14 @@ let openssl = import "../openssl/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
-let version = "0.22.0" in
+let version = "0.23.0" in
 {
   name = "sccache",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/mozilla/sccache/v%{version}.tar.gz",
-      sha256 = "0ae6beb0d06d5816b2057edbb16febc497c55109859a8642b8549e2422a26d6c",
+      sha256 = "a4c1584c65c705f4b574f05a401a5a4321e95b5e40ad690f48ca489a41f85458",
       extract = true,
       strip_prefix = "sccache-%{version}",
     } | Source,

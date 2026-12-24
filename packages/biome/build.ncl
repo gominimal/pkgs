@@ -10,7 +10,7 @@ let toolchain = import "../toolchain/build.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "2.6.11" in
+let version = "2.6.12" in
 {
   name = "biome",
 
@@ -22,7 +22,7 @@ let version = "2.6.11" in
     { file = "security-floors-lock.patch" } | Local,
     {
       url = "https://github.com/biomejs/biome/archive/refs/tags/@biomejs/biome@%{version}.tar.gz",
-      sha256 = "2d995b1295949c52e2de7dff7f7f0dc7e2d2300c8cd1457d59deb3b4456a193a",
+      sha256 = "cc09654435a55849d9852af815674501778fa4eb5616f464404ec70e6b537c1e",
       extract = true,
       strip_prefix = "biome--biomejs-biome-%{version}",
     } | Source,

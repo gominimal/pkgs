@@ -34,19 +34,19 @@ grep -q 'features = \["text-decoding"\]' Cargo.toml || {
   exit 1
 }
 # CVE-2026-119375 (RUSTSEC-2026-0459): zellij-utils turns on rusqlite's
-# `bundled` feature, which compiles libsqlite3-sys 0.27.0's own pre-3.54.0
-# SQLite into the binary. Drop it so libsqlite3-sys links the system
+# `bundled` feature, which compiles libsqlite3-sys 0.38.2's own SQLite 3.53.2
+# into the binary. Drop it so libsqlite3-sys links the system
 # libsqlite3 (packages/sqlite, 3.54.1). Cargo.lock has to follow: `bundled`
 # is what pulls libsqlite3-sys's optional `cc` build-dependency, and without it
 # cargo drops `cc` from libsqlite3-sys's dependency list, which `--locked`
 # refuses to write. `cc` itself stays in the lock (15 other crates use it), so
 # that one list entry is the whole change.
-sed -i 's/rusqlite = { version = "0.30", default-features = false, features = \["bundled"\]/rusqlite = { version = "0.30", default-features = false/' zellij-utils/Cargo.toml
+sed -i 's/rusqlite = { version = "0.40", default-features = false, features = \["bundled"\]/rusqlite = { version = "0.40", default-features = false/' zellij-utils/Cargo.toml
 if grep -q 'rusqlite.*bundled' zellij-utils/Cargo.toml; then
   echo "ERROR: rusqlite's bundled feature is still on (CVE-2026-119375)" >&2
   exit 1
 fi
-grep -q '^rusqlite = { version = "0.30", default-features = false' zellij-utils/Cargo.toml || {
+grep -q '^rusqlite = { version = "0.40", default-features = false' zellij-utils/Cargo.toml || {
   echo "ERROR: zellij-utils no longer declares rusqlite the way this edit expects" >&2
   exit 1
 }
@@ -55,10 +55,81 @@ if awk '/^name = "libsqlite3-sys"$/{f=1} f&&/^]$/{f=0} f&&/^ "cc",$/{found=1} EN
   echo "ERROR: libsqlite3-sys still lists cc in Cargo.lock" >&2
   exit 1
 fi
-grep -A3 '^name = "libsqlite3-sys"$' Cargo.lock | grep -q '^version = "0.27.0"$' || {
-  echo "ERROR: Cargo.lock no longer pins libsqlite3-sys 0.27.0, which this edit expects" >&2
+grep -A3 '^name = "libsqlite3-sys"$' Cargo.lock | grep -q '^version = "0.38.2"$' || {
+  echo "ERROR: Cargo.lock no longer pins libsqlite3-sys 0.38.2, which this edit expects" >&2
   exit 1
 }
+# The built-in plugins. Upstream commits them as prebuilt .wasm files and embeds
+# those in the binary; build them from default-plugins/ instead. Every upstream
+# blob is deleted first, so a plugin this misses fails the zellij build.
+#
+# The rust package has no wasm32 std, so -Zbuild-std builds it from the library
+# source the package ships (nightly-only, hence RUSTC_BOOTSTRAP, for this step
+# only). wasi-libc supplies crt1 and libc.a; llvm's wasm-ld links. The stack
+# size is the one in upstream's .cargo/config.toml.
+#
+# std also needs pthread keys, which wasi-libc has only since wasi-sdk-25; ours
+# stays at wasi-sdk-21 for undici's llhttp. wasip1 has one thread, so a table is
+# enough. Destructors never run: a plugin's thread ends with its module.
+plugins="$(sed -n '/ZELLIJ_BUILTIN_PLUGIN_NAMES: &\[&str\] = &\[/,/^\];/s/^    "\(.*\)",$/\1/p' zellij-utils/src/distribution.rs)"
+[ -n "$plugins" ] || { echo "ERROR: found no plugin names in distribution.rs" >&2; exit 1; }
+grep -q 'zstack-size=524288' .cargo/config.toml || {
+  echo "ERROR: upstream changed the plugins' stack size in .cargo/config.toml" >&2
+  exit 1
+}
+rm zellij-utils/assets/plugins/*.wasm
+cat > pthread-keys.c <<'EOF'
+#define KEYS 128
+#define EAGAIN 6
+#define EINVAL 28
+static const void *values[KEYS];
+static unsigned char used[KEYS];
+int pthread_key_create(unsigned *key, void (*destructor)(void *))
+{
+	(void)destructor;
+	for (unsigned k = 0; k < KEYS; k++) {
+		if (!used[k]) {
+			used[k] = 1;
+			values[k] = 0;
+			*key = k;
+			return 0;
+		}
+	}
+	return EAGAIN;
+}
+int pthread_key_delete(unsigned key)
+{
+	if (key >= KEYS || !used[key])
+		return EINVAL;
+	used[key] = 0;
+	return 0;
+}
+int pthread_setspecific(unsigned key, const void *value)
+{
+	if (key >= KEYS || !used[key])
+		return EINVAL;
+	values[key] = value;
+	return 0;
+}
+void *pthread_getspecific(unsigned key)
+{
+	return key < KEYS && used[key] ? (void *)values[key] : 0;
+}
+EOF
+clang --target=wasm32-wasip1 -mcpu=mvp -mmutable-globals -O2 -Wall -Werror -c -o pthread-keys.o pthread-keys.c
+packages=
+for p in $plugins; do packages="$packages -p $p"; done
+env -u RUSTFLAGS RUSTC_BOOTSTRAP=1 \
+  CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=gcc \
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=gcc \
+  CARGO_TARGET_WASM32_WASIP1_LINKER=wasm-ld \
+  CARGO_TARGET_WASM32_WASIP1_RUSTFLAGS="-Clink-arg=-zstack-size=524288 -Clink-arg=$PWD/pthread-keys.o -Lnative=/usr/lib/wasi/lib/wasm32-wasip1" \
+  cargo build --locked --release -Zbuild-std=std,panic_abort --target wasm32-wasip1 $packages
+for p in $plugins; do
+  install -m 644 "target/wasm32-wasip1/release/$p.wasm" zellij-utils/assets/plugins/
+done
+ls -l zellij-utils/assets/plugins
+
 # Features: upstream's defaults are plugins_from_target, vendored_curl,
 # web_server_capability and (since 0.46.0) terminal. We keep only
 # web_server_capability:
@@ -69,9 +140,7 @@ grep -A3 '^name = "libsqlite3-sys"$' Cargo.lock | grep -q '^version = "0.27.0"$'
 #     come later if it is wanted.
 #   - plugins_from_target: dropped because it only affects DEBUG builds
 #     (zellij-utils/src/distribution.rs). A release build always embeds
-#     upstream's prebuilt plugin wasm from zellij-utils/assets/plugins/*.wasm
-#     (include_bytes!), with or without it. Building those plugins from source
-#     is tracked in gominimal/pkgs#1500.
+#     zellij-utils/assets/plugins/*.wasm, the files built above.
 cargo build --locked --release --no-default-features --features web_server_capability
 readelf -d target/release/zellij | grep -q 'NEEDED.*libcurl\.so' || {
   echo "ERROR: zellij does not link the system libcurl (vendored curl crept back in?)" >&2
@@ -109,3 +178,39 @@ grep -q '^complete -c zellij' zellij.fish
 install -D -m 0644 zellij.bash "$OUTPUT_DIR/usr/share/bash-completion/completions/zellij"
 install -D -m 0644 zellij.zsh "$OUTPUT_DIR/usr/share/zsh/site-functions/_zellij"
 install -D -m 0644 zellij.fish "$OUTPUT_DIR/usr/share/fish/vendor_completions.d/zellij.fish"
+
+# Every built-in plugin loads: start a background session whose layout has all
+# of them, and look for each one in zellij's log. The plugins are compiled when
+# they load, so this also checks that zellij's interpreter accepts the modules.
+t="$(pwd)/plugin-test"
+mkdir -p "$t/tmp" "$t/config/layouts" "$t/run"
+{
+  echo 'layout {'
+  for p in $plugins; do
+    echo "  tab { pane; pane { plugin location=\"zellij:$p\"; }; }"
+  done
+  echo '}'
+} > "$t/config/layouts/all.kdl"
+echo 'default_layout "all"' > "$t/config/config.kdl"
+plugin_env() {
+  env HOME="$t" TMPDIR="$t/tmp" XDG_CACHE_HOME="$t/cache" XDG_DATA_HOME="$t/data" \
+    ZELLIJ_CONFIG_DIR="$t/config" ZELLIJ_SOCKET_DIR="$t/run" SHELL=/bin/sh TERM=xterm "$@"
+}
+plugin_env timeout 60 target/release/zellij attach --create-background plugins
+missing=
+for i in $(seq 60); do
+  missing=
+  log="$(find "$t/tmp" -name zellij.log)"
+  for p in $plugins; do
+    grep -qs "Loaded plugin '$p'" "$log" || missing="$missing $p"
+  done
+  [ -n "$missing" ] || break
+  sleep 1
+done
+plugin_env timeout 30 target/release/zellij kill-session plugins || true
+if [ -n "$missing" ] || grep -qi 'panicked' "$log"; then
+  cat "$log" >&2
+  echo "ERROR: built-in plugins did not load:$missing" >&2
+  exit 1
+fi
+grep "Loaded plugin '" "$log"

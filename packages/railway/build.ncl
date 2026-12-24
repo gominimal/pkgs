@@ -7,7 +7,7 @@ let toolchain = import "../toolchain/build.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "5.89.1" in
+let version = "5.91.2" in
 {
   name = "railway",
   build_deps = [
@@ -18,7 +18,7 @@ let version = "5.89.1" in
     { file = "security-floors-lock.patch" } | Local,
     {
       url = "gs://minimal-staging-archives/railwayapp/cli/v%{version}.tar.gz",
-      sha256 = "e19b79e2ced8e525d0fcd12d76404ac517fad9da3156d0d2b918789af565a957",
+      sha256 = "b0d17fc043dbd1b8d2f3b970fce37f1c389e374f0f7110cd0de94d0bdb21244f",
       extract = true,
       strip_prefix = "cli-%{version}",
     } | Source,

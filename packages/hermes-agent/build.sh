@@ -22,7 +22,7 @@ uv export --frozen --no-dev --no-emit-project --format requirements-txt \
 # Every distribution that ships compiled code is built from its sdist, against
 # the libraries in this build environment. All others install from their pure
 # Python wheels.
-NATIVE="aiohttp cffi charset-normalizer cryptography frozenlist httptools jiter markupsafe multidict pillow propcache psutil pydantic-core ruamel-yaml-clib watchfiles wcwidth yarl"
+NATIVE="aiohttp cffi charset-normalizer cryptography frozenlist httptools jiter markupsafe multidict pillow propcache psutil pydantic-core quickjs-ng ruamel-yaml-clib watchfiles wcwidth yarl"
 NO_BINARY="$(echo "$NATIVE" | tr ' ' ',')"
 
 # One requirement block per distribution: the name line plus its indented

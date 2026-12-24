@@ -19,6 +19,9 @@
 #   Go's equivalent SPKI block: https://github.com/golang/go/issues/82345
 #
 # Format: <cert|spki> <64 lowercase hex>  <free-text note>. '#' starts a comment.
+# One note prefix has a meaning: the JDK builds (packages/jdk/build-from-source.sh and
+# cve-2026-111943.sh) block exactly the `cert` lines whose note starts with "EM " and expect
+# 48 of them. Keep that prefix on those lines and off any other cert line.
 # To add an incident, append a block with its own citation header; never delete one.
 
 # --- Roots that anchor the compromised chains (both were in the old bundle) ---
