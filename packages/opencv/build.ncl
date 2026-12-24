@@ -3,6 +3,7 @@ let base = import "../base/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
 let ninja = import "../ninja/build.ncl" in
+let patch = import "../patch/build.ncl" in
 
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
@@ -27,10 +28,20 @@ let version = "4.14.0" in
       sha256 = "ee8fb9b30eb60850431b4656447080e3737b56e45719c92b67f245950609f86e",
       extract = true,
     } | Source,
+    # Security backports: verbatim upstream commits from the 4.x branch, not in
+    # 4.14.0. Drop them with the first 4.x release that has them.
+    # CVE-2026-135290: a '-' line after the first YAML document makes
+    # FileStorage loop forever. Upstream commit 29a31a187daa (merged as
+    # ede3313ae715).
+    { file = "CVE-2026-135290.patch" } | Local,
+    # CVE-2026-137083: the MJPEG encoder scales grayscale frames wrongly and
+    # reads past its Huffman tables. Upstream commit a85f8a0de94a.
+    { file = "CVE-2026-137083.patch" } | Local,
     base,
     toolchain,
     cmake,
     ninja,
+    patch,
     # The registry's image libraries, in place of opencv's bundled
     # 3rdparty/ copies. opencv looks for them at configure time and builds
     # its own copy of any it does not find; build.sh fails the build if it
