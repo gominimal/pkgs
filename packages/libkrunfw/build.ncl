@@ -29,23 +29,15 @@ let kernel_version = "6.12.115" in
       extract = true,
       strip_prefix = "libkrunfw-%{version}",
     } | Source,
-    # Guest kernel source, vendored so the build is hermetic (the Makefile
-    # otherwise curls it into tarballs/ at build time).
-    #
-    # As of 5.6.4 libkrunfw no longer builds a vanilla kernel.org tarball plus
-    # its own patches/ (5.6.1 still used linux-6.12.109.tar.xz): it fetches a
-    # pre-patched tree from libkrun/linux, tagged
-    # v<FULL_VERSION>-<KERNEL_VERSION>, and its Makefile pins both:
-    #   KERNEL_VERSION = 6.12.115   (5.6.4)
-    #   KERNEL_TARBALL = tarballs/v$(FULL_VERSION)-$(KERNEL_VERSION).tar.gz
+    # Guest kernel source, vendored so the build is hermetic: a pre-patched
+    # tree from libkrun/linux, tagged v<FULL_VERSION>-<KERNEL_VERSION>. As of
+    # 5.6.5 the Makefile git-clones that tag; build.sh unpacks this archive in
+    # place of the clone.
     # ⚠ `kernel_version` must match KERNEL_VERSION at the top of the Makefile
-    # for the tag being pinned. build.sh checks this and fails loudly; without
-    # the check a mismatch surfaces only as "make: curl: No such file or
-    # directory".
+    # for the tag being pinned. build.sh checks this and fails loudly.
     #
     # sha256 is of GitHub's tag archive (codeload), verified to carry commit
-    # cb18e1849e6f8d8866f5e6f65fd428f1846726d4 (the tag's target) and the
-    # top-level dir linux-5.6.4-6.12.115/ the Makefile untars to. This relies
+    # 6db8539e5cd9a40f54408de7991e2a115fa43fd9 (the tag's target). This relies
     # on GitHub's archive bytes staying stable, as other tag-archive Sources here do.
     {
       url = "https://github.com/libkrun/linux/archive/refs/tags/v%{version}-%{kernel_version}.tar.gz",
