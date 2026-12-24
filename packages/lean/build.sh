@@ -27,6 +27,9 @@ STAGE=build/release/stage2
 
 mkdir -p "$OUTPUT_DIR/usr/bin"
 cp "$STAGE/bin/lean" "$STAGE/bin/lake" "$STAGE/bin/leanc" "$OUTPUT_DIR/usr/bin/"
+# Lake runs both by path in this directory: leanexport for `lake check` and the
+# comparator commands, leanir for modules with `compiler.postponeCompile`.
+cp "$STAGE/bin/leanexport" "$STAGE/bin/leanir" "$OUTPUT_DIR/usr/bin/"
 # leanchecker is optional but useful
 if [ -f "$STAGE/bin/leanchecker" ]; then
   cp "$STAGE/bin/leanchecker" "$OUTPUT_DIR/usr/bin/"

@@ -69,6 +69,8 @@ let version = "4.37.1" in
   outputs = {
     lake = { glob = "usr/bin/lake" } | OutputBin,
     leanchecker = { glob = "usr/bin/leanchecker" } | OutputBin,
+    leanexport = { glob = "usr/bin/leanexport" } | OutputBin,
+    leanir = { glob = "usr/bin/leanir" } | OutputBin,
     leanmake = { glob = "usr/bin/leanmake", allow_missing_interpreter = true } | OutputBin,
     leanc = { glob = "usr/bin/leanc" } | OutputBin,
     lean = { glob = "usr/bin/lean" } | OutputBin,
@@ -120,6 +122,20 @@ let version = "4.37.1" in
           # `lake` must be able to configure and build a project: this is what
           # the missing `.ir` files broke while `lean` itself still worked.
           ["/bin/bash", "-c", "mkdir -p /tmp/lk && cd /tmp/lk && printf 'import Lake\\nopen Lake DSL\\npackage t\\n@[default_target] lean_lib T\\n' > lakefile.lean && mkdir -p T && printf 'def hello := 42\\n' > T.lean && LAKE_NO_CACHE=1 HOME=/tmp/lk lake build"],
+        ],
+      } | Test,
+    # Export one theorem with everything it rests on, and have Lean's kernel
+    # check the file. The grep comes first: for a name that does not exist,
+    # leanexport 4.37 exits 0 and writes a nearly empty file, which every
+    # checker accepts.
+    exports_theorem =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap, grep],
+        cmds = [
+          ["/bin/bash", "-c", "set -e; cd /tmp; printf 'theorem two : 1 + 1 = 2 := rfl\\n' > Exp.lean; lean -o Exp.olean Exp.lean; LEAN_PATH=/tmp leanexport Exp -- two > two.ndjson; grep -q '\"two\"' two.ndjson; leanchecker --from-export two.ndjson"],
+          # Without arguments leanir prints its usage; this proves it loads.
+          ["/bin/bash", "-c", "out=\"$(leanir 2>&1)\"; echo \"$out\"; echo \"$out\" | grep -q '^usage: leanir '"],
         ],
       } | Test,
     # `bv_decide` end to end, against the `cadical` runtime dep. Lean bit-blasts
