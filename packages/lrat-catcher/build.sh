@@ -5,10 +5,12 @@
 set -eu
 export HOME="$(pwd)/home"; mkdir -p "$HOME"
 
-want="leanprover/lean4:v$(lean --version | sed -n 's/^Lean (version \([0-9.]*\).*/\1/p')"
-have="$(cat lean-toolchain)"
-if [ "$have" != "$want" ]; then
-  echo "ERROR: lrat-catcher's lean-toolchain is '$have' but the lean we ship is '$want'." >&2
+# The lean we ship must be of the minor release (X.Y) upstream's lean-toolchain
+# names. Upstream names X.Y.0; a Lean patch release of that minor is accepted too.
+want="$(lean --version | sed -n 's/^Lean (version \([0-9]*\.[0-9]*\)\.[0-9]*,.*/\1/p')"
+have="$(sed -n 's|^leanprover/lean4:v\([0-9]*\.[0-9]*\)\.[0-9]*$|\1|p' lean-toolchain)"
+if [ -z "$want" ] || [ "$have" != "$want" ]; then
+  echo "ERROR: lrat-catcher's lean-toolchain is '$(cat lean-toolchain)' but the lean we ship is: $(lean --version)" >&2
   exit 1
 fi
 grep -q '"packages": \[\]' lake-manifest.json || { echo "ERROR: lrat-catcher now has Lake dependencies" >&2; exit 1; }
