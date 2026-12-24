@@ -14,6 +14,7 @@ let git = import "../git/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let cadical = import "../cadical/build.ncl" in
+let leangz = import "../leangz/build.ncl" in
 
 let version = "4.37.1" in
 {
@@ -47,6 +48,9 @@ let version = "4.37.1" in
     # a false goal. The `bv_decide` test below is a smoke test of the pair.
     # aeneas-latest's build is the real-goal coverage (see cadical/build.ncl).
     cadical,
+    # `leantar`, which upstream bundles in `bin/` too. Mathlib's `lake exe cache
+    # get` runs it as `<lean prefix>/bin/leantar`.
+    leangz,
     # `lean` and `libleanshared.so` link libssl.so.4 / libcrypto.so.4 (lake's
     # HTTP client). Without this the binary does not START in a closure that
     # lacks openssl — `lean --version` exits 127 from the loader — which the
@@ -76,6 +80,9 @@ let version = "4.37.1" in
     lean = { glob = "usr/bin/lean" } | OutputBin,
     libs = { glob = "usr/lib/lean/*.{a,so*}" } | OutputLib,
     includes = { glob = "usr/include/**" } | OutputData,
+    lean_mk = { glob = "usr/share/lean/lean.mk" } | OutputData,
+    sources = { glob = "usr/src/lean/**" } | OutputData,
+    licenses = { glob = "usr/share/licenses/lean/**" } | OutputData,
     # `*.olean*`: Lean >= 4.2x ships every module as `.olean` +
     # `.olean.server` + `.olean.private`, and lean will not load a module whose
     # sidecars are missing. The plain `*.olean` glob silently dropped the other
@@ -122,6 +129,17 @@ let version = "4.37.1" in
           # `lake` must be able to configure and build a project: this is what
           # the missing `.ir` files broke while `lean` itself still worked.
           ["/bin/bash", "-c", "mkdir -p /tmp/lk && cd /tmp/lk && printf 'import Lake\\nopen Lake DSL\\npackage t\\n@[default_target] lean_lib T\\n' > lakefile.lean && mkdir -p T && printf 'def hello := 42\\n' > T.lean && LAKE_NO_CACHE=1 HOME=/tmp/lk lake build"],
+        ],
+      } | Test,
+    # Files that lean and lake find relative to their prefix, and the commit
+    # Lake records in build traces (see build.sh).
+    installation =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap, grep],
+        cmds = [
+          ["/bin/bash", "-c", "set -e; test -s /usr/share/lean/lean.mk; test -s /usr/src/lean/Init/Prelude.lean; test -s /usr/src/lean/lake/Lake.lean; test -x /usr/bin/leantar"],
+          ["/bin/bash", "-c", "lean --githash | grep -qE '^[0-9a-f]{40}$'"],
         ],
       } | Test,
     # Export one theorem with everything it rests on, and have Lean's kernel
