@@ -15,14 +15,14 @@ let glibc = import "../glibc/build.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let cadical = import "../cadical/build.ncl" in
 
-let version = "4.36.0" in
+let version = "4.37.1" in
 {
   name = "lean",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/leanprover/lean4/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "9057b59c21958c68b2052fb0411e575f8ed5479b7f931a219b86be7833602eaf",
+      sha256 = "5f5bfdb0155cd36348c7f109ddd8a8600f585de61a1843c1032dcecfbeaeefed",
     } | Source,
     base,
     toolchain,

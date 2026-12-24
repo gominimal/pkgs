@@ -1,0 +1,21 @@
+package-lock.json: undici 6.28.1 -> 6.29.2
+
+Fixes GHSA-2m5v-pch6-74hx (TLS certificate checks skipped when an Agent drops
+its tls options), GHSA-xjj6-f33q-929c, GHSA-qrxm-fqhp-jwvm, GHSA-9fm3-97px-rjf6
+and GHSA-4qv8-2p9j-2685. dotenvx's own range, ^6.28.1, allows it.
+
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -11554,9 +11554,9 @@
+       }
+     },
+     "node_modules/undici": {
+-      "version": "6.28.1",
+-      "resolved": "https://registry.npmjs.org/undici/-/undici-6.28.1.tgz",
+-      "integrity": "sha512-zWpdTVD54H48CIybL0rWQ3ukpb9d23wM7eH5RtfdmeP70cWHNjtfo7P4vZX+5CoDcO53J4Pu5uXp7lNfjc6DRA==",
++      "version": "6.29.2",
++      "resolved": "https://registry.npmjs.org/undici/-/undici-6.29.2.tgz",
++      "integrity": "sha512-C+UmjyhIX6k9Mtr3VtxoPU6FmxV44MSEX/y/TSJG67OkAAYdrCUyBf9V9WGGejinKm/x3vj9CYCTmF5NV0cq2w==",
+       "license": "MIT",
+       "engines": {
+         "node": ">=18.17"

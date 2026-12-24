@@ -26,6 +26,10 @@ echo "c1f4091f94fc2521efb0debce841fa754efb65a22e32bc9f9a5b8af304858edf  Cargo.lo
 }
 patch -Np1 -i ./security-floors-lock.patch
 # Security floors (version-agnostic): no locked version below a fixed release.
+if grep -A1 '^name = "rustix"$' Cargo.lock | grep -qE '^version = "1[.]1[.](([0-5])([-+][^"]*)?|6-[^"]*)"$'; then
+  echo "ERROR: rustix below its security floor 1.1.6 is in Cargo.lock (RUSTSEC-2026-0486)" >&2
+  exit 1
+fi
 if grep -A1 '^name = "serde_json"$' Cargo.lock | grep -qE '^version = "1[.]0[.](([0-9]|[1-9][0-9]|1[0-4][0-9]|15[0-6])([-+][^"]*)?|157-[^"]*)"$'; then
   echo "ERROR: serde_json below its security floor 1.0.157 is in Cargo.lock (RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659)" >&2
   exit 1

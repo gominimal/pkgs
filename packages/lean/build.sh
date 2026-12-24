@@ -16,11 +16,11 @@ export CXXFLAGS="${CFLAGS}"
 
 cmake --preset release
 
-# Ship stage2, as upstream's releases do since v4.36.0 (lean4#15637). In stage1 the
-# Init/Std/Lean .oleans are written by the vendored stage0 compiler, which can lag the
-# source: v4.36.0's stage0 still has lean4#15559 (proof-only realizations not exported),
-# reverted in src by lean4#15655, so stage1's Init lacked Float.Model.UnpackedFloat.pack.eq_def
-# and Batteries/Data/Float/Lemmas.lean failed at `extract_lets` (lean4#16755).
+# Ship stage2, as upstream's releases do (lean4#15637). In stage1 the Init/Std/Lean
+# .oleans are written by the vendored stage0 compiler, which can lag the source: a stage0
+# with lean4#15559 (proof-only realizations not exported), which src reverts (lean4#15655),
+# leaves Float.Model.UnpackedFloat.pack.eq_def out of stage1's Init, and
+# Batteries/Data/Float/Lemmas.lean then fails at `extract_lets` (lean4#16755).
 make -C build/release -j$(nproc) stage2
 
 STAGE=build/release/stage2
