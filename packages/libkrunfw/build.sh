@@ -23,7 +23,7 @@ kernel_tarball="v${full_version}-${kernel_version}.tar.gz"
   echo "bump kernel_version / the kernel Source in build.ncl" >&2
   exit 1
 }
-sed -i "s|^${tab}git clone .*|${tab}mkdir \$(KERNEL_SOURCES) \&\& tar xf $kernel_tarball --strip-components=1 -C \$(KERNEL_SOURCES)|" Makefile
+sed -i "s|^${tab}git clone .*|${tab}mkdir \$(KERNEL_SOURCES) \&\& tar -xof $kernel_tarball --strip-components=1 -C \$(KERNEL_SOURCES)|" Makefile
 
 # Build the firmware shared object: compiles the guest kernel, then bundles the
 # image into kernel.c via bin2cbundle.py (needs python + pyelftools).
