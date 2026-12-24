@@ -10,6 +10,7 @@ let gawk-bootstrap = import "../gawk-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let gzip = import "../gzip/build.ncl" in
 let make = import "../make/build.ncl" in
+let patch = import "../patch/build.ncl" in
 let sed = import "../sed/build.ncl" in
 let tar = import "../tar/build.ncl" in
 let xz = import "../xz/build.ncl" in
@@ -30,6 +31,17 @@ let version = "5.44.0" in
       url = "gs://minimal-staging-archives/perl-%{version}.tar.xz",
       sha256 = "505cf43912e9480495c344c70260452e32aa2a73c546a026b3f100053b23ce91"
     } | Source,
+    # Security backports: fixed upstream in blead, not in 5.44.0. Drop them with
+    # the first 5.44.x release that has them.
+    # CVE-2026-15534: the regex engine's cache size overflows 32 bits on very
+    # long strings, giving out-of-bounds reads and writes. Upstream commits
+    # 568e6fd23886 and 54cf3d44cbbe, verbatim.
+    { file = "CVE-2026-15534-1.patch" } | Local,
+    { file = "CVE-2026-15534-2.patch" } | Local,
+    # CVE-2026-82560: deeply nested =over makes Pod::Text loop and use up
+    # memory. podlators commit 70510174f69e; the patch header says what was
+    # adapted for the older podlators in perl 5.44.0.
+    { file = "CVE-2026-82560.patch" } | Local,
     # base
     bash-bootstrap,
     bzip2,
@@ -41,6 +53,7 @@ let version = "5.44.0" in
     grep,
     gzip,
     make,
+    patch,
     sed,
     tar,
     xz,
