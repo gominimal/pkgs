@@ -1,0 +1,32 @@
+name: js-lock-guard
+
+# BLOCKING. A recipe installs JavaScript dependencies only from a lockfile
+# (gominimal/pkgs#755). What counts, and the listed exceptions, live in
+# .github/scripts/js_lock_guard.py.
+
+on:
+  workflow_dispatch: {}
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "packages/**"
+      - ".github/scripts/js_lock_guard.py"
+      - ".github/scripts/test_js_lock_guard.py"
+      - ".github/workflows/js-lock-guard.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: js-lock-guard-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      - name: Self-test
+        run: python3 -m unittest discover -s .github/scripts -p test_js_lock_guard.py
+      - name: js-lock guard
+        run: python3 .github/scripts/js_lock_guard.py
