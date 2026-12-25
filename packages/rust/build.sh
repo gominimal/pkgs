@@ -1,6 +1,9 @@
 #!/bin/sh
 set -ex
 
+# python-bootstrap, not python: a python, openssl or sqlite bump must not rebuild this.
+export PATH="/usr/lib/python-bootstrap/bin:$PATH"
+
 # Start from an empty $OUTPUT_DIR: a persistent build root could leave a stale partial install
 # that the output globs would capture.
 [ -n "$OUTPUT_DIR" ] && [ -d "$OUTPUT_DIR" ] && find "$OUTPUT_DIR" -mindepth 1 -delete

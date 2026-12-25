@@ -2,9 +2,9 @@ let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib,
 let base = import "../base/build.ncl" in
 let libidn2 = import "../libidn2/build.ncl" in
 let libunistring = import "../libunistring/build.ncl" in
-let meson = import "../meson/build.ncl" in
-let ninja = import "../ninja/build.ncl" in
+let make = import "../make/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
+let python-bootstrap = import "../python-bootstrap/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let version = "0.23.3" in
 {
@@ -16,9 +16,9 @@ let version = "0.23.3" in
       sha256 = "93941f85a1e7bd593fa94f299233cb5dfc91cd144fd9a78a6ceb75001c5b03be"
     } | Source,
     base,
-    meson,
-    ninja,
+    make,
     pkgconf,
+    python-bootstrap,
     toolchain,
   ],
   runtime_deps = [
