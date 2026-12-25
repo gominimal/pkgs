@@ -4,24 +4,6 @@ set -e
 tar -xof "Python-${MINIMAL_ARG_VERSION}.tar.xz"
 cd "Python-${MINIMAL_ARG_VERSION}"
 
-# CVE-2025-15367 (poplib command injection, gh-143923) -- cherry-picked from main;
-# upstream never backported it to 3.14, so 3.14.10 still lacks it. Applied before
-# configure so a failed hunk fails the build under `set -e` rather than quietly
-# producing an unpatched poplib; -F0 refuses fuzzy hunks so a context drift on a
-# later bump fails too, instead of landing the check somewhere else. The patch
-# lives one level up because we extracted into a subdirectory above.
-#
-# Earlier backports ship upstream and were dropped on the bump that first carried
-# them: gh-155999, gh-155694, gh-156002, gh-155292 in 3.14.8; gh-157265 (tarfile),
-# gh-157579 (tempfile) and the CVE-2026-111943 ensurepip pip swap (gh-159894, pip
-# 26.2.2) in 3.14.9. Each is listed in that release's own Misc/NEWS.
-patch -Np1 -F0 -i "../0003-gh-143923-poplib-reject-control-characters.patch"
-
-# OpenSSL 4 support for _ssl (python/cpython#149783, Modules/ only; see build.ncl).
-# Same -F0 rule: a context drift fails the build instead of landing elsewhere.
-patch -Np1 -F0 -i "../0004-gh-148292-openssl-4-support.patch"
-grep -q '_ssl_data_40.h' Modules/_ssl.c
-
 case $(uname -m) in
   x86_64)  MARCH="-march=x86-64-v3" ;;
   aarch64) MARCH="-march=armv8-a" ;;
@@ -48,6 +30,9 @@ export CXXFLAGS="${CFLAGS}"
 #    above recovers the main deterministic perf the flag had bundled.
 #    (NOTE: --with-lto=full is also NOT deterministic here — WHOPR partitioning
 #    perturbs libpython layout build-to-build; use -flto=1 if LTO perf is wanted.)
+# --with-system-libmpdec: _decimal links the libmpdec package. configure only warns
+# when it finds no libmpdec, and decimal then falls back to pure Python; the check
+# after install fails the build instead.
 # --disable-test-modules: don't install CPython's own test suite (Lib/test,
 # idlelib/idle_test) or build its _test* extension modules. Nothing in this repo
 # imports them, and some of their .pyc files were the only bytes that differed between two builds of identical
@@ -55,6 +40,7 @@ export CXXFLAGS="${CFLAGS}"
 ./configure  --prefix=/usr          \
             --enable-shared         \
             --with-system-expat     \
+            --with-system-libmpdec  \
             --without-static-libpython \
             --disable-test-modules  \
             LIBFFI_CFLAGS="-I/usr/include" \
@@ -118,8 +104,7 @@ fi
 # CVE-2026-111943, after install: the pip that ensurepip put into site-packages
 # must not vendor a CA bundle containing emSign ECC
 # Root CA - G3. The needle is one line of that root's base64 PEM body (its public
-# key), so it matches regardless of certifi's comment headers. 3.14.9 bundles
-# pip 26.2.2 (fixed); this keeps a future bump from shipping an older pip.
+# key), so it matches regardless of certifi's comment headers.
 PIP_CACERT="$(ls "$OUTPUT_DIR"/usr/lib/python3.*/site-packages/pip/_vendor/certifi/cacert.pem)"
 [ -s "$PIP_CACERT" ] || {
   echo "python: ensurepip installed no pip/_vendor/certifi/cacert.pem" >&2
@@ -133,3 +118,15 @@ if grep -q 'djAQBgcqhkjOPQIBBgUrgQQAIgNiAAQjpQy4LRL1KPOxst3iAhKAnjlfSU2fySU0' "$
   echo "python: bundled pip's certifi still trusts emSign ECC Root CA - G3 (CVE-2026-111943)" >&2
   exit 1
 fi
+
+# _decimal must be built, and against the libmpdec package. A module that fails to
+# build or import is only reported by make, and decimal silently falls back to the
+# pure-Python _pydecimal without it.
+DECIMAL_SO="$(ls "$OUTPUT_DIR"/usr/lib/python3.*/lib-dynload/_decimal.*.so)" || {
+  echo "python: the _decimal extension was not built (no libmpdec?)" >&2
+  exit 1
+}
+readelf -d "$DECIMAL_SO" | grep -q 'NEEDED.*\[libmpdec\.so\.' || {
+  echo "python: _decimal does not link the system libmpdec" >&2
+  exit 1
+}
