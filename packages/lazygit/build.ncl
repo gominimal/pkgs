@@ -7,14 +7,14 @@ let grep = import "../grep/build.ncl" in
 let go = import "../go/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
-let version = "0.68.0" in
+let version = "0.69.0" in
 {
   name = "lazygit",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/jesseduffield/lazygit/v%{version}.tar.gz",
-      sha256 = "aca5ce2875c11c9933b50c3858299893848cbdb140100d26481303a6cda8822f",
+      sha256 = "d937c3029bdfd26f2d9612ea978c29d035393f7b43298bdbdf136b92f4ab24c0",
       extract = true,
       strip_prefix = "lazygit-%{version}",
     } | Source,
