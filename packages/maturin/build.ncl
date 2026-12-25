@@ -6,14 +6,14 @@ let python = import "../python/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let version = "1.17.0" in
+let version = "1.17.1" in
 {
   name = "maturin",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/PyO3/maturin/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "7720884d604a2bcfa2fc1ba7af160b5937ef57469b58c6e35b7e3c948427df2a",
+      sha256 = "f951f7477ef10544f31993c7993be2e1206909e341941870cb58f1967a2b475d",
       extract = true,
       strip_prefix = "maturin-%{version}",
     } | Source,
