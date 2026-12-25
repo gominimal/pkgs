@@ -10,8 +10,10 @@ export LD=gcc
 # Reproducibility (pkgs AGENTS.md, Rust): remap the build path out of debuginfo.
 BUILDROOT="$(pwd)"
 export RUSTFLAGS="-C linker=gcc --remap-path-prefix=$BUILDROOT=/builddir"
+# The same for the C in tikv-jemalloc-sys.
+export CFLAGS="-gno-record-gcc-switches -ffile-prefix-map=$BUILDROOT=/builddir"
 export CARGO_HOME="$BUILDROOT/.cargo-home"
-VENDOR_TARBALL="$BUILDROOT/charon-vendor-0.1.304.tar.gz"
+VENDOR_TARBALL="$BUILDROOT/charon-vendor-0.1.343.tar.gz"
 MINIRUST_TARBALL="$BUILDROOT/charon-minirust-c0b555e.tar.gz"
 
 # crates/minirust is a git submodule the GitHub archive leaves empty; the default
@@ -30,10 +32,14 @@ tar -xof "$VENDOR_TARBALL"
 # it triggers no toolchain switch — and charon's source `include_str!`s the
 # `rust-toolchain` file at compile time, so deleting it breaks the build.
 
-# Point cargo at the vendored sources (crates.io + the two git forks).
+# Point cargo at the vendored sources (crates.io + the three git repos).
 mkdir -p .cargo
 cat > .cargo/config.toml <<'CFG'
 [source.crates-io]
+replace-with = "vendored-sources"
+
+[source."git+https://github.com/Nadrieril/serde_state"]
+git = "https://github.com/Nadrieril/serde_state"
 replace-with = "vendored-sources"
 
 [source."git+https://github.com/Nadrieril/specr?branch=bump-toolchain"]
