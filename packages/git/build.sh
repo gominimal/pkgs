@@ -19,11 +19,25 @@ export RUSTFLAGS="-C linker=gcc --remap-path-prefix=$(pwd)=/builddir --remap-pat
             --with-libpcre2
 
 make -j$(nproc)
-make DESTDIR=$OUTPUT_DIR NO_INSTALL_HARDLINKS=1 install
+# Link libexec/git-core/{git,scalar,git-shell,...} to usr/bin instead of
+# installing a second copy of each.
+make DESTDIR=$OUTPUT_DIR INSTALL_SYMLINKS=1 install
+[ -L "$OUTPUT_DIR/usr/libexec/git-core/git" ] && [ -x "$OUTPUT_DIR/usr/libexec/git-core/git" ] || {
+  echo "ERROR: git-core/git is not a link to usr/bin/git" >&2
+  exit 1
+}
 
 # Remove some ancillary tools that ship with git by default, but depend on random packages like perl
 rm "${OUTPUT_DIR}/usr/bin/gitk"
 rm "${OUTPUT_DIR}/usr/bin/git-cvsserver"
+# git-core/git-cvsserver is a link to the one just removed.
+rm "${OUTPUT_DIR}/usr/libexec/git-core/git-cvsserver"
+
+broken=$(find -L "${OUTPUT_DIR}/usr/libexec/git-core" -type l)
+[ -z "$broken" ] || {
+  echo "ERROR: broken links in git-core: $broken" >&2
+  exit 1
+}
 
 find -L "${OUTPUT_DIR}/usr/bin" -xtype f -executable | xargs strip --strip-debug || true
 find -L "${OUTPUT_DIR}/usr/libexec/git-core" -xtype f -executable | xargs strip --strip-debug || true

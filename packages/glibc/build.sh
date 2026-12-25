@@ -58,6 +58,15 @@ make DESTDIR=$OUTPUT_DIR install
 
 sed '/RTLDLIST=/s@/usr@@g' -i $OUTPUT_DIR/usr/bin/ldd
 
+# The locale sources ship in glibc-i18n (39% of this package's download, and
+# only localedef reads them), so compile from the source tree, not from
+# /usr/share/i18n of the glibc in the build root.
+export I18NPATH="$(cd ../localedata && pwd)"
+rm -r "$OUTPUT_DIR/usr/share/i18n"
+
 mkdir -vp $OUTPUT_DIR/usr/lib/locale
 localedef --prefix=$OUTPUT_DIR -i en_US -f ISO-8859-1 en_US
 localedef --prefix=$OUTPUT_DIR -i en_US -f UTF-8 en_US.UTF-8
+# Sessions run with LANG=C.UTF-8. In directory form, as Debian ships it.
+localedef --no-archive -i C -f UTF-8 "$OUTPUT_DIR/usr/lib/locale/C.utf8"
+[ -f "$OUTPUT_DIR/usr/lib/locale/C.utf8/LC_CTYPE" ] || { echo "localedef produced no C.utf8 LC_CTYPE" >&2; exit 1; }

@@ -13,11 +13,6 @@ let glibc = import "../glibc/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let gdbm = import "../gdbm/build.ncl" in
-# Sessions set LANG=C.UTF-8, which the glibc locale-archive lacks. Without it
-# setlocale fails and Encoding.default_external falls back to US-ASCII, so a
-# Rails app's string handling would depend on whether postgres (the only
-# other carrier) is in the loadout. Until the glibc fold-in lands.
-let glibc-locale-c-utf8 = import "../glibc-locale-c-utf8/build.ncl" in
 let gmp = import "../gmp/build.ncl" in
 let libffi = import "../libffi/build.ncl" in
 let libyaml = import "../libyaml/build.ncl" in
@@ -51,7 +46,6 @@ let version = "3.3.14" in
     glibc,
     # Verifies TLS against /etc/ssl/certs at runtime; see AGENTS.md "Trust store".
     ca-certificates,
-    glibc-locale-c-utf8,
     subsetOf gcc-runtime ["libgcc", "libstdcpp"],
     gdbm,
     gmp,

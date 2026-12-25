@@ -4,7 +4,6 @@ let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let make = import "../make/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
-let glibc-locale-c-utf8 = import "../glibc-locale-c-utf8/build.ncl" in
 
 # GNU libidn 1.x (IDNA2003), the predecessor of libidn2. Still what some
 # bindings link against, e.g. the idn-ruby gem (used by Mastodon and other
@@ -52,7 +51,7 @@ let version = "1.44" in
     to_ascii =
       {
         class = 'Standalone,
-        test_deps = [bash-bootstrap, glibc-locale-c-utf8],
+        test_deps = [bash-bootstrap],
         cmds = [
           ["/bin/bash", "-c", "test \"$(printf 'b\\303\\274cher.example' | LC_ALL=C.UTF-8 /bin/idn --quiet --idna-to-ascii)\" = xn--bcher-kva.example"],
         ],
