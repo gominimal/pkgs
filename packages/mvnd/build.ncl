@@ -8,7 +8,7 @@ let bash = import "../bash/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let jdk = import "../jdk/build.ncl" in
 
-let version = "1.0.6" in
+let version = "1.1.0" in
 # The Maven that mvnd 1.0.6 embeds (mvn/lib/maven-core-<v>.jar). It is NOT our
 # `maven` package and moves only when mvnd releases; build.sh fails closed if
 # the tarball disagrees, and the tests assert it.
@@ -16,8 +16,8 @@ let maven_version = "3.9.16" in
 let dl_base = "https://github.com/apache/maven-mvnd/releases/download/%{version}" in
 
 let { amd64_sha256, arm64_sha256 } = {
-  amd64_sha256 = "88fd474fd3f21b33ec1e6a75950f6abbe493d63a5e2b429475f5230b3ee6cb24",
-  arm64_sha256 = "e1d8071e172740ecd6a9c380938de69aafc7622218818c56e4d526cc761723c0",
+  amd64_sha256 = "60940e9c3ec69fa604d1684916128555a258e40a75b840046ddddc12a17b6315",
+  arm64_sha256 = "a5d0525a969f200b0d0346690d2ff24d1ba1473c94b95a439dd3800cf0106fb9",
 }
 in
 
