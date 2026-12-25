@@ -1,5 +1,7 @@
-let { standaloneTest, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, .. } = import "minimal.ncl" in
+let { Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
+let coreutils = import "../coreutils/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let make = import "../make/build.ncl" in
 let patch = import "../patch/build.ncl" in
@@ -80,6 +82,35 @@ let version = "1.25.0" in
     } | Attrs,
 
   tests = {
-    smoketest = standaloneTest "/usr/bin/wget --version",
+    # The right CA is accepted, another CA is refused.
+    tls_trust =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap, coreutils, openssl],
+        cmds = [
+          [
+            "/bin/bash",
+            "-c",
+            m%"
+              set -eu
+              # A self-signed certificate is its own CA: "good" is the server's, "other" is not.
+              for n in good other; do
+                openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 2 -keyout $n.key -out $n.pem -subj /CN=$n -addext subjectAltName=IP:127.0.0.1 2>/dev/null
+              done
+              up() {
+                for _ in $(seq 100); do (exec 3<>/dev/tcp/127.0.0.1/18450) 2>/dev/null && return; sleep 0.1; done
+                echo "nothing listens on 18450" >&2; exit 1
+              }
+              echo hi > hello.txt
+              openssl s_server -accept 127.0.0.1:18450 -cert good.pem -key good.key -WWW -quiet & srv=$!
+              trap 'kill $srv' EXIT
+              up
+              test "$(wget -qO- --ca-certificate=good.pem https://127.0.0.1:18450/hello.txt)" = hi
+              # 5: SSL verification failure.
+              rc=0; wget -qO- --ca-certificate=other.pem https://127.0.0.1:18450/hello.txt || rc=$?; test $rc = 5
+            "%,
+          ],
+        ],
+      } | Test,
   },
 } | BuildSpec

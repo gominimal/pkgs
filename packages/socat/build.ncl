@@ -1,6 +1,8 @@
-let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
+let { Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 
 let base = import "../base/build.ncl" in
+let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
+let grep = import "../grep/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let make = import "../make/build.ncl" in
@@ -62,6 +64,39 @@ let version = "1.8.1.3" in
       license_spdx = "GPL-2.0-only WITH openvpn-openssl-exception",
     } | Attrs,
 
-  tests.smoketest =
-    standaloneTest "/usr/bin/socat -V",
+  tests = {
+    # The right CA is accepted, another CA is refused.
+    tls_trust =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap, coreutils, grep, openssl],
+        cmds = [
+          [
+            "/bin/bash",
+            "-c",
+            m%"
+              set -eu
+              exec 3>&2
+              # Reports on 3, so a caller can redirect the refused command's own output.
+              refuse() { if "$@"; then echo "accepted but must be refused: $*" >&3; exit 1; fi; }
+              # A self-signed certificate is its own CA: "good" is the server's, "other" is not.
+              for n in good other; do
+                openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 2 -keyout $n.key -out $n.pem -subj /CN=$n -addext subjectAltName=IP:127.0.0.1 2>/dev/null
+              done
+              up() {
+                for _ in $(seq 100); do (exec 3<>/dev/tcp/127.0.0.1/18449) 2>/dev/null && return; sleep 0.1; done
+                echo "nothing listens on 18449" >&2; exit 1
+              }
+              socat OPENSSL-LISTEN:18449,bind=127.0.0.1,reuseaddr,fork,cert=good.pem,key=good.key,verify=0 SYSTEM:'echo hi' 2>/dev/null & srv=$!
+              trap 'kill $srv' EXIT
+              up
+              test "$(socat -u OPENSSL:127.0.0.1:18449,cafile=good.pem STDOUT)" = hi
+              refuse socat -u OPENSSL:127.0.0.1:18449,cafile=other.pem STDOUT > bad.out 2> bad.log
+              test ! -s bad.out
+              grep -qi 'certificate verify failed' bad.log
+            "%,
+          ],
+        ],
+      } | Test,
+  },
 } | BuildSpec

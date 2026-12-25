@@ -1,6 +1,8 @@
-let { standaloneTest, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, .. } = import "minimal.ncl" in
+let { Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let { target, .. } = import "config.ncl" in
 let base = import "../base/build.ncl" in
+let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
+let coreutils = import "../coreutils/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 # Both arches bootstrap from go-1.24.9, gen-13 of gominimal/bootstrap: the top of the Go ladder,
 # built from source on the hex0-rooted toolchain and reproduced on two machines (see that package).
@@ -98,6 +100,61 @@ in
     } | Attrs,
 
   tests = {
-    smoketest = standaloneTest "/usr/bin/go version",
+    # crypto/tls accepts a trusted certificate and refuses an unknown CA or host name.
+    tls_trust =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap, coreutils],
+        cmds = [
+          [
+            "/bin/bash",
+            "-c",
+            m%"
+              set -eu
+              export HOME="$PWD" GOCACHE="$PWD/cache" GOTMPDIR="$PWD" GOPATH="$PWD/gopath" CGO_ENABLED=0 GOTOOLCHAIN=local
+              cat > main.go <<'GO'
+              package main
+
+              import (
+              	"crypto/tls"
+              	"crypto/x509"
+              	"errors"
+              	"log"
+              	"net/http"
+              	"net/http/httptest"
+              )
+
+              func get(url string, cfg *tls.Config) error {
+              	c := http.Client{Transport: &http.Transport{TLSClientConfig: cfg}}
+              	r, err := c.Get(url)
+              	if err == nil {
+              		r.Body.Close()
+              	}
+              	return err
+              }
+
+              func main() {
+              	s := httptest.NewTLSServer(http.NotFoundHandler())
+              	defer s.Close()
+              	roots := x509.NewCertPool()
+              	roots.AddCert(s.Certificate())
+              	if err := get(s.URL, &tls.Config{RootCAs: roots}); err != nil {
+              		log.Fatal("trusted certificate refused: ", err)
+              	}
+              	var unknown x509.UnknownAuthorityError
+              	if err := get(s.URL, &tls.Config{RootCAs: x509.NewCertPool()}); !errors.As(err, &unknown) {
+              		log.Fatal("untrusted certificate: ", err)
+              	}
+              	var host x509.HostnameError
+              	if err := get(s.URL, &tls.Config{RootCAs: roots, ServerName: "wrong.test"}); !errors.As(err, &host) {
+              		log.Fatal("wrong host name: ", err)
+              	}
+              }
+              GO
+              go run main.go
+            "%,
+          ],
+        ],
+      } | Test,
   },
 } | BuildSpec
