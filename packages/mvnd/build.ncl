@@ -9,10 +9,10 @@ let glibc = import "../glibc/build.ncl" in
 let jdk = import "../jdk/build.ncl" in
 
 let version = "1.1.0" in
-# The Maven that mvnd 1.0.6 embeds (mvn/lib/maven-core-<v>.jar). It is NOT our
+# The Maven that this mvnd release embeds (mvn/lib/maven-core-<v>.jar). It is NOT our
 # `maven` package and moves only when mvnd releases; build.sh fails closed if
 # the tarball disagrees, and the tests assert it.
-let maven_version = "3.9.16" in
+let maven_version = "3.10.3" in
 let dl_base = "https://github.com/apache/maven-mvnd/releases/download/%{version}" in
 
 let { amd64_sha256, arm64_sha256 } = {
