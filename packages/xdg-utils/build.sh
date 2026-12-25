@@ -71,6 +71,15 @@ compose=$(sh ./compose-test "mailto:a@example.org?subject=hello" "/tmp/file")
   exit 1
 }
 
+# A plus address keeps its `+`, and a cut-off escape's warning stays out of the
+# recipients.
+compose=$(sh ./compose-test "mailto:user+tag@example.org?cc=b%2" "")
+case "$compose" in
+  *WARNING*) echo "xdg-email: warning text in the compose argument: $compose" >&2; exit 1 ;;
+  "to='user+tag@example.org,'"*) ;;
+  *) echo "xdg-email: plus address changed: $compose" >&2; exit 1 ;;
+esac
+
 install -d "$OUTPUT_DIR/usr/bin"
 for s in $SCRIPTS; do
   if [ ! -s "scripts/$s" ]; then
