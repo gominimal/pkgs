@@ -5,14 +5,14 @@ let base = import "../base/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let python = import "../python/build.ncl" in
 let setuptools = import "../setuptools/build.ncl" in
-let version = "2.2" in
+let version = "2.3" in
 {
   name = "ddgr",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/jarun/ddgr/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "a858e0477ea339b64ae0427743ebe798a577c4d942737d8b3460bce52ac52524",
+      sha256 = "d3c51d5e0e6a793b0c926647af2c3026dede57cf871a43dc03d495242f7edf69",
       extract = true,
       strip_prefix = "ddgr-%{version}",
     } | Source,
