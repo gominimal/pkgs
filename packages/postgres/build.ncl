@@ -17,9 +17,6 @@ let icu = import "../icu/build.ncl" in
 let zstd = import "../zstd/build.ncl" in
 let lz4 = import "../lz4/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
-# Minimal sessions set LANG=C.UTF-8, which the glibc locale-archive lacks;
-# without it `initdb` aborts with "invalid locale settings".
-let glibc-locale-c-utf8 = import "../glibc-locale-c-utf8/build.ncl" in
 
 let version = "19.0" in
 
@@ -75,7 +72,6 @@ in
     zstd,
     lz4,
     zlib,
-    glibc-locale-c-utf8,
   ],
 
   cmd = "./build.sh",
