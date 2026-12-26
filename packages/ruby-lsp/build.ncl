@@ -16,11 +16,12 @@ let pinned_version = version in
   # `gem install ruby-lsp` would resolve its floating version ranges
   # (language_server-protocol ~> 3.17.0, rbs >= 3 < 5, ...) against
   # rubygems.org at build time, so two builds of the same spec could
-  # pick different inputs. rbs's prism/tsort deps are satisfied by Ruby
-  # 4.0's default gems and its jar-dependencies dep is JRuby-only, so
-  # none of those need vendoring. `make` is needed because the rbs
-  # dependency compiles a native extension via mkmf, and neither base
-  # nor toolchain carries make.
+  # pick different inputs. prism is vendored because ruby-lsp needs a 1.x
+  # release and Ruby 4.1 ships 2.x; drop it once a ruby-lsp release accepts
+  # prism 2 (Shopify/ruby-lsp#4307). rbs's tsort dep is satisfied by Ruby's
+  # own copy and its jar-dependencies dep is JRuby-only, so neither needs
+  # vendoring. `make` is needed because prism and rbs compile native
+  # extensions via mkmf, and neither base nor toolchain carries make.
   build_deps = [
     { file = "build.sh" } | Local,
     # Caps the composed bundle's ruby-lsp at this version (#799).
@@ -36,6 +37,10 @@ let pinned_version = version in
     {
       url = "https://rubygems.org/downloads/logger-1.7.0.gem",
       sha256 = "196edec7cc44b66cfb40f9755ce11b392f21f7967696af15d274dde7edff0203",
+    } | Source,
+    {
+      url = "https://rubygems.org/downloads/prism-1.9.0.gem",
+      sha256 = "7b530c6a9f92c24300014919c9dcbc055bf4cdf51ec30aed099b06cd6674ef85",
     } | Source,
     {
       url = "https://rubygems.org/downloads/rbs-4.1.3.gem",
@@ -87,6 +92,32 @@ let pinned_version = version in
         cmds = [
           ["/bin/bash", "-c", "export XDG_CACHE_HOME=/tmp/xdg; ruby-lsp --version && test -d /tmp/xdg/ruby-lsp/gems"],
           ["/bin/bash", "-c", "cd $(mktemp -d) && printf 'void Init_t(void) {}\\n' > t.c && printf 'require \"mkmf\"\\ncreate_makefile(\"t\")\\n' > extconf.rb && ruby extconf.rb && make && test -f t.so"],
+        ],
+      } | Test,
+
+    # The vendored gems load together on this Ruby and index a class. Ruby's
+    # own prism is outside the range ruby-lsp accepts, so the 1.x copy must win.
+    indexes_ruby =
+      {
+        class = 'Standalone,
+        test_deps = [],
+        cmds = [
+          [
+            "/bin/bash",
+            "-euc",
+            m%"
+              export GEM_PATH=/usr/lib/ruby-lsp/gems
+              ruby -e '
+                gem "ruby-lsp"
+                require "ruby_lsp/internal"
+                abort "prism #{Prism::VERSION}" unless Prism::VERSION.start_with?("1.")
+                index = RubyIndexer::Index.new
+                index.index_single(URI("file:///t.rb"), "class Foo; def bar; end; end")
+                abort "Foo not indexed" unless index["Foo"]
+                abort "bar not indexed" unless index["bar"]
+              '
+            "%,
+          ],
         ],
       } | Test,
 
