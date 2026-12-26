@@ -8,7 +8,7 @@ let llvm = import "../llvm/build.ncl" in
 let llvm-runtime = import "../llvm-runtime/build.ncl" in
 let openssl = import "../openssl/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
-let python = import "../python/build.ncl" in
+let python-bootstrap = import "../python-bootstrap/build.ncl" in
 let sqlite = import "../sqlite/build.ncl" in
 let libffi = import "../libffi/build.ncl" in
 let libssh2 = import "../libssh2/build.ncl" in
@@ -36,7 +36,7 @@ let version = "1.100.1" in
       # clang and llvm-config: x.py builds and links with them (bootstrap.toml)
       llvm,
       pkgconf,
-      python,
+      python-bootstrap,
       toolchain,
     ]
     # stage0 = rustc-1.99.1 on BOTH arches (1.100.0's src/stage0 pins 1.99.0; x.py's

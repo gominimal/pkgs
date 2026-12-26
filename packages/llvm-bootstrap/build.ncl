@@ -3,7 +3,7 @@ let base = import "../base/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let ninja = import "../ninja/build.ncl" in
-let python = import "../python/build.ncl" in
+let python-bootstrap = import "../python-bootstrap/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
@@ -41,7 +41,7 @@ let version = "21.1.8" in
     base,
     cmake,
     ninja,
-    python,
+    python-bootstrap,
     toolchain,
   ],
   runtime_deps = [
