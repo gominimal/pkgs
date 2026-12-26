@@ -18,7 +18,7 @@ let amaro_versions =
 in
 let amaro = std.string.join " " amaro_versions in
 # the rust package's version; build.sh fails if rustc is not this version
-let rustc = "1.100.1" in
+let rustc = "1.101.0" in
 {
   name = "amaro-wasm",
   # amaro is node's built-in TypeScript type stripper (`node x.ts`): an swc-based Rust crate
@@ -46,7 +46,7 @@ let rustc = "1.100.1" in
       {
         # the rust package's own source
         url = "gs://minimal-staging-archives/rustc-%{rustc}-src.tar.xz",
-        sha256 = "0478d9d8c0e462dfc51bc277c77dab80de8f93d83a39ad8f258bf92e6678a5ad",
+        sha256 = "cbf1722005834f9a35d2154c8030a20a948da03c5299d6aa33dbca82ea43a04a",
         extract = false,
       } | Source,
       base,

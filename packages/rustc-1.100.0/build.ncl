@@ -12,33 +12,31 @@ let llvm-runtime = import "../llvm-runtime/build.ncl" in
 let openssl-3-5 = import "../openssl-3.5/build.ncl" in
 let sqlite = import "../sqlite/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
-# rustc-1.99.1: the stage0 for `rust`, from gen-16 of gominimal/bootstrap: the top of the Rust ladder,
+# rustc-1.100.0: the stage0 for `rust`, from gen-18 of gominimal/bootstrap: the top of the Rust ladder,
 # mrustc 0.12.0 (C++, built by the hex0-rooted gcc) -> mrustc-rustc-1.90.0 -> rustc-1.91.1 -> 1.92.0
-# -> 1.93.1 -> 1.94.1 -> 1.95.0 -> 1.96.0 -> 1.97.1 -> 1.98.1 -> 1.99.1, every rung built on the
-# hex0-rooted toolchain; this one is the first built against LLVM 23 (bootstrap's llvm-23) instead of
-# LLVM 21. Installs the whole toolchain at /usr/lib/rustc-1.99.1 (bin/ + lib/); nothing lands on
-# /usr/bin.
+# -> 1.93.1 -> 1.94.1 -> 1.95.0 -> 1.96.0 -> 1.97.1 -> 1.98.1 -> 1.99.1 -> 1.100.0, every rung built on
+# the hex0-rooted toolchain. Built against LLVM 23 (bootstrap's llvm-23). Installs the whole
+# toolchain at /usr/lib/rustc-1.100.0 (bin/ + lib/); nothing lands on /usr/bin.
 #
-# Objects from gen-16's manifest (gominimal/bootstrap#13): built and compared on two machines per
-# arch, byte-identical. Names follow tools/gen-publish.py (<pkg>-<version>-<arch>.tar.zst; the
-# manifest records a version on both arches this time, unlike rustc-1.98.1-aarch64).
-let version = "1.99.1" in
-let amd64_sha256 = "02a0a9c89110b92e0f7c430421f3e7e5cd93f960844e5a5b755adb4e941e2620" in
-let arm64_sha256 = "07b2fdce127dc849437ad0158219d87847718a3f583ec6c5b9e2722642a56f63" in
+# Objects from gen-18's manifest (gominimal/bootstrap#21): built and compared on two machines per
+# arch, byte-identical. Names are <pkg>-<version>-<arch>.tar.zst.
+let version = "1.100.0" in
+let amd64_sha256 = "762310683c59bf3cfc949131382057c74fdb1e96aeec8cc2ca0ea70ddb12e150" in
+let arm64_sha256 = "ff1f441379c3d26a1563a8a85f2c049295527623d6b0396bb743489b310f9e77" in
 {
-  name = "rustc-1.99.1",
+  name = "rustc-1.100.0",
   prebuilt = true,
   build_deps = [
     match {
       { arch = 'Amd64, .. } =>
         {
-          url = "gs://minimal-bootstrap/gen-16/sha256/%{amd64_sha256}/rustc-1.99.1-1.99.1-x86_64.tar.zst",
+          url = "gs://minimal-bootstrap/gen-18/sha256/%{amd64_sha256}/rustc-1.100.0-1.100.0-x86_64.tar.zst",
           sha256 = amd64_sha256,
           extract = true,
         } | Source,
       { arch = 'Arm64, .. } =>
         {
-          url = "gs://minimal-bootstrap/gen-16/sha256/%{arm64_sha256}/rustc-1.99.1-1.99.1-aarch64.tar.zst",
+          url = "gs://minimal-bootstrap/gen-18/sha256/%{arm64_sha256}/rustc-1.100.0-1.100.0-aarch64.tar.zst",
           sha256 = arm64_sha256,
           extract = true,
         } | Source,
@@ -47,7 +45,7 @@ let arm64_sha256 = "07b2fdce127dc849437ad0158219d87847718a3f583ec6c5b9e2722642a5
   # librustc_driver loads libLLVM.so.23.1 at run time (built `host-llvm: external, link-shared`,
   # no RUNPATH), from the default `llvm`'s /usr/lib on the standard search path; cargo links libssh2, libssl.so.3 (openssl-3.5, the
   # ladder's openssl line), libz and libsqlite3; the binaries run on the standard loader.
-  # TODO(gen-16): confirm this list against the published rung's DT_NEEDED.
+  # The list covers the DT_NEEDED of every ELF in both objects.
   runtime_deps = [
     libffi,
     libssh2,
@@ -64,11 +62,11 @@ let arm64_sha256 = "07b2fdce127dc849437ad0158219d87847718a3f583ec6c5b9e2722642a5
       {
         class = 'Standalone,
         test_deps = [base],
-        cmds = [["/usr/lib/rustc-1.99.1/bin/rustc", "-vV"]],
+        cmds = [["/usr/lib/rustc-1.100.0/bin/rustc", "-vV"]],
       } | Test,
   },
   outputs = {
-    toolchain = { glob = "usr/lib/rustc-1.99.1/**", allow_executable = true } | OutputData,
+    toolchain = { glob = "usr/lib/rustc-1.100.0/**", allow_executable = true } | OutputData,
   },
   attrs =
     {

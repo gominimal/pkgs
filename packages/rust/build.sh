@@ -20,24 +20,24 @@ export CFLAGS="$MARCH -O2 -pipe -gno-record-gcc-switches -ffile-prefix-map=$(pwd
 export LDFLAGS="-Wl,--build-id=none"
 export CXXFLAGS="${CFLAGS}"
 
-# stage0 = rustc-1.99.1 (the gen-16 prebuilt) on both arches (1.100.0's src/stage0 pins 1.99.0; x.py accepts
-# any 1.99.x), hydrated read-only at /usr/lib/rustc-1.99.1.  The stage0 is injected into bootstrap.toml
+# stage0 = rustc-1.100.0 (the gen-18 prebuilt) on both arches (1.101.0's src/stage0 pins 1.100.0; x.py accepts
+# any 1.100.x), hydrated read-only at /usr/lib/rustc-1.100.0.  The stage0 is injected into bootstrap.toml
 # [build] rustc/cargo below; x.py never downloads one, and a missing stage0 fails the build.
-STAGE0_PREFIX=/usr/lib/rustc-1.99.1
+STAGE0_PREFIX=/usr/lib/rustc-1.100.0
 # The stage0's librustc_driver needs libLLVM.so.23.1 and carries only an $ORIGIN/../lib RUNPATH.
 # The default llvm is 23.1.x, so its /usr/lib/libLLVM.so.23.1 (the one llvm-config and the
 # compilers x.py builds use) satisfies the stage0 on the standard search path. When the default
-# llvm moves past 23, the stage0 needs LLVM 23 from elsewhere (see rustc-1.99.1/build.ncl) or a
+# llvm moves past 23, the stage0 needs LLVM 23 from elsewhere (see rustc-1.100.0/build.ncl) or a
 # newer rung; the --version check below fails loudly until then (the loader error lands in S0V).
 SEED_RUSTC="${STAGE0_PREFIX}/bin/rustc"
 SEED_CARGO="${STAGE0_PREFIX}/bin/cargo"
-[ -x "$SEED_RUSTC" ] || { echo "rust: FATAL stage0 rustc missing at $SEED_RUSTC — the rustc-1.99.1 package is required" >&2; exit 1; }
+[ -x "$SEED_RUSTC" ] || { echo "rust: FATAL stage0 rustc missing at $SEED_RUSTC — the rustc-1.100.0 package is required" >&2; exit 1; }
 [ -x "$SEED_CARGO" ] || { echo "rust: FATAL stage0 cargo missing at $SEED_CARGO" >&2; exit 1; }
-# x.py's check_stage0_version accepts the same or the previous MINOR (patch is not compared), so the
-# 1.99.1 rung passes for 1.100.0's 1.99.0 pin.
+# x.py's check_stage0_version accepts the same or the previous MINOR (patch is not compared), so any
+# 1.100.x rung passes for 1.101.0's 1.100.0 pin.
 S0V="$("$SEED_RUSTC" --version 2>&1 || true)"
-echo "$S0V" | grep -qF "1.99.1" || { echo "rust: FATAL stage0 rustc --version = '$S0V', expected 1.99.1" >&2; exit 1; }
-echo "rust stage0: rustc-1.99.1 -> $S0V"
+echo "$S0V" | grep -qF "1.100.0" || { echo "rust: FATAL stage0 rustc --version = '$S0V', expected 1.100.0" >&2; exit 1; }
+echo "rust stage0: rustc-1.100.0 -> $S0V"
 
 # Drop the stage0's bundled rust-src: x.py compiles that stale copy of rustc_macros instead of the
 # in-tree source (E0433 on the renamed proc_macro::tracked_env API).  The hydrated stage0 is
