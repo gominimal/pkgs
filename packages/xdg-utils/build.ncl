@@ -42,6 +42,8 @@ let version = "1.2.1" in
     { file = "CVE-2020-27748.patch" } | Local,
     { file = "CVE-2020-27748-to-cc-bcc.patch" } | Local,
     { file = "CVE-2020-27748-subject-body.patch" } | Local,
+    # Ours: recipient lists, UTF-8 addresses and --attach keep working.
+    { file = "CVE-2020-27748-keep-recipients.patch" } | Local,
     base,
     make,
     patch,

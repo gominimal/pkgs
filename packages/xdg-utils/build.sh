@@ -5,6 +5,7 @@ set -ex
 patch -Np1 -F0 -i CVE-2020-27748.patch
 patch -Np1 -F0 -i CVE-2020-27748-to-cc-bcc.patch
 patch -Np1 -F0 -i CVE-2020-27748-subject-body.patch
+patch -Np1 -F0 -i CVE-2020-27748-keep-recipients.patch
 
 ./configure --prefix=/usr
 
@@ -59,8 +60,11 @@ for uri in \
     "mailto:a@example.org?body=x,attachment='/etc/passwd'" \
     "mailto:a@example.org?body='x',attachment='/etc/passwd'"; do
   compose=$(sh ./compose-test "$uri" "")
+  # Quoted values are blanked: what is left is the field names.
+  case "$(printf '%s\n' "$compose" | sed "s/='[^']*'/=/g")" in
+    *attachment=*) echo "CVE-2020-27748: $uri gave $compose" >&2; exit 1 ;;
+  esac
   case "$compose" in
-    *,attachment=*) echo "CVE-2020-27748: $uri gave $compose" >&2; exit 1 ;;
     "to='a@example.org"*) ;;
     *) echo "xdg-email: unexpected compose argument for $uri: $compose" >&2; exit 1 ;;
   esac
@@ -78,6 +82,26 @@ case "$compose" in
   *WARNING*) echo "xdg-email: warning text in the compose argument: $compose" >&2; exit 1 ;;
   "to='user+tag@example.org,'"*) ;;
   *) echo "xdg-email: plus address changed: $compose" >&2; exit 1 ;;
+esac
+
+# Recipient lists stay lists, with a plain or an encoded comma.
+compose=$(sh ./compose-test "mailto:?to=a@example.org,b@example.org&cc=c@example.org%2Cd@example.org&bcc=e@example.org,f@example.org" "")
+[ "$compose" = "to='a@example.org,b@example.org,',cc='c@example.org,d@example.org,',bcc='e@example.org,f@example.org,'" ] || {
+  echo "xdg-email: recipient list changed: $compose" >&2
+  exit 1
+}
+# A percent-encoded UTF-8 address decodes to the same bytes in any locale.
+compose=$(LC_ALL=C.UTF-8 sh ./compose-test "mailto:user@b%C3%BCcher.example" "")
+[ "$compose" = "$(printf "to='user@b\\303\\274cher.example,'")" ] || {
+  echo "xdg-email: UTF-8 address changed: $compose" >&2
+  exit 1
+}
+# --attach is an error, not dropped, when the mail client gets only the link.
+rc=0
+err=$(PATH="$PWD/scripts:$PATH" DE=generic sh scripts/xdg-email --attach "$PWD/build.sh" a@example.org 2>&1) || rc=$?
+case "$rc:$err" in
+  3:*"Unable to use --attach"*) ;;
+  *) echo "xdg-email: --attach without Thunderbird gave $rc: $err" >&2; exit 1 ;;
 esac
 
 install -d "$OUTPUT_DIR/usr/bin"
