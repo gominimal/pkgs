@@ -19,6 +19,9 @@
 #   Go's equivalent SPKI block: https://github.com/golang/go/issues/82345
 #
 # Format: <cert|spki> <64 lowercase hex>  <free-text note>. '#' starts a comment.
+# One note prefix has a meaning: the JDK builds (packages/jdk/build-from-source.sh and
+# cve-2026-111943.sh) block exactly the `cert` lines whose note starts with "EM " and expect
+# 48 of them. Keep that prefix on those lines and off any other cert line.
 # To add an incident, append a block with its own citation header; never delete one.
 
 # --- Roots that anchor the compromised chains (both were in the old bundle) ---
@@ -73,6 +76,35 @@ cert a4b72dbd37256324b557b9176f8cba4310ddffbcc4609977e2463f3504a716c8  EM DV TLS
 cert 169a0523c5e071aa4e298286dbd4ee0e40c8c06abb6b0c077d132f001fa19240  EM EV TLS CA - G3C <- emSign Root TLS CA - G3 (malleated signature)
 cert ab7292f82267333031f512379fdbada949dfa49d3c046cc8fa7f34117c342986  EM OV CS CA - G3C <- emSign Root CS CA - G3 (malleated signature)
 cert a104b1314df8e02f7de27ddc287d0961d6e6824ad4dafc3d11064f24c1b653d5  EM OV TLS CA - G3C <- emSign Root TLS CA - G3 (malleated signature)
+
+# --- The other 24 encodings of those 16 certificates and 8 twins: the signatureAlgorithm with
+# --- its NULL parameters toggled, which a lenient parser accepts. Same set OpenJDK's
+# --- BlockedCertsConverter would list. The JDK builds (packages/jdk) block all 48 "EM" cert
+# --- lines and fail on any other count. ---
+cert 10e7e5bfdb55cfb78d0c21366654046182087a1960c079682513795665aa0c6b  EM intermediate CA (CVE-2026-111943; signatureAlgorithm NULL parameters toggled)
+cert 21182e577e5106b669322abe6086fff6b101e8c83fd2d01dc32d854961aac832  EM intermediate CA (CVE-2026-111943; signatureAlgorithm NULL parameters toggled)
+cert 3b88e4b77fc53c45ca216700e39fc0ea7621a0a40fcb268215082e35d2bd5829  EM intermediate CA (CVE-2026-111943; signatureAlgorithm NULL parameters toggled)
+cert 3c5456d4219ba2372273867fac9a07104600391e96c7fdcde3b4420c0f1f69bf  EM intermediate CA (CVE-2026-111943; signatureAlgorithm NULL parameters toggled)
+cert 4ded6f955374e40b8558a611a9719b2ab69aa6852ac50966edc4b07de4d4277c  EM intermediate CA (CVE-2026-111943; signatureAlgorithm NULL parameters toggled)
+cert 50e71b08b9ac407b93d50ee90100cb6b6b41c956dc7aa86c5baa38ae713cfd6a  EM intermediate CA (CVE-2026-111943; signatureAlgorithm NULL parameters toggled)
+cert 558ec6ca13da9b800fedc9acc3c18ca98bb19768f1309b60b5bb89793b3481cb  EM intermediate CA (CVE-2026-111943; signatureAlgorithm NULL parameters toggled)
+cert 59cc5fd35a737b84682eda26ad23f5ade8aa847d5beb3b38ab6cd62347925a66  EM intermediate CA (CVE-2026-111943; signatureAlgorithm NULL parameters toggled)
+cert 75d8853be99c87678e6c7bf9f684b31454d81deb1c7f37b9fbc026a268337536  EM intermediate CA (CVE-2026-111943; signatureAlgorithm NULL parameters toggled)
+cert 7ba62fec54e9d040556fca70a6a88f03761c178fa1f7cb8390a73076849f55a2  EM intermediate CA (CVE-2026-111943; signatureAlgorithm NULL parameters toggled)
+cert 8f580c6e34cee7ee57b93ba9c0ac5faedd7bf3085f5ee9c6c0175a2555b111d0  EM intermediate CA (CVE-2026-111943; signatureAlgorithm NULL parameters toggled)
+cert 8fed925362f62fff90dd835be6adc32b02dec8df5e82d83e512f1c977d066e82  EM intermediate CA (CVE-2026-111943; signatureAlgorithm NULL parameters toggled)
+cert 912a48745bff2f14d1798b27858613de1c0eb03c2bde630afd0ddd5251e1ebe1  EM intermediate CA (CVE-2026-111943; signatureAlgorithm NULL parameters toggled)
+cert 9e7617035cff537c837e078a7cdc7fd9eb77bce7ddf3dc6dbd5c50aafc1f1fa7  EM intermediate CA (CVE-2026-111943; signatureAlgorithm NULL parameters toggled)
+cert a0ed2032c5249ee1a653f1f88005d9e779e385df533b5c521137cee5176cd7fc  EM intermediate CA (CVE-2026-111943; signatureAlgorithm NULL parameters toggled)
+cert a4328e058c867af9ca8d468c388b72c250ce84bdb6baf7f8c47c9a0b1cb35eec  EM intermediate CA (CVE-2026-111943; signatureAlgorithm NULL parameters toggled)
+cert a61fe79b019062dd3c6420bc20eaf64702cc1063c546a084dd0a0bcb915a14a9  EM intermediate CA (CVE-2026-111943; signatureAlgorithm NULL parameters toggled)
+cert b7121039caf13e03e52507f42db56fa802ff119da7591aba8a2e842133db7c9c  EM intermediate CA (CVE-2026-111943; signatureAlgorithm NULL parameters toggled)
+cert b75104427b6a5be55033af50dc0fe3102181be130e761d487a4e8178c93317dd  EM intermediate CA (CVE-2026-111943; signatureAlgorithm NULL parameters toggled)
+cert c5f1531c6331659c75a6411a088a65dad7518fd91f57b64537a651b6dcd76ae0  EM intermediate CA (CVE-2026-111943; signatureAlgorithm NULL parameters toggled)
+cert c65cbc98295549ba940494a6214b9706e7115e64f3fe269412c5b48aeacb2222  EM intermediate CA (CVE-2026-111943; signatureAlgorithm NULL parameters toggled)
+cert c93f7b1eef27cfd0f227dfe3f057d63833533890b7230b1821a424bd40848e33  EM intermediate CA (CVE-2026-111943; signatureAlgorithm NULL parameters toggled)
+cert cd740652e552d93ee64d7c9d1cc25228e466895889cee25a11c962ab09906978  EM intermediate CA (CVE-2026-111943; signatureAlgorithm NULL parameters toggled)
+cert d8a50fa0068e9558e6c3bee18cdb03b7eecbc3c56c1b2336b98aee11644994b8  EM intermediate CA (CVE-2026-111943; signatureAlgorithm NULL parameters toggled)
 
 # ======================================================================================
 # Roots removed from Mozilla's store for cause, which the pre-2026-10-20 package still

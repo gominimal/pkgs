@@ -68,7 +68,7 @@ ln -s certs/ca-certificates.crt "$OUTPUT_DIR/etc/ssl/cert.pem"
 # combined bundle), by certificate SHA-256 and by SubjectPublicKeyInfo SHA-256.
 grep -E '^(cert|spki) [0-9a-f]{64}( |$)' "$DISTRUST" | awk '{print $1 " " $2}' > "$WORK/deny"
 deny_count=$(($(wc -l < "$WORK/deny")))
-if [ "$deny_count" -lt 53 ]; then
+if [ "$deny_count" -lt 77 ]; then
   echo "FAIL: distrust.txt parsed to only $deny_count entries; refusing to trust a truncated list" >&2
   exit 1
 fi
