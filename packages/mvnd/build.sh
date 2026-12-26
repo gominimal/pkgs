@@ -18,9 +18,8 @@ INSTALL="$OUTPUT_DIR/usr/share/mvnd"
 mkdir -p "$OUTPUT_DIR/usr/bin" "$INSTALL"
 cp -r "${DIST}"/. "$INSTALL/"
 
-# Windows-only payload: .cmd launchers and jansi's Windows DLLs.
+# Windows-only payload: .cmd launchers.
 find "$INSTALL" -name '*.cmd' -delete
-find "$INSTALL/mvn/lib/jansi-native" -mindepth 1 -maxdepth 1 -type d -name Windows -exec rm -rf {} +
 
 # Wrapper. bin/mvnd is the GraalVM native client; it spawns the daemon, a
 # JVM, from $JAVA_HOME. Default JAVA_HOME to the packaged jdk and pin
