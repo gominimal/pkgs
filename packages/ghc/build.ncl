@@ -116,5 +116,16 @@ let version = "9.10.3" in
         test_deps = [],
         cmds = [["ghc", "--version"]],
       } | Test,
+    # Both ways downstream packages link: static and dynamic Haskell libraries.
+    compiles_static_and_dynamic =
+      {
+        class = 'Standalone,
+        test_deps = [],
+        cmds = [
+          ["/bin/bash", "-c", "printf 'import qualified Data.Map as M\nmain :: IO ()\nmain = print (M.toList (M.fromList [(1 :: Int, True)]))\n' > Main.hs"],
+          ["/bin/bash", "-c", "ghc -v0 -outputdir s -o hello-static Main.hs && [ \"$(./hello-static)\" = '[(1,True)]' ]"],
+          ["/bin/bash", "-c", "ghc -v0 -dynamic -outputdir d -o hello-dynamic Main.hs && [ \"$(./hello-dynamic)\" = '[(1,True)]' ]"],
+        ],
+      } | Test,
   },
 } | BuildSpec

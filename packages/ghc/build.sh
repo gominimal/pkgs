@@ -115,10 +115,12 @@ fi
 # with different flags silently redoes the entire build from scratch. It also
 # defaults to -j1, so the jobs flag has to be on both as well.
 #
-# We build the `default` flavour (-O2; vanilla + profiling + dynamic ways) because
+# We build the `default` flavour (-O2; vanilla + dynamic ways) because
 # downstream Haskell packages need the dynamic-way libraries. Passed explicitly
 # rather than left implicit -- an implicit flavour is what broke this before.
-HADRIAN_FLAGS=(-j"$(nproc)" --flavour=default --docs=none)
+# `no_profiled_libs` leaves out the profiling way: a third copy of every library
+# that only `ghc -prof` links, and 44% of this package's download.
+HADRIAN_FLAGS=(-j"$(nproc)" --flavour=default+no_profiled_libs --docs=none)
 
 # Parallel hadrian intermittently dies on a stamp file it is itself writing:
 #   _build/stage1/libraries/os-string/build/stamp-os-string-2.0.7-inplace_dyn:
@@ -162,6 +164,9 @@ run_hadrian build
 # And install! The install target re-checks the whole build graph under the same
 # -j before copying, so it can hit the same race; it goes through the same retry.
 DESTDIR=$OUTPUT_DIR run_hadrian install install --prefix=/usr
+
+prof="$(find "$OUTPUT_DIR" \( -name '*_p.a' -o -name '*.p_hi' \) | head -3)"
+[ -z "$prof" ] || { echo "ERROR: no_profiled_libs still installed profiling libraries: $prof" >&2; exit 1; }
 
 if [ "$(uname -m)" = aarch64 ]; then
   S="$(find "$OUTPUT_DIR" -type f -name settings -path '*/lib/*' | head -1)"
