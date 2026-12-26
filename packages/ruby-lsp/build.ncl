@@ -18,9 +18,9 @@ let pinned_version = version in
   # rubygems.org at build time, so two builds of the same spec could
   # pick different inputs. prism is vendored because ruby-lsp needs a 1.x
   # release and Ruby 4.1 ships 2.x; drop it once a ruby-lsp release accepts
-  # prism 2 (Shopify/ruby-lsp#4307). rbs's tsort dep is satisfied by Ruby's
-  # own copy and its jar-dependencies dep is JRuby-only, so neither needs
-  # vendoring. `make` is needed because prism and rbs compile native
+  # prism 2 (Shopify/ruby-lsp#4307). logger and tsort are bundled gems in
+  # Ruby 4.1, which build.sh's GEM_PATH hides, so they are vendored too.
+  # rbs's jar-dependencies dep is JRuby-only and isn't needed. `make` is needed because prism and rbs compile native
   # extensions via mkmf, and neither base nor toolchain carries make.
   build_deps = [
     { file = "build.sh" } | Local,
@@ -45,6 +45,10 @@ let pinned_version = version in
     {
       url = "https://rubygems.org/downloads/rbs-4.1.3.gem",
       sha256 = "0c4474a9751cdc14364bfad0b3e53678323bbdc2c31683b0445932867dbab8c4",
+    } | Source,
+    {
+      url = "https://rubygems.org/downloads/tsort-0.2.0.gem",
+      sha256 = "9650a793f6859a43b6641671278f79cfead60ac714148aabe4e3f0060480089f",
     } | Source,
     base,
     make,
