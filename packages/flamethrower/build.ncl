@@ -72,9 +72,13 @@ in
 
 # Load the responder with every name in names.txt once (-n 1) at 100 QPS over the given
 # protocol, from 2 senders of 10 queries each, then require that every query was answered:
-# flame's own totals (sent, received, NOERROR, no timeouts) and the responder's count for
-# that protocol must all be 40, and flame must have opened TCP connections exactly when
-# the protocol is tcp. (With `-q 1`, TCP runs here took about a second per batch and hit
+# flame's own totals (sent, received, NOERROR) and the responder's count for that protocol
+# must be equal, with no timeouts or network errors, and flame must have opened TCP
+# connections exactly when the protocol is tcp.
+# The total is at least the 40 names, not exactly 40: flame looks for the end of the list
+# only every 500 ms (main.cpp), and its TCP senders wrap around until then, about 50 extra
+# queries at 100 QPS. 200 is well above that and well below the 3000 a run to the -l limit
+# would send, so it still catches -n being ignored. (With `-q 1`, TCP runs here took about a second per batch and hit
 # the -l limit before the list was done, hence 10 queries per batch.)
 let flame_run = fun proto =>
   m%"
@@ -88,8 +92,10 @@ let flame_run = fun proto =>
     m = json.load(open("last.json"))
     served = int(open("served." + proto).read())
     print("flame:", {k: m.get(k) for k in ("total_s_count", "total_r_count", "total_timeouts", "total_net_errors", "total_tcp_connections", "total_responses")}, "served:", served)
-    ok = (m["total_s_count"] == 40 and m["total_r_count"] == 40 and m["total_timeouts"] == 0
-          and m["total_responses"] == {"NOERROR": 40} and served == 40
+    sent = m["total_s_count"]
+    ok = (40 <= sent <= 200 and m["total_r_count"] == sent and served == sent
+          and m["total_responses"] == {"NOERROR": sent}
+          and m["total_timeouts"] == 0 and m["total_net_errors"] == 0
           and (m["total_tcp_connections"] > 0) == (proto == "tcp"))
     sys.exit(0 if ok else 1)
     PYEOF

@@ -22,8 +22,8 @@ let version = "2026.01" in
     # gef is a gdb EXTENSION — it is not a program, it is 433 KB of Python that
     # gdb loads. Both of these are hard requirements, not conveniences:
     # gef.py asserts GDB_MIN_VERSION (10,0) and PYTHON_MIN_VERSION (3,10) at
-    # import time and refuses to load otherwise. Ours are gdb 17.2 and Python
-    # 3.14, comfortably past both.
+    # import time and refuses to load otherwise. Ours are comfortably past
+    # both.
     #
     # The gdb package is built --with-python specifically so this works; a gdb
     # without it reports "Python scripting is not supported in this copy of
