@@ -239,6 +239,12 @@ amd64) and only glibc as a runtime dep; `libgfortran` is in `gcc-runtime-fortran
 rejects `subsetOf gcc` and a whole `gcc` in `runtime_deps` (only `toolchain` may ship the compiler).
 Building with gcc (`build_deps`, `toolchain`) is unaffected.
 
+llvm works the same way: its shared libraries and clang's builtin headers are in `llvm-runtime` (`libllvm`,
+`libclang`, `libclang_cpp`, `clang_headers`), and `clangd` is its own package.
+`.github/scripts/llvm_runtime_guard.py` rejects `llvm` in `runtime_deps`, except for listed packages that
+run its programs. `rust` no longer brings clang with it: a Rust package whose build runs clang, or loads
+libclang (bindgen, clang-sys), names `llvm` in its own `build_deps`.
+
 A binary that calls `pthread_cancel`, `pthread_exit`, `thrd_exit` or `backtrace` needs `libgcc_s.so.1`
 at runtime even though it does not NEED it: glibc dlopens it to unwind, and aborts without it. The
 missing-runtime_deps check cannot see a dlopen, so give such a package `subsetOf gcc-runtime ["libgcc"]`.

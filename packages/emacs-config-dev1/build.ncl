@@ -1,11 +1,11 @@
-let { subsetOf, Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
+let { Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let base = import "../base/build.ncl" in
 let bash-language-server = import "../bash-language-server/build.ncl" in
+let clangd = import "../clangd/build.ncl" in
 let emacs = import "../emacs/build.ncl" in
 let git = import "../git/build.ncl" in
 let gopls = import "../gopls/build.ncl" in
-let llvm = import "../llvm/build.ncl" in
 let nickel-lsp = import "../nickel-lsp/build.ncl" in
 let pyright = import "../pyright/build.ncl" in
 let rust = import "../rust/build.ncl" in
@@ -169,7 +169,7 @@ let typescript-language-server = import "../typescript-language-server/build.ncl
 
   runtime_deps = [
     bash-language-server,
-    subsetOf llvm ["clangd"],
+    clangd,
     emacs,
     git,
     gopls,
