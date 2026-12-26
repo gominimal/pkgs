@@ -1,29 +1,44 @@
 #!/bin/sh
-set -ex
+set -eux
 
 # The @capysc/cli source tarball is declared as a Source in build.ncl
 # (extract = true, strip_prefix), so its contents are already unpacked into the
 # working directory. Build it from source rather than installing the prebuilt
 # npm artifact.
+srcdir="$PWD"
 
-npm install                  # no committed lockfile upstream -> install, not ci
-npm run build                # tsc -> dist/
-npm pkg delete bin.capy-dev  # match the published artifact (upstream prepublishOnly)
+# Upstream's package.json has an override its bun.lock does not record, and
+# --frozen-lockfile refuses the mismatch. It is for @yao-pkg/pkg, which packs
+# upstream's standalone binary and is not used here, so drop it; any other
+# unrecorded override fails the build.
+node -e '
+  const fs = require("fs");
+  const p = JSON.parse(fs.readFileSync("package.json", "utf8"));
+  if (p.overrides && !/^  "overrides"/m.test(fs.readFileSync("bun.lock", "utf8"))) {
+    const other = Object.keys(p.overrides).filter((k) => !k.startsWith("@yao-pkg/"));
+    if (other.length) throw new Error("bun.lock does not record the overrides for " + other);
+    delete p.overrides;
+    fs.writeFileSync("package.json", JSON.stringify(p, null, 2) + "\n");
+  }
+'
 
-# Pack the built package, then install the tarball into the output prefix.
-# Packing first copies real files in; a bare `npm install -g .` would instead
-# symlink back to the source dir, which escapes $OUTPUT_DIR.
-npm pack
-# Install into a package-PRIVATE prefix, NOT the shared usr/lib/node_modules
-# the node runtime owns (#370, #751): anything a package drops there is merged
-# first-writer-wins with every other closure member's tree.
-npm install -g --prefix="$OUTPUT_DIR/usr/libexec/capy" ./*.tgz
+# Dependencies come from upstream's bun.lock, integrity hashes included.
+bun install --linker=hoisted --frozen-lockfile --ignore-scripts
+npm run build # tsc -> dist/
 
-# Expose the declared bins as relative PATH symlinks into the private prefix.
-# `test -e` follows the chain, so a renamed upstream bin fails the build here
-# rather than shipping a dangling link.
+# Ship exactly the files the published package has, in a package-PRIVATE prefix,
+# NOT the shared usr/lib/node_modules the node runtime owns (#370, #751).
+npm pack --ignore-scripts
+lib="$OUTPUT_DIR/usr/libexec/capy/lib/node_modules/@capysc/cli"
+mkdir -p "$lib"
+tar -xzof "capysc-cli-$MINIMAL_ARG_VERSION.tgz" -C "$lib" --strip-components=1
+
+# Runtime tree: production dependencies only, from the same lockfile.
+cp "$srcdir/bun.lock" "$lib/"
+(cd "$lib" && bun install --production --linker=hoisted --frozen-lockfile --ignore-scripts)
+rm "$lib/bun.lock"
+
+chmod 0755 "$lib/bin/capy"
 mkdir -p "$OUTPUT_DIR/usr/bin"
-for _tool in capy; do
-  ln -s "../libexec/capy/bin/$_tool" "$OUTPUT_DIR/usr/bin/$_tool"
-  test -e "$OUTPUT_DIR/usr/bin/$_tool" || { echo "capy: npm did not install bin $_tool" >&2; exit 1; }
-done
+ln -s ../libexec/capy/lib/node_modules/@capysc/cli/bin/capy "$OUTPUT_DIR/usr/bin/capy"
+test -e "$OUTPUT_DIR/usr/bin/capy"

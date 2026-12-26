@@ -5,6 +5,7 @@ let grep = import "../grep/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
+let bun = import "../bun/build.ncl" in
 let git = import "../git/build.ncl" in
 let node-lts = import "../node-lts/build.ncl" in
 
@@ -22,7 +23,9 @@ let version = "0.9.22" in
       extract = true,
       strip_prefix = "capy-cli-%{version}",
     } | Source,
-    node-lts, # node + npm to build (tsc) and stage the CLI
+    base,
+    bun, # installs from upstream's bun.lock
+    node-lts, # node + npm to build (tsc) and pack the CLI
   ],
   runtime_deps = [
     base,
@@ -38,18 +41,12 @@ let version = "0.9.22" in
     include version,
   },
 
-  # build.sh compiles the pinned source tarball above (tsc), then `npm install`
-  # pulls the CLI's runtime deps from the registry — dns+internet cover that
-  # dependency fetch. Follow-up: vendor the transitive npm deps as hash-pinned
-  # Sources for a fully hermetic / SLSA build.
+  # The dependency fetch. bun.lock, inside the pinned source tarball, fixes each
+  # package's version and sha512.
   needs = { dns = {}, internet = {} },
 
   outputs = {
     capy = { glob = "usr/bin/capy" } | OutputBin,
-    # allow_executable: @capysc/cli (>= this release) depends on
-    # @napi-rs/keyring, which ships native `.node` ELF libraries inside its
-    # private libexec tree — real loadable code, so an inert-data claim fails
-    # the output-types checker on both arches.
     libexec = { glob = "usr/libexec/capy/**", allow_executable = true } | OutputData,
   },
   attrs =

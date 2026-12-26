@@ -1,18 +1,22 @@
 #!/bin/sh
-set -ex
+# pi: npm ci from the committed package.json + package-lock.json
+# (gominimal/pkgs#755), the `pkgmgr import npm` flavor.
+set -eux
 
-# Install the sha256-pinned registry tarball fetched as a Source (not the live
-# name@version tag), so the exact audited artifact is what ships. The tarball's
-# bundled npm-shrinkwrap.json locks the transitive dependency tree, keeping the
-# build reproducible. Install into a package-PRIVATE prefix (NOT the shared
-# usr/lib/node_modules, which the node runtime owns) so the tool can't collide
-# with it. The inner `#!/usr/bin/env node` shebang is served by
-# coreutils(env)+node.
-npm install -g --prefix="$OUTPUT_DIR/usr/libexec/pi" \
-  "pi-coding-agent-$MINIMAL_ARG_VERSION.tgz"
+# `npm ci` installs exactly the locked tree, checked by sha512. It goes into a
+# package-PRIVATE prefix (NOT the shared usr/lib/node_modules, which the node
+# runtime owns) so the tool can't collide with it. The inner
+# `#!/usr/bin/env node` shebang is served by coreutils(env)+node.
+# Guard: the committed lock must pin the build.ncl version.
+grep -qF "\"$MINIMAL_ARG_VERSION\"" package.json ||
+  { echo "package.json does not pin $MINIMAL_ARG_VERSION — regenerate the lockfile" >&2; exit 1; }
+prefix="$OUTPUT_DIR/usr/libexec/pi"
+mkdir -p "$prefix"
+cp package.json package-lock.json "$prefix/"
+(cd "$prefix" && npm ci --omit=dev)
 
 mkdir -p "$OUTPUT_DIR/usr/bin"
-test -x "$OUTPUT_DIR/usr/libexec/pi/bin/pi"
+test -x "$prefix/node_modules/.bin/pi"
 
 # Pi has no system-wide config path, so the wrapper passes the Minimal
 # extension and skill when the integration package installs them. Set
@@ -30,6 +34,6 @@ if [ -z "${MINIMAL_PI_NO_PLUGIN:-}" ] && [ -d "$min_dir" ]; then
     *) set -- -e "$min_dir/extension.ts" --skill "$min_dir/skills/minimal-sandbox" "$@" ;;
   esac
 fi
-exec /usr/libexec/pi/bin/pi "$@"
+exec /usr/libexec/pi/node_modules/.bin/pi "$@"
 EOF
 chmod +x "$OUTPUT_DIR/usr/bin/pi"
