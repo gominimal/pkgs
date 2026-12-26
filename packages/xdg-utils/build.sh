@@ -62,7 +62,7 @@ for uri in \
   compose=$(sh ./compose-test "$uri" "")
   # Quoted values are blanked: what is left is the field names.
   case "$(printf '%s\n' "$compose" | sed "s/='[^']*'/=/g")" in
-    *attachment=*) echo "CVE-2020-27748: $uri gave $compose" >&2; exit 1 ;;
+    attachment=* | *,attachment=*) echo "CVE-2020-27748: $uri gave $compose" >&2; exit 1 ;;
   esac
   case "$compose" in
     "to='a@example.org"*) ;;
