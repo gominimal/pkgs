@@ -6,14 +6,14 @@ let toolchain = import "../toolchain/build.ncl" in
 
 let glibc = import "../glibc/build.ncl" in
 
-let version = "0.76.0" in
+let version = "0.77.0" in
 {
   name = "fzf",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/junegunn/fzf/v%{version}.tar.gz",
-      sha256 = "9e2d0314b6c580c56a64c23cafa652a61df43ca6682b8dcdc8f03187f452a811",
+      sha256 = "80f2bf5b5f26ce39958de421f7c757a4ec1b42c365de037349b0acc101449f12",
       extract = true,
       strip_prefix = "fzf-%{version}",
     } | Source,
