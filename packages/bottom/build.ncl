@@ -7,14 +7,14 @@ let toolchain = import "../toolchain/build.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "0.16.0" in
+let version = "0.16.1" in
 {
   name = "bottom",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/ClementTsang/bottom/%{version}.tar.gz",
-      sha256 = "1cf138373d1ae7b6f7cf031bd5b00559c88ecfc8c078a496406c7ae88242f54b",
+      sha256 = "01dc61db74b9ad9d202ec8d095c6a8cb8fcdc56bdd3eef79e271d67de9a9c72f",
       extract = true,
       strip_prefix = "bottom-%{version}",
     } | Source,
