@@ -51,7 +51,7 @@ if grep -A1 '^name = "libz-sys"$' Cargo.lock | grep -qE '^version = "1[.]1[.](([
 fi
 # <<< pkgmgr lock-patch
 
-RUSTONIG_DYNAMIC_LIBONIG=1 cargo build --release
+RUSTONIG_DYNAMIC_LIBONIG=1 cargo build --locked --release
 
 install -D -m 0755 target/release/delta $OUTPUT_DIR/usr/bin/delta
 install -D -m 0755 etc/completion/completion.bash "$OUTPUT_DIR/usr/share/bash-completion/completions/delta"

@@ -33,6 +33,6 @@ if grep -A1 '^name = "libz-sys"$' Cargo.lock | grep -qE '^version = "1[.]1[.](([
 fi
 # <<< pkgmgr lock-patch
 
-cargo build --release
+cargo build --locked --release
 
 install -D -m 0755 target/release/lsd "$OUTPUT_DIR/usr/bin/lsd"

@@ -12,7 +12,7 @@ if grep -A1 '^name = "serde_json"$' Cargo.lock | grep -qE '^version = "1[.]0[.](
 fi
 # <<< pkgmgr lock-patch
 
-cargo build --release --bin atuin
+cargo build --locked --release --bin atuin
 
 mkdir -p $OUTPUT_DIR/usr/bin
 install -m 755 target/release/atuin $OUTPUT_DIR/usr/bin/atuin

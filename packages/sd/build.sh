@@ -35,7 +35,7 @@ fi
 # <<< pkgmgr lock-patch
 
 # sd is a cargo workspace; the binary lives in the sd-cli member.
-cargo build --release -p sd-cli
+cargo build --locked --release -p sd-cli
 
 install -D -m 0755 target/release/sd "$OUTPUT_DIR/usr/bin/sd"
 

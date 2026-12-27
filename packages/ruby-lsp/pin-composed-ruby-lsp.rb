@@ -28,7 +28,8 @@ new = old.sub('require: false', %(\\"<= #{version}\\", require: false))
 src = File.read(path)
 count = src.scan(old).length
 unless count == 1
-  abort "pin-composed-ruby-lsp: expected exactly 1 composed ruby-lsp line in #{path}, found #{count}; " \
-        "upstream changed SetupBundler, re-check #799"
+  abort "pin-composed-ruby-lsp: expected exactly 1 composed ruby-lsp line in #{path}, found #{count}.\n" \
+        "Upstream changed it. Find the line there that writes the gem \"ruby-lsp\" entry, and update `old` " \
+        "in pin-composed-ruby-lsp.rb to match."
 end
 File.write(path, src.sub(old) { new })

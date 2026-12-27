@@ -31,7 +31,7 @@ if grep -A1 '^name = "libz-sys"$' Cargo.lock | grep -qE '^version = "1[.]1[.](([
 fi
 # <<< pkgmgr lock-patch
 
-cargo build --release
+cargo build --locked --release
 
 mkdir -p $OUTPUT_DIR/usr/bin
 install -m 755 target/release/eza $OUTPUT_DIR/usr/bin/eza
