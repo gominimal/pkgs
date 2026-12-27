@@ -14,7 +14,7 @@ export CXXFLAGS="${CFLAGS}"
             --sysconfdir=/etc    \
             --localstatedir=/var \
             --disable-docs       \
-            --docdir=/usr/share/doc/fontconfig-2.18.4
+            --docdir=/usr/share/doc/fontconfig-2.19.0
 
 make -j$(nproc)
 make DESTDIR="$OUTPUT_DIR" install
