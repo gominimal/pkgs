@@ -42,7 +42,9 @@ done
 
 tar -xzf "../v${MINIMAL_ARG_OPENTUI_VERSION}.tar.gz" -C ..
 cd "$OPENTUI_DIR/packages/native"
-export ZIG_GLOBAL_CACHE_DIR="$PWD/.zig-global-cache"
+# Outside this directory: zig prints paths below its working directory as
+# relative ones, and scripts/bundle-libcxx.zig accepts only absolute ones.
+export ZIG_GLOBAL_CACHE_DIR="${OPENCODE_DIR%/*}/zig-global-cache"
 export ZIG_LOCAL_CACHE_DIR="$PWD/.zig-local-cache"
 
 # Upstream's script builds FFmpeg from archives it downloads and checks. Give it
