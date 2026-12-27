@@ -5,14 +5,14 @@ let make = import "../make/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "4.0.50" in
+let version = "4.0.51" in
 {
   name = "mtools",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://mirrors.kernel.org/gnu/mtools/mtools-%{version}.tar.gz",
-      sha256 = "7f078accae7551c6b3a316ccd8296357329f7bbbc09583dcd1a2bbaeb081a7a4"
+      sha256 = "368d0b601724513f14feed232c4deba0cf24167fdab58dd5eb3f5938e42fb817"
     } | Source,
     base-bootstrap,
     make,
