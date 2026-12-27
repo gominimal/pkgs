@@ -25,6 +25,7 @@ export RUSTC_BOOTSTRAP=1
 # not floored (exception_exists): heapless 0.8.0 RUSTSEC-2026-0580
 # not floored (exception_exists): heapless 0.8.0 RUSTSEC-2026-0581
 # not floored (exception_exists): heapless 0.8.0 RUSTSEC-2026-0582
+# not floored (unreachable): zbus 6.5.0 RUSTSEC-2026-0724
 # not floored (unreachable): zip 7.4.0 RUSTSEC-2026-0367
 # not floored (unreachable): zip 7.4.0 RUSTSEC-2026-0368
 # not floored (unreachable): zip 7.4.0 RUSTSEC-2026-0369
@@ -35,7 +36,7 @@ export RUSTC_BOOTSTRAP=1
 # not floored (unreachable): zip 7.4.0 RUSTSEC-2026-0548
 # security-floors-lock.patch is a cargo-resolved delta against upstream's Cargo.lock; it is
 # only valid for the exact lock it was generated from.
-echo "ae5c4f8d982004f98bc58b2e85306d34c4ed44b8ee083c1c24f2dd95775ea973  Cargo.lock" | sha256sum -c --status - || {
+echo "662ac4c87b936585c6725e62b40dc18a9c2301eeaaf7f74042518a19f45da1ae  Cargo.lock" | sha256sum -c --status - || {
   echo "ERROR: upstream Cargo.lock changed; run: pkgmgr lock-patch oh-my-pi" >&2
   exit 1
 }
