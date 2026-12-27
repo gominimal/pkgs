@@ -4,6 +4,7 @@ let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let node-lts = import "../node-lts/build.ncl" in
+let openssl = import "../openssl/build.ncl" in
 let patch = import "../patch/build.ncl" in
 
 # Runs on node-lts from upstream's source release, NOT the prebuilt release
@@ -91,6 +92,42 @@ let version = "2.38.2" in
         cmds = [
           ["/bin/bash", "-c", "echo 'HELLO=World' > .env"],
           ["/bin/bash", "-c", "/bin/dotenvx run -- /bin/bash -c 'echo $HELLO' | grep -q '^World$'"],
+        ],
+      } | Test,
+    # GHSA-2m5v-pch6-74hx: a server whose certificate nobody signed gets no
+    # request. With the certificate as an extra CA the same command reaches it.
+    refuses_untrusted_certificate =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap, coreutils, openssl],
+        cmds = [
+          [
+            "/bin/bash",
+            "-euc",
+            m%"
+              cd "$(mktemp -d)"
+              openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 2 \
+                -subj /CN=127.0.0.1 -addext subjectAltName=IP:127.0.0.1 -keyout key.pem -out cert.pem
+              cat > server.js <<'JSEOF'
+              const fs = require('fs');
+              const s = require('https').createServer({ key: fs.readFileSync('key.pem'), cert: fs.readFileSync('cert.pem') }, (q, r) => {
+                fs.writeFileSync('hit', q.url);
+                r.end('{}');
+              });
+              s.on('tlsClientError', () => fs.writeFileSync('refused', ''));
+              s.listen(0, '127.0.0.1', () => fs.writeFileSync('port', String(s.address().port)));
+              JSEOF
+              node server.js &
+              trap 'kill %1' EXIT
+              for i in $(seq 50); do [ -s port ] && break; sleep 0.2; done
+              url="https://127.0.0.1:$(cat port)/"
+              timeout 30 dotenvx curl "$url" || true
+              [ ! -e hit ] || { echo "dotenvx sent a request to an untrusted server"; exit 1; }
+              [ -e refused ] || { echo "dotenvx never connected"; exit 1; }
+              NODE_EXTRA_CA_CERTS=$PWD/cert.pem timeout 30 dotenvx curl "$url" || true
+              [ -e hit ] || { echo "dotenvx did not reach a trusted server"; exit 1; }
+            "%,
+          ],
         ],
       } | Test,
     # CVE-2026-111943: dotenvx must run on the node runtime dep, never again on
