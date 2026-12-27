@@ -14,6 +14,7 @@ class Unlocked(unittest.TestCase):
         for line in (
             "npm ci --omit=dev",
             "bun install --linker=hoisted --frozen-lockfile --ignore-scripts",
+            'bun install "--frozen-lockfile"',
             "pnpm install --frozen-lockfile",
             "yarn install --immutable",
             '(cd "$lib" && bun install --production --frozen-lockfile)',
@@ -44,14 +45,28 @@ class Unlocked(unittest.TestCase):
             "npm update",
             "pnpm up",
             "bun update",
+            'npm "install"',
+            'npm run build "$(npm install)"',
+            "npm run build $(npm install)",
         ):
             self.assertEqual(len(cmds(line)), 1, line)
 
     def test_fetching_a_package_to_run_it_fails(self):
         for line in ("npx tsc", "npm exec tsc", "bunx tsc", "bun x tsc", "pnpm dlx tsc", "yarn dlx tsc"):
             self.assertEqual(cmds(line), [line], line)
-        for line in ("npx --no-install tsc", "npm exec --no tsc", "bunx --no-install tsc", "pnpm exec tsc"):
+        for line in ("npx --no-install tsc", "npm exec --no tsc", "bunx --no-install tsc", "pnpm exec tsc", "npx --version"):
             self.assertEqual(cmds(line), [], line)
+
+    def test_a_flag_for_the_fetched_package_does_not_count(self):
+        for line in (
+            "npx --yes eslint --version",
+            "npx --yes eslint --no-install",
+            "bunx eslint --no-install",
+            "bun x eslint --no-install",
+            "npm exec eslint -- --no",
+        ):
+            self.assertEqual(cmds(line), [line], line)
+        self.assertEqual(cmds("npm exec eslint --no"), [])
 
     def test_other_commands_pass(self):
         for line in (

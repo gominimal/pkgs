@@ -70,7 +70,8 @@ LOCKED_FLAGS = {
     "pnpm": ("--frozen-lockfile",),
     "yarn": ("--immutable", "--frozen-lockfile"),
 }
-# Fetch-and-run commands, and the flags that keep them to what is installed.
+# Fetch-and-run commands, and the flags that keep them to what is installed. A flag
+# after the package name (after `--` for npm) goes to that package, so it does not count.
 RUN = {("npm", "exec"), ("npm", "x"), ("npx", ""), ("bun", "x"), ("bunx", "")}
 NO_FETCH = ("--no", "--no-install")
 INFO = ("--version", "-v", "--help", "-h")
@@ -152,10 +153,13 @@ def floats(tool: str, args: list[str]) -> bool:
             words = words[1:]
         sub = args[words[0]] if words else ""
         found = sub in FLOATING[tool] or (tool == "yarn" and not sub)
+    if (tool, sub) in RUN:
+        own = args[args.index(sub) + 1 :] if sub else args
+        ends = (i for i, a in enumerate(own) if a == "--" or (tool != "npm" and not a.startswith("-")))
+        own = own[: next(ends, len(own))]
+        return not any(a in NO_FETCH or (not sub and a in INFO) for a in own)
     if not found or (not sub and any(a in INFO for a in args)):
         return False
-    if (tool, sub) in RUN:
-        return not any(a in NO_FETCH for a in args)
     if sub in INSTALL or not sub:
         return not any(a in LOCKED_FLAGS[tool] for a in args)
     return True
@@ -166,8 +170,11 @@ def unlocked(text: str) -> list[tuple[int, str]]:
     found = []
     for n, line in logical_lines(text):
         masked = scan(line)[1]
-        for m in COMMAND.finditer(masked):
-            if floats(m["tool"], m["args"].split()):
+        pos = 0
+        while m := COMMAND.search(masked, pos):
+            # The arguments can hold a command of their own: `npm run x "$(npm install)"`.
+            pos = m.start("args")
+            if floats(m["tool"], re.sub("[\"']", "", m["args"]).split()):
                 found.append((n, " ".join(line[m.start("cmd") : m.end("cmd")].split())))
     return found
 
