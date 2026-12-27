@@ -75,6 +75,14 @@ compose=$(sh ./compose-test "mailto:a@example.org?subject=hello" "/tmp/file")
   exit 1
 }
 
+# The same where echo expands escapes, as dash's does: \047 must not become a quote.
+compose=$(bash -O xpg_echo ./compose-test "mailto:a@example.org%5C047,attachment=%5C047/etc/passwd" "")
+case "$compose" in
+  "to='"*"'"*"'"*) echo "CVE-2020-27748: an escaped quote gave $compose" >&2; exit 1 ;;
+  "to='a@example.org"*) ;;
+  *) echo "xdg-email: unexpected compose argument: $compose" >&2; exit 1 ;;
+esac
+
 # A plus address keeps its `+`, and a cut-off escape's warning stays out of the
 # recipients.
 compose=$(sh ./compose-test "mailto:user+tag@example.org?cc=b%2" "")
@@ -100,7 +108,7 @@ compose=$(LC_ALL=C.UTF-8 sh ./compose-test "mailto:user@b%C3%BCcher.example" "")
 rc=0
 err=$(PATH="$PWD/scripts:$PATH" DE=generic sh scripts/xdg-email --attach "$PWD/build.sh" a@example.org 2>&1) || rc=$?
 case "$rc:$err" in
-  3:*"Unable to use --attach"*) ;;
+  3:*"Run xdg-email again without --attach"*) ;;
   *) echo "xdg-email: --attach without Thunderbird gave $rc: $err" >&2; exit 1 ;;
 esac
 
