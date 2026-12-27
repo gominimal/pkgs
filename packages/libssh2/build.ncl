@@ -19,7 +19,8 @@ let patch = import "../patch/build.ncl" in
 # The industry answer is to stay on the released tarball and carry the upstream
 # commits as patches; Debian ships exactly this as 1.11.1-6. Each file below is
 # the verbatim upstream commit, and its `From <sha>` header matches the fix
-# commit the corresponding advisory names.
+# commit the corresponding advisory names, unless its own comment
+# says otherwise.
 #
 # Pinning to a master commit was the alternative and is worse: same fixes, plus
 # ~199 commits of unreleased drift and master's default change disabling SHA1

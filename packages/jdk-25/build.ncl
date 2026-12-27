@@ -6,6 +6,7 @@ let fontconfig = import "../fontconfig/build.ncl" in
 let freetype = import "../freetype/build.ncl" in
 let giflib = import "../giflib/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
+let grep = import "../grep/build.ncl" in
 let jdk-25-full = import "../jdk-25-full/build.ncl" in
 let lcms2 = import "../lcms2/build.ncl" in
 let libjpeg-turbo = import "../libjpeg-turbo/build.ncl" in
@@ -98,6 +99,16 @@ let zlib = import "../zlib/build.ncl" in
         test_deps = [bash-bootstrap],
         cmds = [
           ["/bin/bash", "-c", "echo 'public class Hi { public static void main(String[] a) { System.out.println(\"ok\"); } }' > Hi.java && javac Hi.java && [ \"$(java Hi)\" = ok ]"],
+        ],
+      } | Test,
+
+    # The shipped cacerts and blocked.certs. jlink's hash check exempts cacerts.
+    cve_2026_111943 =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap, coreutils, grep],
+        cmds = [
+          ["/bin/bash", "-c", "set -eu; ks=$(keytool -list -cacerts -storepass changeit -v 2>&1); n=$(grep -c '^Alias name:' <<< \"$ks\"); echo \"cacerts entries: $n\"; [ \"$n\" -ge 80 ]; if grep -E 'SHA256: (86:A1:EC:BA:08:9C:4A:8D|D7:A7:A0:FB:5D:7E:27:31|25:30:CC:8E:98:32:15:02)' <<< \"$ks\"; then echo 'distrusted or omitted root still in cacerts'; exit 1; fi; bc=/usr/lib/jvm/lib/security/blocked.certs; head -n 1 $bc | grep -qx 'Algorithm=SHA-256'; grep -qx 37E866582D43C35D7C17D47794B974F291B3047B868DC123382477F7A08AEFA8 $bc"],
         ],
       } | Test,
 

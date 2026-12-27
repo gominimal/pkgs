@@ -38,6 +38,9 @@ jobs:
         with:
           fetch-depth: 0 # need base..head reachable for the changed-file diff
 
+      - name: Unit tests
+        run: python3 -m unittest discover -s .github/scripts -p 'test_version_age_report.py' -v
+
       # The runner's pinned, sha256-verified evaluator, NOT the public shim
       # (whose cli pointer is stuck at a May build that rejects current stdlib
       # features, so every dump failed and this report silently no-op'd).

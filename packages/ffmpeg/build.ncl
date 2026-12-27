@@ -27,10 +27,51 @@ let version = "9.1" in
   build_deps = [
     { file = "build.sh" } | Local,
     # 40 upstream commits, unchanged and in upstream order, each fixing one
-    # memory-safety CVE in a libavfilter filter we build: CVE-2026-151018 to
-    # 151045 (not 151022), 156402 to 156407, 156410 to 156416. They are on
-    # FFmpeg master, not in 9.1 or on release/9.1. The other CVEs of the two
-    # batches are in filters this build leaves out; build.sh checks that.
+    # memory-safety CVE in a libavfilter filter. They are on FFmpeg master, not
+    # in 9.1 or on release/9.1. This build has all of the filters but drawvg,
+    # which needs cairo. The other CVEs of the two batches are in filters this
+    # build leaves out; build.sh checks that.
+    #   CVE          commit        file
+    #   2026-151018  210ba2af5399  af_tremolo
+    #   2026-151019  05ce3a9da55f  f_drawgraph
+    #   2026-151020  4ed89a0341ad  vf_v360
+    #   2026-151021  a577ebf55e5d  vf_v360
+    #   2026-151023  715069d6abe3  af_flanger
+    #   2026-151024  881632cc3fbd  af_vibrato
+    #   2026-151025  de6211144603  vf_stereo3d
+    #   2026-151026  d7fb8b4fdc78  af_mcompand
+    #   2026-151027  45d62dcfadfb  vf_drawvg
+    #   2026-151028  704f413cbb60  vf_vaguedenoiser
+    #   2026-151029  755c82c504e3  avf_showfreqs
+    #   2026-151030  9acd76886c31  af_headphone
+    #   2026-151031  011baa89389d  textutils
+    #   2026-151032  247b6b1188bf  af_aecho
+    #   2026-151033  24f8e5dc69c1  vf_hflip
+    #   2026-151034  57a107985b6d  avf_showvolume
+    #   2026-151035  b417e46f5fe2  vf_removelogo
+    #   2026-151036  5f98a8ba3cb4  vf_waveform
+    #   2026-151037  96d5c3c27586  vf_smartblur
+    #   2026-151038  b7703db48344  vf_removegrain
+    #   2026-151039  b9cdad4deff3  vf_swapuv
+    #   2026-151040  139484ae0098  af_headphone
+    #   2026-151041  70ff007fe1ec  vf_dctdnoiz
+    #   2026-151042  8bebb7767c5f  vf_dctdnoiz
+    #   2026-151043  f87a7bf531a9  af_vibrato
+    #   2026-151044  723ffeeaae08  vf_histogram
+    #   2026-151045  887f4aeb04ce  src_movie
+    #   2026-156402  d405d5f8c830  src_avsynctest
+    #   2026-156403  eac213c1f8d8  af_crossfeed
+    #   2026-156404  7323bf25e958  vf_siti
+    #   2026-156405  fbe56a14c9a0  af_afir
+    #   2026-156406  4786b060b6ea  af_anlmdn
+    #   2026-156407  db86ed61ebf2  vf_varblur
+    #   2026-156410  8b4e7f848a4e  af_asoftclip
+    #   2026-156411  7b79d2bb82a7  vf_deshake
+    #   2026-156412  ee1a4781c2d1  vf_deshake
+    #   2026-156413  f2d1d92f6617  f_segment
+    #   2026-156414  c9d616f7de73  vf_morpho
+    #   2026-156415  846435084de5  vf_paletteuse
+    #   2026-156416  8eddd4b36fe2  vf_blurdetect
     { file = "cve-2026-filters.patch" } | Local,
     {
       url = "https://ffmpeg.org/releases/ffmpeg-%{version}.tar.xz",

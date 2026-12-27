@@ -18,15 +18,16 @@ let version = "23.1.8" in
 
 # The default, UNPREFIXED LLVM (/usr/bin/clang, /usr/lib/libLLVM.so.23.1, ...). Consumers
 # that must stay on an older major use a prefixed line instead (llvm-22: zig, odin),
-# which lives under /usr/lib/llvm-<major> so it can share a closure with this package. Built by llvm-bootstrap (LLVM 21, built by
-# gcc): LLVM 23 needs a GCC 7.4 / Clang 5.0 host and CMake 3.20, same as 21.
+# which lives under /usr/lib/llvm-<major> so it can share a closure with this package.
+# Built by llvm-bootstrap (LLVM 21, built by gcc): LLVM 23 needs a GCC 7.4 / Clang 5.0
+# host and CMake 3.20, same as 21.
 {
   name = "llvm",
   build_deps = [
     { file = "build.sh" } | Local,
     # Upstream stopped publishing per-project tarballs after 21.x (22.x and 23.x ship
     # only the monorepo tarball, with a sigstore attestation from release-sources.yml),
-    # so this is the same source the prefixed llvm-22 / llvm-23 lines use.
+    # so the prefixed llvm-22 line builds from the monorepo tarball too.
     {
       url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-%{version}/llvm-project-%{version}.src.tar.xz",
       sha256 = "3c29e3e3f31b01df916fabbbf3590bb1901e6e88f96daa1891f9722a33916433",
