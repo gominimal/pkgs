@@ -96,6 +96,9 @@ let version = "2.38.2" in
       } | Test,
     # GHSA-2m5v-pch6-74hx: a server whose certificate nobody signed gets no
     # request. With the certificate as an extra CA the same command reaches it.
+    # `dotenvx curl` only talks to the host named in its config file. On Node 26
+    # http-patched-undici.patch fails here: that runtime's default dispatcher
+    # refuses to be passed to undici 6.
     refuses_untrusted_certificate =
       {
         class = 'Standalone,
@@ -121,10 +124,13 @@ let version = "2.38.2" in
               trap 'kill %1' EXIT
               for i in $(seq 50); do [ -s port ] && break; sleep 0.2; done
               url="https://127.0.0.1:$(cat port)/"
-              timeout 30 dotenvx curl "$url" || true
+              mkdir conf
+              echo "DOTENVX_ARMOR_HOSTNAME=${url%/}" > conf/.env
+              export DOTENVX_CONFIG=$PWD/conf
+              timeout 30 dotenvx curl --token t "$url" || true
               [ ! -e hit ] || { echo "dotenvx sent a request to an untrusted server"; exit 1; }
               [ -e refused ] || { echo "dotenvx never connected"; exit 1; }
-              NODE_EXTRA_CA_CERTS=$PWD/cert.pem timeout 30 dotenvx curl "$url" || true
+              NODE_EXTRA_CA_CERTS=$PWD/cert.pem timeout 30 dotenvx curl --token t "$url" || true
               [ -e hit ] || { echo "dotenvx did not reach a trusted server"; exit 1; }
             "%,
           ],
