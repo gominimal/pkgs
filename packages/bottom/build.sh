@@ -17,7 +17,7 @@ if grep -A1 '^name = "serde_json"$' Cargo.lock | grep -qE '^version = "1[.]0[.](
 fi
 # <<< pkgmgr lock-patch
 
-cargo build --release
+cargo build --locked --release
 
 mkdir -p $OUTPUT_DIR/usr/bin
 cp target/release/btm $OUTPUT_DIR/usr/bin

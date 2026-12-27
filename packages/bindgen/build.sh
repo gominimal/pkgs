@@ -7,6 +7,6 @@ export RUSTFLAGS="-C linker=gcc --remap-path-prefix=$(pwd)=/builddir --remap-pat
 
 # The workspace's CLI crate; the library crate is what other projects
 # vendor themselves.
-cargo build --release -p bindgen-cli
+cargo build --locked --release -p bindgen-cli
 
 install -D -m 0755 target/release/bindgen "$OUTPUT_DIR/usr/bin/bindgen"
