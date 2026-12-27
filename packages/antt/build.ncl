@@ -62,9 +62,10 @@ let rattle_sha = "3237c1496bb7566637d2bacf51c67d8c984d4e56" in
       upstream_version = version,
       # AnTT is Apache-2.0. The shipped lib/ transcribes statements from Lean
       # core, mathlib, Batteries and redtt (Apache-2.0) and Agda's cubical
-      # library (MIT); antt/NOTICE.md lists them, and build.sh installs each
-      # licence under /usr/share/doc/antt.
-      license_spdx = "Apache-2.0 AND MIT",
+      # library (MIT). The compiled crates hold ported files too: cctt's (MIT),
+      # XZ's sha256 (0BSD) and a Unicode table (Unicode-3.0). antt/NOTICE.md lists
+      # them all, and build.sh installs the notices under /usr/share/doc/antt.
+      license_spdx = "Apache-2.0 AND MIT AND 0BSD AND Unicode-3.0",
       source_provenance = {
         category = 'GithubRepo,
         owner = "anthropics",
