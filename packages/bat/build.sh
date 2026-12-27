@@ -33,7 +33,7 @@ if grep -A1 '^name = "serde_json"$' Cargo.lock | grep -qE '^version = "1[.]0[.](
 fi
 # <<< pkgmgr lock-patch
 
-RUSTONIG_DYNAMIC_LIBONIG=1 cargo build --release
+RUSTONIG_DYNAMIC_LIBONIG=1 cargo build --locked --release
 
 install -D -m 0755 target/release/bat $OUTPUT_DIR/usr/bin/bat
 

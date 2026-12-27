@@ -36,7 +36,7 @@ if grep -A1 '^name = "serde_json"$' Cargo.lock | grep -qE '^version = "1[.]0[.](
 fi
 # <<< pkgmgr lock-patch
 
-cargo build --release --features "$FEATURES"
+cargo build --locked --release --features "$FEATURES"
 
 mkdir -p $OUTPUT_DIR/usr/bin
 cp target/release/cloud-hypervisor $OUTPUT_DIR/usr/bin/
