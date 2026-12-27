@@ -33,10 +33,43 @@ UNLOCKED_ALLOWED: dict[str, str] = {
     "kani-latest": "builds offline from its pinned, vendored crates",
 }
 
+# Options before the subcommand; the first group's take a separate value.
 CARGO = re.compile(
-    r"(?<![\w./$-])cargo(?:\s+\+\S+)?(?:\s+-\S+)*\s+(?:build|run|install|rustc|cbuild|cinstall)(?=\s|$)"
+    r"(?<![\w./$-])cargo(?:\s+\+\S+)?(?:\s+(?:--config|--color|-C|-Z)\s+\S+|\s+-\S+)*"
+    r"\s+(?:build|run|install|rustc|cbuild|cinstall)(?=\s|$)"
 )
 LOCKED = re.compile(r"(?:^|\s)--(?:locked|frozen)(?=\s|$)")
+
+
+def split_commands(line: str) -> list[str]:
+    """A line's commands: cut at unquoted ; & | and at a trailing comment."""
+    parts = [""]
+    quote = None
+    prev = " "
+    i = 0
+    while i < len(line):
+        c = line[i]
+        if c == "\\" and quote != "'":
+            parts[-1] += line[i:i + 2]
+            prev = "\\"
+            i += 2
+            continue
+        if quote:
+            if c == quote:
+                quote = None
+        elif c in "'\"":
+            quote = c
+        elif c == "#" and prev.isspace():
+            break
+        elif c in ";|" or (c == "&" and prev not in "<>" and line[i + 1:i + 2] != ">"):
+            parts.append("")
+            prev = " "
+            i += 1
+            continue
+        parts[-1] += c
+        prev = c
+        i += 1
+    return parts
 
 
 def commands(text: str) -> list[tuple[int, str]]:
@@ -53,7 +86,7 @@ def commands(text: str) -> list[tuple[int, str]]:
         while line.endswith("\\") and i < len(lines):
             line = line[:-1] + " " + lines[i].strip()
             i += 1
-        for part in re.split(r"&&|\|\||[;|]", line):
+        for part in split_commands(line):
             m = CARGO.search(part)
             # In a message, not a command.
             if m and not re.match(r"\s*[{(]?\s*(?:echo|printf)\s", part):

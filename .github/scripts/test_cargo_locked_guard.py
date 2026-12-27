@@ -42,6 +42,30 @@ class Guard(unittest.TestCase):
         self.assertEqual(problems({"a": "cargo build --release \\\n  --locked\n"})[0], [])
         self.assertEqual(len(problems({"a": "cargo build --release \\\n  -p x\n"})[0]), 1)
 
+    def test_options_before_the_subcommand(self):
+        self.assertEqual(len(problems({"a": "cargo --config net.offline=true build --release\n"})[0]), 1)
+        self.assertEqual(problems({"a": "cargo --config net.offline=true build --locked\n"}), ([], 1))
+        self.assertEqual(len(problems({"a": "cargo -q -Z unstable-options build\n"})[0]), 1)
+
+    def test_another_commands_flag_does_not_count(self):
+        for sep in ("&", "|", ";", "||"):
+            text = f"cargo build --release {sep} cargo install --path . --locked\n"
+            got, seen = problems({"a": text})
+            self.assertEqual((len(got), seen), (1, 2), sep)
+
+    def test_a_redirection_does_not_end_a_command(self):
+        for redirect in ("2>&1", "&>log", ">&2"):
+            self.assertEqual(problems({"a": f"cargo build {redirect} --locked\n"}), ([], 1), redirect)
+
+    def test_a_comment_does_not_count(self):
+        self.assertEqual(len(problems({"a": "cargo build --release # TODO: add --locked\n"})[0]), 1)
+        self.assertEqual(problems({"a": "cp a#b c; cargo build --locked # cargo build\n"}), ([], 1))
+
+    def test_an_operator_in_a_quoted_message_does_not_start_a_command(self):
+        for q in ("'", '"'):
+            self.assertEqual(problems({"a": f"echo {q}To build; cargo build --release{q}\n"}), ([], 0))
+        self.assertEqual(len(problems({"a": "echo 'a;b'; cargo build\n"})[0]), 1)
+
     def test_a_flag_for_the_program_run_does_not_count(self):
         self.assertEqual(len(problems({"a": "cargo run -p x -- build --locked\n"})[0]), 1)
 
