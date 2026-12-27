@@ -1,4 +1,4 @@
-let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, .. } = import "minimal.ncl" in
+let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
 let bash = import "../bash/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
@@ -51,5 +51,25 @@ let version = "1.4.0" in
 
   tests = {
     version_check = standaloneTest "/bin/cf --version",
+    # The three changes build.sh makes to upstream: the cloudflare name, no
+    # update check, and usage telemetry off by default.
+    minimal_defaults =
+      {
+        class = 'Standalone,
+        test_deps = [],
+        cmds = [
+          ["/usr/bin/cloudflare", "--version"],
+          [
+            "/bin/bash",
+            "-euc",
+            m%"
+              dist=/usr/libexec/cf/node_modules/cf/dist
+              test -d "$dist"
+              test ! -e "$dist/update-check-worker.mjs"
+              [[ "$(</usr/bin/cf)" == *': "${CF_SEND_TELEMETRY:=false}"'* ]]
+            "%,
+          ],
+        ],
+      } | Test,
   },
 } | BuildSpec

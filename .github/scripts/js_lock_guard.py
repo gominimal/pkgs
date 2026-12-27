@@ -10,8 +10,10 @@ list of what shipped. A lockfile pins every package by version and sha512.
 Accepted:  `npm ci`; `bun install --frozen-lockfile`;
            `pnpm install --frozen-lockfile`; `yarn install --immutable` or
            `--frozen-lockfile`.
-Rejected:  `npm install`, and any bun/pnpm/yarn install without its flag, or an
-           `add`, unless the exact command is listed in ALLOWED with a reason.
+Rejected:  `npm install`, any bun/pnpm/yarn install without its flag, an `add` or
+           an `update`, and commands that fetch a package to run it (`npx`,
+           `npm exec`, `bunx`, `bun x`, `pnpm dlx`, `yarn dlx`) unless told not
+           to install, unless the exact command is listed in ALLOWED with a reason.
 
 An ALLOWED entry whose command is no longer in the recipe also fails, so the
 list only shrinks. Reads packages/*/*.sh as text; a command counts only where the
@@ -47,19 +49,78 @@ ALLOWED: dict[tuple[str, str], str] = {
 }
 
 # Where the shell starts a command: the line, a separator or group, or a keyword,
-# then any VAR=value prefixes.
+# then any VAR=value prefixes. Matched against a line whose quoted text is masked.
 COMMAND = re.compile(
-    r"""(?:^|&&|\|\||[;|({]|\b(?:then|do|else|exec)\s)\s*
-        (?:[A-Za-z_]\w*=(?:"[^"]*"|'[^']*'|\S)*\s+)*
-        (?P<cmd>(?P<tool>npm|bun|pnpm|yarn)\s+(?P<sub>install|i|add)\b(?P<args>[^;&|)]*))""",
+    r"""(?:^|&&|\|\||[;|({!`]|\b(?:if|elif|while|until|then|do|else|exec|command|env|time)\s)\s*
+        (?:[A-Za-z_]\w*=\S*\s+)*
+        (?P<cmd>(?:[^\s;&|()]*/)?(?P<tool>npm|npx|bun|bunx|pnpm|yarn)(?=[\s;&|)`]|$)(?P<args>[^;&|)`]*))""",
     re.VERBOSE,
 )
+# Subcommands that resolve versions, and those of them a lockfile flag makes safe.
+FLOATING = {
+    "npm": {"install", "i", "add", "update", "up", "upgrade", "exec", "x"},
+    "bun": {"install", "i", "add", "update", "x"},
+    "pnpm": {"install", "i", "add", "update", "up", "upgrade", "dlx"},
+    "yarn": {"install", "add", "up", "upgrade", "dlx"},
+}
+INSTALL = {"install", "i"}
 LOCKED_FLAGS = {
     "npm": (),
     "bun": ("--frozen-lockfile",),
     "pnpm": ("--frozen-lockfile",),
     "yarn": ("--immutable", "--frozen-lockfile"),
 }
+# Fetch-and-run commands, and the flags that keep them to what is installed.
+RUN = {("npm", "exec"), ("npm", "x"), ("npx", ""), ("bun", "x"), ("bunx", "")}
+NO_FETCH = ("--no", "--no-install")
+INFO = ("--version", "-v", "--help", "-h")
+# Subcommands that can follow an option without being its value.
+OTHER = {"ci", "run", "test", "pack", "config", "build", "link", "rebuild", "prune", "exec", "pm"}
+# Quoted text that is itself a script.
+SCRIPT_ARG = re.compile(r"(?:\b(?:ba|da)?sh\s+(?:-\w+\s+)*-\w*c|\beval)\s+$")
+
+
+def scan(line: str) -> tuple[str, str]:
+    """(line without its comment, the same with quoted text masked).
+
+    Masking replaces what could start a command (blanks, separators, #) inside
+    quotes, position by position. The argument of `sh -c` or `eval` and a
+    `$(...)` in double quotes are run by a shell, so they stay. A line with an
+    unclosed quote is returned unmasked: that can only report too much.
+    """
+    out: list[str] = []
+    quote, script, depth, i = "", False, 0, 0
+    while i < len(line):
+        c = line[i]
+        if c == "\\" and quote != "'" and i + 1 < len(line):
+            out.append(c + ("_" if line[i + 1] in " \t;&|(){}#!`'\"" else line[i + 1]))
+            i += 2
+            continue
+        if not quote:
+            if c == "#" and (i == 0 or line[i - 1].isspace()):
+                return line[:i].rstrip(), "".join(out).rstrip()
+            if c in "'\"":
+                quote = c
+                script = bool(SCRIPT_ARG.search("".join(out)))
+                out.append(";" if script else c)
+            else:
+                out.append(c)
+        elif c == quote and not depth:
+            out.append(";" if script else c)
+            quote, script = "", False
+        elif script:
+            out.append(c)
+        elif quote == '"' and (depth or line.startswith("$(", i)):
+            depth += (c == "(") - (c == ")")
+            if c == "$" and not depth:
+                out.append("$(")
+                depth, i = 1, i + 2
+                continue
+            out.append(c)
+        else:
+            out.append("_" if c in " \t;&|(){}#!`" else c)
+        i += 1
+    return (line, line) if quote else (line, "".join(out))
 
 
 def logical_lines(text: str) -> list[tuple[int, str]]:
@@ -69,28 +130,45 @@ def logical_lines(text: str) -> list[tuple[int, str]]:
     for n, raw in enumerate(text.splitlines(), 1):
         if not buf:
             start = n
-            if raw.lstrip().startswith("#"):
-                continue
-        line = re.sub(r"\s#.*$", "", raw)
-        if line.endswith("\\"):
-            buf += line[:-1] + " "
+        line = scan(buf + raw)[0]
+        if line.endswith("\\") and raw.endswith("\\"):
+            buf = line[:-1] + " "
             continue
-        out.append((start, buf + line))
+        out.append((start, line))
         buf = ""
     if buf:
         out.append((start, buf))
     return out
 
 
+def floats(tool: str, args: list[str]) -> bool:
+    """Whether this command can pick a package version at build time."""
+    if tool in ("npx", "bunx"):
+        sub, found = "", True
+    else:
+        words = [i for i, a in enumerate(args) if not a.startswith("-")]
+        # The word after an option may be its value (`npm --prefix d install`).
+        if len(words) > 1 and words[0] > 0 and args[words[0]] not in FLOATING[tool] | OTHER:
+            words = words[1:]
+        sub = args[words[0]] if words else ""
+        found = sub in FLOATING[tool] or (tool == "yarn" and not sub)
+    if not found or (not sub and any(a in INFO for a in args)):
+        return False
+    if (tool, sub) in RUN:
+        return not any(a in NO_FETCH for a in args)
+    if sub in INSTALL or not sub:
+        return not any(a in LOCKED_FLAGS[tool] for a in args)
+    return True
+
+
 def unlocked(text: str) -> list[tuple[int, str]]:
-    """(line number, command) for each install that no lockfile governs."""
+    """(line number, command) for each command that no lockfile governs."""
     found = []
     for n, line in logical_lines(text):
-        for m in COMMAND.finditer(line):
-            flags = m["args"].split()
-            if m["sub"] != "add" and any(f in flags for f in LOCKED_FLAGS[m["tool"]]):
-                continue
-            found.append((n, " ".join(m["cmd"].split())))
+        masked = scan(line)[1]
+        for m in COMMAND.finditer(masked):
+            if floats(m["tool"], m["args"].split()):
+                found.append((n, " ".join(line[m.start("cmd") : m.end("cmd")].split())))
     return found
 
 

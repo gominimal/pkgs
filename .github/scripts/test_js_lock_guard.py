@@ -30,8 +30,40 @@ class Unlocked(unittest.TestCase):
             '(cd "$lib" && npm install)',
             "if true; then npm install; fi",
             'HOME="/tmp/a b" CI=1 npm install',
+            "if npm install; then :; fi",
+            "! npm install",
+            'bash -c "cd x && npm install"',
+            'v="$(cd x && npm install)"',
+            "echo 'see #755'; npm install",
+            "/usr/bin/npm install",
+            "npm -g install x",
+            "npm --prefix d install",
+            "pnpm --dir d install",
+            "yarn --cwd d install",
+            "yarn",
+            "npm update",
+            "pnpm up",
+            "bun update",
         ):
             self.assertEqual(len(cmds(line)), 1, line)
+
+    def test_fetching_a_package_to_run_it_fails(self):
+        for line in ("npx tsc", "npm exec tsc", "bunx tsc", "bun x tsc", "pnpm dlx tsc", "yarn dlx tsc"):
+            self.assertEqual(cmds(line), [line], line)
+        for line in ("npx --no-install tsc", "npm exec --no tsc", "bunx --no-install tsc", "pnpm exec tsc"):
+            self.assertEqual(cmds(line), [], line)
+
+    def test_other_commands_pass(self):
+        for line in (
+            "npm run install",
+            "npm --prefix d run build",
+            "npm --prefix d ci",
+            "yarn --version",
+            "yarn build",
+            "command -v npm install",
+            "bun build --compile x.ts",
+        ):
+            self.assertEqual(cmds(line), [], line)
 
     def test_a_flag_on_another_command_does_not_count(self):
         self.assertEqual(cmds("bun install; echo --frozen-lockfile"), ["bun install"])
@@ -44,6 +76,9 @@ class Unlocked(unittest.TestCase):
         self.assertEqual(cmds("# npm install"), [])
         self.assertEqual(cmds("npm ci # not npm install"), [])
         self.assertEqual(cmds('echo "missing from the npm install" >&2'), [])
+        self.assertEqual(cmds('echo "Run (npm install) manually"'), [])
+        self.assertEqual(cmds("echo 'first; npm install'"), [])
+        self.assertEqual(cmds('echo "it is \\"done\\"; npm install"'), [])
 
 
 class Check(unittest.TestCase):

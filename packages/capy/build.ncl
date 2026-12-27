@@ -23,7 +23,6 @@ let version = "0.9.22" in
       extract = true,
       strip_prefix = "capy-cli-%{version}",
     } | Source,
-    base,
     bun, # installs from upstream's bun.lock
     node-lts, # node + npm to build (tsc) and pack the CLI
   ],
