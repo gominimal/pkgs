@@ -78,9 +78,11 @@ cert ab7292f82267333031f512379fdbada949dfa49d3c046cc8fa7f34117c342986  EM OV CS 
 cert a104b1314df8e02f7de27ddc287d0961d6e6824ad4dafc3d11064f24c1b653d5  EM OV TLS CA - G3C <- emSign Root TLS CA - G3 (malleated signature)
 
 # --- The other 24 encodings of those 16 certificates and 8 twins: the signatureAlgorithm with
-# --- its NULL parameters toggled, which a lenient parser accepts. Same set OpenJDK's
-# --- BlockedCertsConverter would list. The JDK builds (packages/jdk) block all 48 "EM" cert
-# --- lines and fail on any other count. ---
+# --- its NULL parameters toggled, which a lenient parser accepts. The JDK builds (packages/jdk)
+# --- block all 48 "EM" cert lines and fail on any other count: 2 encodings of each of the 8
+# --- AAA-issued certificates and 4 of each of the 8 emSign-issued ones. OpenJDK's
+# --- BlockedCertsConverter gives a different set: it adds a malleated twin by the subject's key
+# --- type, but only the issuer's signature can be malleated, and AAA signs with RSA. ---
 cert 10e7e5bfdb55cfb78d0c21366654046182087a1960c079682513795665aa0c6b  EM OV TLS CA - G3C <- emSign Root TLS CA - G3 (malleated signature, NULL parameters toggled)
 cert 21182e577e5106b669322abe6086fff6b101e8c83fd2d01dc32d854961aac832  EM OV TLS CA - G3B <- AAA Certificate Services (NULL parameters toggled)
 cert 3b88e4b77fc53c45ca216700e39fc0ea7621a0a40fcb268215082e35d2bd5829  EM OV CS CA - G3B <- emSign Root CS CA - G3 (NULL parameters toggled)
