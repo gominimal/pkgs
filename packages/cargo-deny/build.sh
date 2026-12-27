@@ -34,7 +34,10 @@ cargo fetch --locked
 # ureq and webpki-roots are only in Cargo.lock for upstream's tests. Fail if
 # a TLS client or an embedded trust store reaches the shipped binary.
 tree=$(cargo tree --frozen -e normal --prefix none)
-grep -q '^ring ' <<<"$tree" # upstream hashes with ring; a tree without it was not read
+grep -q '^cargo-deny ' <<<"$tree" || {
+  echo "ERROR: cargo tree did not print cargo-deny's dependency tree" >&2
+  exit 1
+}
 if grep -E '^(webpki-roots|webpki-root-certs|rustls|ureq|reqwest|native-tls|openssl) ' <<<"$tree"; then
   echo "ERROR: a TLS client or an embedded trust store is in cargo-deny's dependency tree" >&2
   exit 1

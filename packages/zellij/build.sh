@@ -203,6 +203,7 @@ plugin_env timeout 60 target/release/zellij attach --create-background plugins |
 missing=
 log=
 for i in $(seq 60); do
+  [ "$attach" = 0 ] || break # no session, so nothing to wait for
   missing=
   log="$(find "$t/tmp" -name zellij.log)"
   for p in $plugins; do
@@ -212,6 +213,7 @@ for i in $(seq 60); do
   sleep 1
 done
 plugin_env timeout 30 target/release/zellij kill-session plugins || true
+[ -n "$log" ] || log="$(find "$t/tmp" -name zellij.log)"
 if [ "$attach" != 0 ] || [ -n "$missing" ] || grep -qi 'panicked' "$log"; then
   if [ -f "$log" ]; then cat "$log" >&2; else echo "zellij wrote no log" >&2; fi
   echo "ERROR: built-in plugins did not load (attach exit status $attach):$missing" >&2
