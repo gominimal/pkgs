@@ -33,9 +33,10 @@ let version = "0.22.3" in
     detbuild,
   ],
 
-  # cargo-deny runs the caller's `cargo` for every check, and `git` to fetch the
-  # advisory database. Neither is pulled in here: use it beside `rust` (and `git`
-  # for `check advisories`).
+  # cargo-deny runs the caller's `cargo` for every check, and the `git` command to
+  # fetch the advisory database (always: it has no built-in client). Neither is
+  # pulled in here: use it beside `rust` (and `git` for `check advisories`). It
+  # makes no TLS connections of its own; build.sh checks that.
   runtime_deps = [
     glibc,
     subsetOf gcc-runtime ["libgcc"],

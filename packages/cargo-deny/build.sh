@@ -5,9 +5,9 @@ export CC=gcc
 export LD=gcc
 # Reproducibility: v0 mangling (legacy mangling hashes the session into symbol
 # names) and both source and cargo-home paths remapped out of the binary, for
-# Rust and for the C in ring and zstd-sys. Upstream's release profile already
-# sets codegen-units=1.
-export RUSTFLAGS="-C linker=gcc -C symbol-mangling-version=v0 --remap-path-prefix=$(pwd)=/builddir --remap-path-prefix=$HOME/.cargo=/cargo"
+# Rust and for the C in ring and zstd-sys. codegen-units=1 is also in upstream's
+# release profile; set here, the build doesn't depend on it.
+export RUSTFLAGS="-C linker=gcc -C codegen-units=1 -C symbol-mangling-version=v0 --remap-path-prefix=$(pwd)=/builddir --remap-path-prefix=$HOME/.cargo=/cargo"
 export CFLAGS="-O2 -gno-record-gcc-switches -ffile-prefix-map=$(pwd)=/builddir -ffile-prefix-map=$HOME/.cargo=/cargo"
 export CARGO_INCREMENTAL=0
 
@@ -29,6 +29,16 @@ fi
 # All network access happens here, with real entropy: crates are fetched and
 # checked against Cargo.lock before the shim below is loaded.
 cargo fetch --locked
+
+# cargo-deny makes no TLS connections itself: `git` and `cargo` do that for it.
+# ureq and webpki-roots are only in Cargo.lock for upstream's tests. Fail if
+# a TLS client or an embedded trust store reaches the shipped binary.
+tree=$(cargo tree --frozen -e normal --prefix none)
+grep -q '^ring ' <<<"$tree" # upstream hashes with ring; a tree without it was not read
+if grep -E '^(webpki-roots|webpki-root-certs|rustls|ureq|reqwest|native-tls|openssl) ' <<<"$tree"; then
+  echo "ERROR: a TLS client or an embedded trust store is in cargo-deny's dependency tree" >&2
+  exit 1
+fi
 
 # Deterministic build-time entropy (packages/detbuild) for the offline build only;
 # `--frozen` refuses any network access.
