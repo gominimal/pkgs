@@ -43,7 +43,9 @@ const unpack = async (tgz, name) => {
     .filter(f => fs.lstatSync(join(dest, f)).isFile()).sort()
   assert.deepEqual(got, packed)
   for (const f of got) {
-    assert.equal(fs.readFileSync(join(dest, f), 'utf8'), files[f], f)
+    const text = fs.readFileSync(join(dest, f), 'utf8')
+    if (f === 'package.json') assert.deepEqual(JSON.parse(text), JSON.parse(files[f]), f)
+    else assert.equal(text, files[f], f)
   }
   assert.ok(fs.statSync(join(dest, 'cli.js')).mode & 0o100, 'the bin is executable')
 }
@@ -52,6 +54,15 @@ const unpack = async (tgz, name) => {
 const tgz = join(tmp, 'pacote.tgz')
 fs.writeFileSync(tgz, await pacote.tarball(`file:${src}`, opts))
 await unpack(tgz, 'from-pacote')
+
+// pacote leaves patchedDependencies out of the packed package.json, and changes
+// nothing else.
+fs.writeFileSync(join(src, 'package.json'),
+  JSON.stringify({ ...manifest, patchedDependencies: { 'dep@1.0.0': 'dep.patch' } }))
+const stripped = join(tmp, 'stripped.tgz')
+fs.writeFileSync(stripped, await pacote.tarball(`file:${src}`, { ...opts, cache: join(tmp, 'cache3') }))
+await unpack(stripped, 'from-pacote-stripped')
+fs.writeFileSync(join(src, 'package.json'), files['package.json'])
 
 // lerna publish
 const dist = join(prefix, 'node_modules/lerna/dist')

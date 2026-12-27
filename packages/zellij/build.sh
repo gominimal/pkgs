@@ -2,7 +2,9 @@
 set -ex
 export CC=gcc
 export LD=gcc
-export RUSTFLAGS="-C linker=gcc"
+# The remaps keep the build directory and cargo's home out of the binary.
+REMAP="--remap-path-prefix=$PWD=/builddir --remap-path-prefix=$HOME/.cargo=/cargo"
+export RUSTFLAGS="-C linker=gcc $REMAP"
 export OPENSSL_DIR=/usr
 export OPENSSL_NO_VENDOR=1
 
@@ -123,7 +125,7 @@ env -u RUSTFLAGS RUSTC_BOOTSTRAP=1 \
   CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=gcc \
   CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=gcc \
   CARGO_TARGET_WASM32_WASIP1_LINKER=wasm-ld \
-  CARGO_TARGET_WASM32_WASIP1_RUSTFLAGS="-Clink-arg=-zstack-size=524288 -Clink-arg=$PWD/pthread-keys.o -Lnative=/usr/lib/wasi/lib/wasm32-wasip1" \
+  CARGO_TARGET_WASM32_WASIP1_RUSTFLAGS="-Clink-arg=-zstack-size=524288 -Clink-arg=$PWD/pthread-keys.o -Lnative=/usr/lib/wasi/lib/wasm32-wasip1 $REMAP" \
   cargo build --locked --release -Zbuild-std=std,panic_abort --target wasm32-wasip1 $packages
 for p in $plugins; do
   install -m 644 "target/wasm32-wasip1/release/$p.wasm" zellij-utils/assets/plugins/
@@ -196,8 +198,10 @@ plugin_env() {
   env HOME="$t" TMPDIR="$t/tmp" XDG_CACHE_HOME="$t/cache" XDG_DATA_HOME="$t/data" \
     ZELLIJ_CONFIG_DIR="$t/config" ZELLIJ_SOCKET_DIR="$t/run" SHELL=/bin/sh TERM=xterm "$@"
 }
-plugin_env timeout 60 target/release/zellij attach --create-background plugins
+attach=0
+plugin_env timeout 60 target/release/zellij attach --create-background plugins || attach=$?
 missing=
+log=
 for i in $(seq 60); do
   missing=
   log="$(find "$t/tmp" -name zellij.log)"
@@ -208,9 +212,9 @@ for i in $(seq 60); do
   sleep 1
 done
 plugin_env timeout 30 target/release/zellij kill-session plugins || true
-if [ -n "$missing" ] || grep -qi 'panicked' "$log"; then
-  cat "$log" >&2
-  echo "ERROR: built-in plugins did not load:$missing" >&2
+if [ "$attach" != 0 ] || [ -n "$missing" ] || grep -qi 'panicked' "$log"; then
+  if [ -f "$log" ]; then cat "$log" >&2; else echo "zellij wrote no log" >&2; fi
+  echo "ERROR: built-in plugins did not load (attach exit status $attach):$missing" >&2
   exit 1
 fi
 grep "Loaded plugin '" "$log"

@@ -20,10 +20,12 @@ cd "$prefix"
 npm ci --omit=dev
 
 # package.json forces tar 8 (security fixes), and pacote still calls tar 7's API.
-# Skipped once pacote itself asks for a newer tar.
-if grep -qF '"tar": "^7' node_modules/pacote/package.json; then
-  patch -d node_modules/pacote -Np1 -F0 --no-backup-if-mismatch -i "$src/pacote-tar-8.patch"
-fi
+grep -qF '"tar": "^7' node_modules/pacote/package.json || {
+  echo "ERROR: pacote no longer asks for tar 7. Delete pacote-tar-8.patch with its build_deps entry" >&2
+  echo "       and this step, and remove the tar override from package.json." >&2
+  exit 1
+}
+patch -d node_modules/pacote -Np1 -F0 --no-backup-if-mismatch -i "$src/pacote-tar-8.patch"
 node "$src/check-archives.mjs" "$prefix"
 
 # Only the bins the outputs declare; `test -e` follows the link, so a renamed

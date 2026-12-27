@@ -12,11 +12,16 @@ patch -Np1 -F0 -i http-patched-undici.patch
 # instead of the yao-pkg binary's embedded Node 20 (see build.ncl).
 npm ci --omit=dev --ignore-scripts --no-audit --no-fund
 
-# undici below 6.29.1 can skip TLS certificate checks (GHSA-2m5v-pch6-74hx).
+# Older undici can skip TLS certificate checks (GHSA-2m5v-pch6-74hx). Fixed in
+# 6.29.1 and 7.30.1; any other series needs a look at the advisory first.
 node -e '
   const v = require("./node_modules/undici/package.json").version;
-  const [a, b, c] = v.split(".").map(Number);
-  if (a === 6 && (b < 29 || (b === 29 && c < 1))) { console.error("undici " + v + " is below 6.29.1"); process.exit(1); }
+  const m = /^(6|7)\.(\d+)\.(\d+)$/.exec(v);
+  const [b, c] = m && m[1] === "7" ? [30, 1] : [29, 1];
+  if (!m || +m[2] < b || (+m[2] === b && +m[3] < c)) {
+    console.error("undici " + v + " is not 6.29.1 or later, or 7.30.1 or later");
+    process.exit(1);
+  }
 '
 
 # dotenvx's requests must go through that undici, not the older copy built into
