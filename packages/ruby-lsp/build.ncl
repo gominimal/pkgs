@@ -20,8 +20,9 @@ let pinned_version = version in
   # release and Ruby 4.1 ships 2.x; drop it once a ruby-lsp release accepts
   # prism 2 (Shopify/ruby-lsp#4307). logger and tsort are bundled gems in
   # Ruby 4.1, which build.sh's GEM_PATH hides, so they are vendored too.
-  # rbs's jar-dependencies dep is JRuby-only and isn't needed. `make` is needed because prism and rbs compile native
-  # extensions via mkmf, and neither base nor toolchain carries make.
+  # rbs's jar-dependencies dep is JRuby-only and isn't needed. `make` is
+  # needed because prism and rbs compile native extensions via mkmf, and
+  # neither base nor toolchain carries make.
   build_deps = [
     { file = "build.sh" } | Local,
     # Caps the composed bundle's ruby-lsp at this version (#799).

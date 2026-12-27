@@ -785,11 +785,13 @@ export CC=gcc
 export LD=gcc
 export RUSTFLAGS="-C linker=gcc"
 
-cargo build --release
+cargo build --locked --release
 
 mkdir -p $OUTPUT_DIR/usr/bin
 cp target/release/my-tool $OUTPUT_DIR/usr/bin/
 ```
+
+Pass `--locked` (or `--frozen`) to every cargo build: without it, cargo re-resolves when `Cargo.lock` is missing or out of date, and what ships is not what was reviewed. `.github/workflows/cargo-locked-guard.yml` enforces it; an exception goes in `UNLOCKED_ALLOWED` in `.github/scripts/cargo_locked_guard.py`, with the reason.
 
 #### Node pattern
 

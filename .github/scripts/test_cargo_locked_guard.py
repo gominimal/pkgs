@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Unit tests for cargo_locked_guard.py."""
+
+import os
+import pathlib
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cargo_locked_guard as g  # noqa: E402
+
+
+def problems(scripts, allowed=None):
+    with tempfile.TemporaryDirectory() as d:
+        root = pathlib.Path(d) / "packages"
+        for package, text in scripts.items():
+            (root / package).mkdir(parents=True)
+            (root / package / "build.sh").write_text(text)
+        return g.check(root, allowed or {})
+
+
+class Guard(unittest.TestCase):
+    def test_locked_and_frozen_pass(self):
+        got, seen = problems({
+            "a": "cargo build --locked --release\n",
+            "b": "LD_PRELOAD=/x.so cargo build --frozen --release\n",
+            "c": "cargo +nightly install --path . --locked\n",
+        })
+        self.assertEqual((got, seen), ([], 3))
+
+    def test_unlocked_fails_with_its_line(self):
+        got, _ = problems({"a": "set -e\ncargo build --release\n"})
+        self.assertEqual(len(got), 1)
+        self.assertIn("packages/a/build.sh:2:", got[0])
+
+    def test_every_command_on_a_line_is_read(self):
+        got, seen = problems({"a": "cargo build --locked && cargo install --path .\n"})
+        self.assertEqual((len(got), seen), (1, 2))
+
+    def test_continued_line(self):
+        self.assertEqual(problems({"a": "cargo build --release \\\n  --locked\n"})[0], [])
+        self.assertEqual(len(problems({"a": "cargo build --release \\\n  -p x\n"})[0]), 1)
+
+    def test_a_flag_for_the_program_run_does_not_count(self):
+        self.assertEqual(len(problems({"a": "cargo run -p x -- build --locked\n"})[0]), 1)
+
+    def test_comments_messages_and_other_words_are_not_commands(self):
+        got, seen = problems({
+            "a": "# cargo build --release\necho 'run cargo build'\ncargo fetch --locked\n"
+                 "cp target/cargo build\nmy-cargo build\n",
+        })
+        self.assertEqual((got, seen), ([], 0))
+
+    def test_allowed_package_passes_and_a_stale_entry_fails(self):
+        scripts = {"a": "cargo build\n", "b": "cargo build --locked\n"}
+        self.assertEqual(problems(scripts, {"a": "why"})[0], [])
+        got, _ = problems(scripts, {"a": "why", "b": "why"})
+        self.assertEqual(len(got), 1)
+        self.assertIn("b: has no unlocked cargo build", got[0])
+
+    def test_every_exception_has_a_reason(self):
+        self.assertTrue(all(g.UNLOCKED_ALLOWED.values()))
+
+
+if __name__ == "__main__":
+    unittest.main()
