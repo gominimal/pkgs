@@ -27,8 +27,9 @@ export ARFLAGS=Drc
 export CXXFLAGS="${CFLAGS}"
 
 # No flex: the tarball ships the scanners it generates (src/scan-*.c). flex is bumped
-# often, and glibc builds with bison, so as a build dep it rebuilt every package. If a
-# patch ever edits a src/scan-*.l, make looks for flex and the build fails here.
+# often, and glibc builds with bison, so as a build dep it rebuilt every package. A
+# patch that edits a src/scan-*.l must include the regenerated .c, as 0002 does for
+# parse-gram.y.
 ./configure --prefix=/usr --docdir=/usr/share/doc/bison-3.8.2
 
 make -j$(nproc)
