@@ -115,6 +115,17 @@ class Unlocked(unittest.TestCase):
         self.assertEqual(cmds("bun install \\\n  --frozen-lockfile"), [])
         self.assertEqual([f[:2] for f in g.unlocked("true\nnpm install -g \\\n  x.tgz")], [(2, "npm install -g x.tgz")])
 
+    def test_a_substitution_stays_in_the_command(self):
+        self.assertEqual(cmds('npm install "$(pwd)" package-a'), ['npm install "$(pwd)" package-a'])
+        self.assertEqual(len(cmds("bun install $(echo --frozen-lockfile)")), 1)
+
+    def test_a_split_word_is_joined(self):
+        self.assertEqual(cmds("npm c\\\ni"), [])
+
+    def test_a_hash_starts_a_comment_only_at_a_word(self):
+        self.assertEqual(cmds("echo a\\ #literal; npm install"), ["npm install"])
+        self.assertEqual(cmds("true;# npm install"), [])
+
     def test_comments_and_messages_are_not_commands(self):
         self.assertEqual(cmds("# npm install"), [])
         self.assertEqual(cmds("npm ci # not npm install"), [])

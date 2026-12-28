@@ -56,7 +56,7 @@ ALLOWED: dict[tuple[str, str], tuple[int, str]] = {
 COMMAND = re.compile(
     r"""(?:^|(?<=[\s;&|(){}!`"']))
         (?P<cmd>(?:[^\s;&|(){}"']*/)?(?P<tool>npm|npx|bun|bunx|pnpm|pnpx|pnx|yarn|yarnpkg)(?=[\s;&|)}`"']|$)
-        (?P<args>[^;&|)`]*))""",
+        (?P<args>(?:\$\([^()]*\)|[^;&|)`])*))""",
     re.VERBOSE,
 )
 # Where a tool's name is not run: a `for` list, and asking where the tool is.
@@ -97,14 +97,16 @@ def scan(line: str) -> tuple[str, str]:
     """
     out: list[str] = []
     quote, script, depth, i = "", False, 0, 0
+    escaped = -1  # the position after an escaped character: not the start of a word
     while i < len(line):
         c = line[i]
         if c == "\\" and quote != "'" and i + 1 < len(line):
             out.append(c + ("_" if line[i + 1] in " \t;&|(){}#!`'\"" else line[i + 1]))
             i += 2
+            escaped = i
             continue
         if not quote:
-            if c == "#" and (i == 0 or line[i - 1].isspace()):
+            if c == "#" and i != escaped and (i == 0 or line[i - 1] in " \t;&|()"):
                 return line[:i].rstrip(), "".join(out).rstrip()
             if c in "'\"":
                 quote = c
@@ -139,7 +141,7 @@ def logical_lines(text: str) -> list[tuple[int, str]]:
             start = n
         line = scan(buf + raw)[0]
         if line.endswith("\\") and raw.endswith("\\"):
-            buf = line[:-1] + " "
+            buf = line[:-1]
             continue
         out.append((start, line))
         buf = ""
@@ -207,7 +209,8 @@ def unlocked(text: str) -> list[tuple[int, str, str]]:
             # With no arguments, yarn installs; a path to it can also be a directory.
             if not m["args"].strip("\"' ") and "/" in m["cmd"] and "bin/" not in m["cmd"]:
                 continue
-            if why := advice(m["tool"], re.sub("[\"']", "", m["args"]).split()):
+            args = re.sub(r"\$\([^()]*\)|[\"']", "", m["args"])
+            if why := advice(m["tool"], args.split()):
                 found.append((n, " ".join(line[m.start("cmd") : m.end("cmd")].split()), why))
     return found
 
