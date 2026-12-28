@@ -36,7 +36,9 @@ for (const [name, text] of Object.entries(files)) {
 const packed = ['cli.js', 'lib/deep/a.js', 'package.json', 'x1.txt']
 
 const opts = { cache: join(tmp, 'cache'), Arborist }
-const unpack = async (tgz, name) => {
+// `rewritten`: package.json was packed from a changed copy, so only its fields
+// are compared. Every other file must come back byte for byte.
+const unpack = async (tgz, name, { rewritten = false } = {}) => {
   const dest = join(tmp, name)
   await pacote.extract(`file:${tgz}`, dest, opts)
   const got = fs.readdirSync(dest, { recursive: true })
@@ -44,7 +46,7 @@ const unpack = async (tgz, name) => {
   assert.deepEqual(got, packed)
   for (const f of got) {
     const text = fs.readFileSync(join(dest, f), 'utf8')
-    if (f === 'package.json') assert.deepEqual(JSON.parse(text), JSON.parse(files[f]), f)
+    if (rewritten && f === 'package.json') assert.deepEqual(JSON.parse(text), JSON.parse(files[f]), f)
     else assert.equal(text, files[f], f)
   }
   assert.ok(fs.statSync(join(dest, 'cli.js')).mode & 0o100, 'the bin is executable')
@@ -61,7 +63,7 @@ fs.writeFileSync(join(src, 'package.json'),
   JSON.stringify({ ...manifest, patchedDependencies: { 'dep@1.0.0': 'dep.patch' } }))
 const stripped = join(tmp, 'stripped.tgz')
 fs.writeFileSync(stripped, await pacote.tarball(`file:${src}`, { ...opts, cache: join(tmp, 'cache3') }))
-await unpack(stripped, 'from-pacote-stripped')
+await unpack(stripped, 'from-pacote-stripped', { rewritten: true })
 fs.writeFileSync(join(src, 'package.json'), files['package.json'])
 
 // lerna publish

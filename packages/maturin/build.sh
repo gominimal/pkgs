@@ -9,8 +9,12 @@ export RUSTFLAGS="-C linker=gcc --remap-path-prefix=$(pwd)=/builddir --remap-pat
 # of the HTTP client, which would compile webpki-roots into the binary. This
 # package is the PEP 517 build backend; publishing is left to other tools.
 FEATURES="cli-completion,scaffolding,sbom,auditwheel"
-if cargo tree --locked --no-default-features --features "$FEATURES" -e normal --prefix none \
-  | grep -E '^(webpki-roots|webpki-root-certs|rustls|ureq|native-tls) '; then
+tree=$(cargo tree --locked --no-default-features --features "$FEATURES" -e normal --prefix none)
+grep -q '^maturin ' <<<"$tree" || {
+  echo "ERROR: cargo tree did not print maturin's dependency tree" >&2
+  exit 1
+}
+if grep -E '^(webpki-roots|webpki-root-certs|rustls|ureq|native-tls) ' <<<"$tree"; then
   echo "maturin: a TLS client or an embedded trust store is in the dependency tree" >&2
   exit 1
 fi
