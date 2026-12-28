@@ -8,7 +8,7 @@ let jdk = import "../jdk/build.ncl" in
 let sed = import "../sed/build.ncl" in
 let unzip = import "../unzip/build.ncl" in
 
-let version = "7.30.0" in
+let version = "7.31.0" in
 {
   name = "pmd",
   # The upstream binary distribution (pmd-dist-<v>-bin.zip: the bin/pmd
@@ -19,7 +19,7 @@ let version = "7.30.0" in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/pmd/pmd/releases/download/pmd_releases/%{version}/pmd-dist-%{version}-bin.zip",
-      sha256 = "14fbf34dbcb51e895e27c33898cd6d7e9d028b1cc22ae23a5e8b100f7538446e",
+      sha256 = "bbffa3d79e76af8079b2c879ef47d1dff083f42b15384d08b54b15263c077925",
     } | Source,
     base,
     unzip,
