@@ -4,9 +4,9 @@ let lean = import "../lean/build.ncl" in
 let { target, .. } = import "config.ncl" in
 
 # Mathlib's release tag for the lean we ship (leanprover-community/mathlib4
-# tag v4.36.0 = fc4f59e577feb1a4956671bc04ac18aaaf8cd842). `mathlib` carries
+# tag v4.37.1 = 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf). `mathlib` carries
 # the same version and its build.sh refuses a mismatch.
-let version = "4.36.0" in
+let version = "4.37.1" in
 # How many `lean` processes lake runs at once (each also gets this as its own
 # thread cap), per builder arch: the target for the build-bot machines. It is
 # also build_cost_multiple below, so the orchestrator reserves what we use.
@@ -42,7 +42,7 @@ let threads =
 in
 {
   name = "mathlib-oleans",
-  # The COMPILE half of `mathlib`: all of Mathlib v4.36.0 (8,713 modules,
+  # The COMPILE half of `mathlib`: all of Mathlib v4.37.1 (8,786 modules,
   # Mathlib.lean + Mathlib/**) and the Lake packages it requires, compiled
   # from source, offline, for the lean we ship, plus the licences and
   # third-party notices for that code. LEAN_PATH and MANIFEST live in the

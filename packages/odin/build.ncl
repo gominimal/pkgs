@@ -134,7 +134,7 @@ let box2d_version = "3.2.0" in
   attrs =
     {
       upstream_version = version,
-      license_spdx = "BSD-3-Clause",
+      license_spdx = "Zlib",
       source_provenance = {
         category = 'GithubRepo,
         owner = "odin-lang",

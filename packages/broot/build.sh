@@ -24,7 +24,7 @@ fi
 # layout is internal and changed in cargo 1.100 (build/broot-<hash>/out became
 # build/broot/<hash>/out), so take OUT_DIR from cargo's build-script-executed JSON message, the
 # interface cargo's changelog points tools at. Rendered diagnostics still go to stderr.
-cargo build --release --message-format=json-render-diagnostics > cargo-messages.jsonl
+cargo build --locked --release --message-format=json-render-diagnostics > cargo-messages.jsonl
 
 install -D -m 0755 target/release/broot "$OUTPUT_DIR/usr/bin/broot"
 

@@ -1,7 +1,7 @@
 # AeneasVerif/aeneas — translates Rust (via a charon .llbc) to pure functional
 # models for F*/Coq/Lean/HOL4. Pinned to commit
-# ab34bd28458a08c150b7cbf1873e59af74588138 (2026-10-30), whose `charon-pin`
-# (7b462d9, charon 0.1.304) matches our charon and charon-ml exactly. Sourced from github tarball, mirrored to
+# 6aaefc2be07fd1dc53a4074c383c29b33ff369fb (2026-12-20), whose `charon-pin`
+# (bea3fcc, charon 0.1.343) matches our charon and charon-ml exactly. Sourced from github tarball, mirrored to
 # gs://.
 #
 # build.sh patches out three opam deps that aren't packaged for minimal, none of
@@ -31,16 +31,16 @@ let visitors = import "../visitors/build.ncl" in
 let ppxlib = import "../ppxlib/build.ncl" in
 let menhir = import "../menhir/build.ncl" in
 let zarith = import "../zarith/build.ncl" in
-let version = "20261030" in
+let version = "20261220" in
 {
   name = "aeneas",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/aeneas-%{version}.tar.gz",
-      sha256 = "cbdf6ca6efc17a994172de6f2c284b3c86807601996da417a345a7791742061b",
+      sha256 = "469a804a8aa5d152843f187ece094f6ccadef7f2a408a629f47adddfaa079927",
       extract = true,
-      strip_prefix = "AeneasVerif-aeneas-ab34bd2", # github sha-suffixed top-dir
+      strip_prefix = "AeneasVerif-aeneas-6aaefc2", # github sha-suffixed top-dir
     } | Source,
     base,
     ocaml,

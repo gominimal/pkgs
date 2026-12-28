@@ -2,6 +2,7 @@ let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, ..
 let base = import "../base/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let make = import "../make/build.ncl" in
+let patch = import "../patch/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
 let version = "2.15" in
@@ -9,6 +10,11 @@ let version = "2.15" in
   name = "cpio",
   build_deps = [
     { file = "build.sh" } | Local,
+    # Upstream fixes that no cpio release has yet, as carried by Debian
+    # (src/ only). Applied in this order.
+    { file = "CVE-2026-66485.patch" } | Local,
+    { file = "CVE-2026-66484.patch" } | Local,
+    { file = "CVE-2026-66486.patch" } | Local,
     {
       url = "https://mirrors.kernel.org/gnu/cpio/cpio-%{version}.tar.gz",
       sha256 = "efa50ef983137eefc0a02fdb51509d624b5e3295c980aa127ceee4183455499e",
@@ -17,6 +23,7 @@ let version = "2.15" in
     } | Source,
     base,
     make,
+    patch,
     toolchain,
   ],
 

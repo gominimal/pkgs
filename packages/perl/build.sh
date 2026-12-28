@@ -5,6 +5,11 @@ set -e
 tar -xof "perl-${MINIMAL_ARG_VERSION}.tar.xz"
 cd "perl-${MINIMAL_ARG_VERSION}"
 
+# -F0 refuses fuzzy hunks, so a patch that no longer fits fails the build.
+patch -Np1 -F0 -i ../CVE-2026-15534-1.patch   # regexec.c  cache countdown (568e6fd2)
+patch -Np1 -F0 -i ../CVE-2026-15534-2.patch   # regexec.c, regexp.h  64-bit cache size (54cf3d44)
+patch -Np1 -F0 -i ../CVE-2026-82560.patch     # Pod::Text  margin wider than the page (podlators 70510174)
+
 # Upstream make -j race: Getopt::Long (2.57+, perl5#21629) does `use base`,
 # but write_buildcustomize.pl only puts dist/base/lib on miniperl's bootstrap
 # @INC on MSWin32. Under make -j a non-XS ext's manifypods can run before
@@ -74,4 +79,29 @@ sh Configure  -des                                              \
 
 make -j$(nproc)
 # TEST_JOBS=$(nproc) make test_harness # TODO there are failures
+
+# Regression test for CVE-2026-82560: an indent equal to the page width, and one
+# past it, in Pod::Text and its subclasses. Unpatched, wrap() never returns when
+# they are equal, and its output grows until the memory limit or the timeout
+# stops it. CVE-2026-15534 has no test
+# here, as upstream: it needs a string of over 128 MB.
+cat > cve-pod.pl <<'EOF'
+use strict;
+use warnings;
+for my $class (qw(Pod::Text Pod::Text::Color Pod::Text::Overstrike Pod::Text::Termcap)) {
+    eval "require $class" or die $@;
+    # The default indent is 4, so two levels of 36 make a margin of 76.
+    for my $over (36, 40) {
+        my $pod = "=pod\n\n" . ("=over $over\n\n" x 2) . "some words to wrap " x 10
+            . "\n\n" . ("=back\n\n" x 2);
+        my $out = '';
+        my $parser = $class->new(width => 76, errors => 'none');
+        $parser->output_string(\$out);
+        $parser->parse_string_document($pod);
+        $out =~ /some words/ or die "$class: no text in the output\n";
+        print "$class, margin ", 4 + 2 * $over, ": ", length $out, " bytes\n";
+    }
+}
+EOF
+(ulimit -v 4000000; TERM=dumb LD_LIBRARY_PATH="$(pwd)" timeout 60 ./perl -Ilib cve-pod.pl)
 make DESTDIR=$OUTPUT_DIR install-strip

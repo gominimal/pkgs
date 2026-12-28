@@ -3,7 +3,7 @@ let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, Outpu
 let base = import "../base/build.ncl" in
 let node-lts = import "../node-lts/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
-let version = "7.0.2" in
+let version = "7.1.2" in
 {
   name = "typescript",
   build_deps = [

@@ -7,7 +7,7 @@ export RUSTFLAGS="-C linker=gcc --remap-path-prefix=$(pwd)=/builddir --remap-pat
 # >>> pkgmgr lock-patch (generated; regenerate with `pkgmgr lock-patch drift`, never edit)
 # security-floors-lock.patch is a cargo-resolved delta against upstream's Cargo.lock; it is
 # only valid for the exact lock it was generated from.
-echo "a3bde94d0ebb7077510cc31b4294e82e74d1ddf7fa94e377cb94d71a0f1dfe8e  Cargo.lock" | sha256sum -c --status - || {
+echo "2864b02b57cd2a1016b70cba0ff7e9ac8fe8545d7c2d53d7a5f8c55fd11e428e  Cargo.lock" | sha256sum -c --status - || {
   echo "ERROR: upstream Cargo.lock changed; run: pkgmgr lock-patch drift" >&2
   exit 1
 }

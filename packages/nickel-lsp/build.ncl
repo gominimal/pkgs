@@ -6,7 +6,7 @@ let glibc = import "../glibc/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let version = "1.18.0" in
+let version = "1.19.0" in
 {
   name = "nickel-lsp",
   build_deps = [
@@ -17,7 +17,7 @@ let version = "1.18.0" in
     { file = "security-floors-lock.patch" } | Local,
     {
       url = "https://github.com/nickel-lang/nickel/archive/refs/tags/%{version}.tar.gz",
-      sha256 = "ddcac13684c1fc174a45e0e179ff4ef9433eb08f08bbf4b386dc722cf64ab2d5",
+      sha256 = "0217961804fe514c1fd2fb4bb4811a4ea750a571184271dfe682258961eaa02f",
       extract = true,
       strip_prefix = "nickel-%{version}",
     } | Source,

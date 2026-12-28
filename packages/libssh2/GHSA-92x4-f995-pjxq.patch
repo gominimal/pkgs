@@ -1,0 +1,54 @@
+kex: do not match pseudo KEX methods from the server
+
+Backport to 1.11.1 of libssh2 22bba2ef5b (#2707), "kex: do not match sudo KEX
+methods from server", advisory GHSA-92x4-f995-pjxq. On top of OSV-2025-90.patch.
+
+ext-info-c and kex-strict-c-v00@openssh.com are markers in the KEX method list,
+with no exchange_keys callback. A server naming one could have it agreed on;
+with OSV-2025-90.patch alone the exchange was then skipped and reported as
+done, so the session went on without keys.
+
+Differs from upstream in kex_agree_kex_hostkey(): upstream guards the loop over
+the caller's method preferences; this guards the default loop too.
+
+diff --git a/src/kex.c b/src/kex.c
+index e1bfe25..816c8d1 100644
+--- a/src/kex.c
++++ b/src/kex.c
+@@ -3706,7 +3706,8 @@ static int kex_agree_kex_hostkey(LIBSSH2_SESSION * session, unsigned char *kex,
+                 /* We've agreed on a key exchange method,
+                  * Can we agree on a hostkey that works with this kex?
+                  */
+-                if(kex_agree_hostkey(session, method->flags, hostkey,
++                if(method->exchange_keys &&
++                   kex_agree_hostkey(session, method->flags, hostkey,
+                                      hostkey_len) == 0) {
+                     session->kex = method;
+                     if(session->burn_optimistic_kexinit && (kex == q)) {
+@@ -3732,7 +3733,8 @@ static int kex_agree_kex_hostkey(LIBSSH2_SESSION * session, unsigned char *kex,
+             /* We've agreed on a key exchange method,
+              * Can we agree on a hostkey that works with this kex?
+              */
+-            if(kex_agree_hostkey(session, (*kexp)->flags, hostkey,
++            if((*kexp)->exchange_keys &&
++               kex_agree_hostkey(session, (*kexp)->flags, hostkey,
+                                  hostkey_len) == 0) {
+                 session->kex = *kexp;
+                 if(session->burn_optimistic_kexinit && (kex == s)) {
+@@ -4148,10 +4150,14 @@ _libssh2_kex_exchange(LIBSSH2_SESSION * session, int reexchange,
+         key_state->state = libssh2_NB_state_sent2;
+     }
+ 
+-    if(rc == 0 && session->kex && session->kex->exchange_keys) {
++    if(rc == 0 && session->kex) {
+         if(key_state->state == libssh2_NB_state_sent2) {
+-            retcode = session->kex->exchange_keys(session,
++            if(session->kex->exchange_keys)
++                retcode = session->kex->exchange_keys(session,
+                                                   &key_state->key_state_low);
++            else
++                retcode = LIBSSH2_ERROR_PROTO; /* No exchange keys present */
++
+             if(retcode == LIBSSH2_ERROR_EAGAIN) {
+                 session->state &= ~LIBSSH2_STATE_KEX_ACTIVE;
+                 return retcode;

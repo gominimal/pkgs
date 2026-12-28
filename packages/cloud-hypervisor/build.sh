@@ -32,7 +32,13 @@ if grep -A1 '^name = "serde_json"$' Cargo.lock | grep -qE '^version = "1[.]0[.](
 fi
 # <<< pkgmgr lock-patch
 
-cargo build --release --features "$FEATURES"
+# Upstream's lock meets this floor; the check keeps it that way.
+if grep -A1 '^name = "rustix"$' Cargo.lock | grep -qE '^version = "1[.]1[.](([0-5])([-+][^"]*)?|6-[^"]*)"$'; then
+  echo "ERROR: rustix below its security floor 1.1.6 is in Cargo.lock (RUSTSEC-2026-0486)" >&2
+  exit 1
+fi
+
+cargo build --locked --release --features "$FEATURES"
 
 mkdir -p $OUTPUT_DIR/usr/bin
 cp target/release/cloud-hypervisor $OUTPUT_DIR/usr/bin/

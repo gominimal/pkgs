@@ -8,7 +8,7 @@ let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let git = import "../git/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "0.0.16" in
+let version = "0.0.17" in
 {
   name = "drift",
   build_deps = [
@@ -19,7 +19,7 @@ let version = "0.0.16" in
     { file = "security-floors-lock.patch" } | Local,
     {
       url = "https://github.com/aymanbagabas/drift/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "316c2e453e39549195660c7e89d4108e74e291298a08dd2cf5be7dca9c56138c",
+      sha256 = "f98e8cf1a2f379403cf308106bdcaa9dcd87e1fa806e949085838f5900b8d014",
       extract = true,
       strip_prefix = "drift-%{version}",
     } | Source,

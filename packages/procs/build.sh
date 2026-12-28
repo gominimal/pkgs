@@ -35,7 +35,7 @@ if grep -A1 '^name = "url"$' Cargo.lock | grep -qE '^version = "2[.]5[.](([0-8])
 fi
 # <<< pkgmgr lock-patch
 
-cargo build --release
+cargo build --locked --release
 
 install -D -m 0755 target/release/procs $OUTPUT_DIR/usr/bin/procs
 

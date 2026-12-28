@@ -10,6 +10,16 @@ sed -i -e 's/await Bun.\$`bunx tsc -p tsconfig.types.json`;/;/' \
 sed -i 's/BUILD_TIME: JSON.stringify(new Date().toISOString())/BUILD_TIME: JSON.stringify(new Date(Number(process.env.SOURCE_DATE_EPOCH || 0) * 1000).toISOString())/' build.js
 grep -q 'SOURCE_DATE_EPOCH' build.js
 
+# >>> pkgmgr npm-lock-patch (generated; regenerate with `pkgmgr lock-patch letta-code`, never edit)
+# npm-security-floors.patch moves entries of upstream's bun.lock to fixed releases; it is
+# only valid for the exact lock it was generated from.
+echo "16d4532e7af91eb8be35704503cab3ad2740d3597b4233ffa04f98c5feb56392  bun.lock" | sha256sum -c --status - || {
+  echo "ERROR: upstream bun.lock changed; run: pkgmgr lock-patch letta-code" >&2
+  exit 1
+}
+patch -Np1 -i npm-security-floors.patch
+# <<< pkgmgr npm-lock-patch
+
 # Dependencies come from the committed bun.lock. Install scripts stay off;
 # node-pty is compiled below and postinstall-patches.js runs from `build`.
 bun install --linker=hoisted --frozen-lockfile --ignore-scripts

@@ -1,0 +1,139 @@
+pacote: use the tar 8 API
+
+pacote 22.0.2 calls tar 7's streams, which tar 8 removed. tar 7 has no fix
+for most of the 2026-12 node-tar advisories (GHSA-7c32-79xj-j3jp and others).
+
+lib/dir.js follows npm/pacote#561. lib/fetcher.js is ours: it reads the whole
+tarball, so its integrity is checked before anything is unpacked.
+
+--- a/lib/dir.js
++++ b/lib/dir.js
+@@ -1,6 +1,6 @@
+-const { resolve, join } = require('node:path')
+-const { mkdtemp, writeFile, rm } = require('node:fs/promises')
+-const { tmpdir } = require('node:os')
++const { resolve } = require('node:path')
++const { stat } = require('node:fs/promises')
++const { Readable } = require('node:stream')
+ const packlist = require('npm-packlist')
+ const runScript = require('@npmcli/run-script')
+ const tar = require('tar')
+@@ -82,27 +82,23 @@
+         return packlist(this.tree, { path: this.resolved, prefix, workspaces, globalIgnoreFile })
+       })
+       .then(async files => {
+-        const { options, cleanup } = await this.#tarOptions()
+-        const source = tar.c(options, files)
+-        // the strip temp file must outlive content consumption, so clean up once the stream is done
+-        source.once('end', cleanup)
+-        source.once('error', cleanup)
++        // strict: a listed file that cannot be read fails the pack
++        const options = { ...tarCreateOptions(this.package), strict: true }
++        const source = Readable.fromWeb(tar.create(options, await this.#tarFiles(files)))
+         return source.on('error', er => stream.emit('error', er)).pipe(stream)
+       })
+       .catch(er => stream.emit('error', er))
+     return stream
+   }
+ 
+-  // Build the tar create options.
+-  // When the packed package.json declares patchedDependencies, redirect it to a stripped copy so project-local patches never ship.
++  // The files to pack.
++  // When the packed package.json declares patchedDependencies, pack a stripped copy so project-local patches never ship.
+   // Non-patched packs are unchanged.
+-  async #tarOptions () {
+-    const options = tarCreateOptions(this.package)
+-
++  async #tarFiles (files) {
+     // read package.json from disk after prepare so the strip reflects the actually-packed manifest.
+     const pkgJson = await PackageJson.load(this.resolved)
+     if (!('patchedDependencies' in pkgJson.content)) {
+-      return { options, cleanup: () => {} }
++      return files
+     }
+ 
+     // serialize the package.json minus patchedDependencies, preserving its indent and newline.
+@@ -111,32 +107,10 @@
+     const { content } = pkgJson
+     const indent = content[Symbol.for('indent')]
+     const newline = content[Symbol.for('newline')]
+-    const stripped = `${JSON.stringify(content, null, indent)}\n`.replace(/\n/g, newline)
+-
+-    // write the stripped copy to a temp dir, removing it if the write itself fails.
+-    const dir = await mkdtemp(join(tmpdir(), 'pacote-pack-'))
+-    const strippedPath = join(dir, 'package.json')
+-    try {
+-      await writeFile(strippedPath, stripped)
+-    } catch (er) {
+-      /* istanbul ignore next - writing to a freshly created temp dir is not deterministically failable */
+-      await rm(dir, { recursive: true, force: true })
+-      /* istanbul ignore next */
+-      throw er
+-    }
+-    const size = Buffer.byteLength(stripped)
+-
+-    // point only the top-level package.json entry at the stripped copy; every other file is untouched.
+-    // onWriteEntry runs before the tar header and the file's hardlink check, so size and nlink here are honored.
+-    options.onWriteEntry = (entry) => {
+-      if (entry.path === 'package.json') {
+-        entry.absolute = strippedPath
+-        entry.stat.size = size
+-        entry.stat.nlink = 1
+-      }
+-    }
+-
+-    return { options, cleanup: () => rm(dir, { recursive: true, force: true }) }
++    const stripped = Buffer.from(`${JSON.stringify(content, null, indent)}\n`.replace(/\n/g, newline))
++    const { mode } = await stat(resolve(this.resolved, 'package.json'))
++    const entry = new tar.WriteEntry({ path: 'package.json', mode }, stripped)
++    return files.map(file => file === 'package.json' ? entry : file)
+   }
+ 
+   manifest () {
+--- a/lib/fetcher.js
++++ b/lib/fetcher.js
+@@ -385,28 +385,22 @@
+     return this.#toFile(dest)
+   }
+ 
+-  #extract (dest, tarball) {
+-    const extractor = tar.x(this.#tarxOptions({ cwd: dest }))
+-    const p = new Promise((resolve, reject) => {
+-      extractor.on('end', () => {
+-        resolve({
+-          resolved: this.resolved,
+-          integrity: this.integrity && String(this.integrity),
+-          from: this.from,
+-        })
+-      })
+-
+-      extractor.on('error', er => {
+-        log.warn('tar', er.message)
+-        log.silly('tar', er)
+-        reject(er)
+-      })
+-
+-      tarball.on('error', er => reject(er))
+-    })
+-
+-    tarball.pipe(extractor)
+-    return p
++  async #extract (dest, tarball) {
++    // Read the whole tarball first: tar 8 stops reading at the end of the
++    // archive, and the integrity check covers every byte.
++    const input = await tarball.concat()
++    try {
++      await tar.extract({ ...this.#tarxOptions({ cwd: dest }), input })
++    } catch (er) {
++      log.warn('tar', er.message)
++      log.silly('tar', er)
++      throw er
++    }
++    return {
++      resolved: this.resolved,
++      integrity: this.integrity && String(this.integrity),
++      from: this.from,
++    }
+   }
+ 
+   // always ensure that entries are at least as permissive as our configured

@@ -21,37 +21,79 @@ export HOME="$(pwd)/home"; mkdir -p "$HOME"
 
 ROOT="$(pwd)"
 MATHLIB_SHARE=/usr/share/mathlib
-cd AeneasVerif-aeneas-b434e6e/backends/lean
+cd AeneasVerif-aeneas-6aaefc2/backends/lean
 
-# 1. The lean we ship must be the one upstream targets. Refuse otherwise,
+# 0. Our Lean-compatibility patch (lean-compat.patch, see build.ncl). Refuse a
+#    source that already contains it: then upstream has the change, and the
+#    patch, its build_deps entry and this step are to be deleted.
+if patch -p1 -R --dry-run -s -f < "$ROOT/lean-compat.patch" > /dev/null 2>&1; then
+  echo "ERROR: the pinned aeneas source already contains packages/aeneas-latest/lean-compat.patch." >&2
+  echo "       Delete the patch, its build_deps entry in build.ncl, and step 0 of build.sh." >&2
+  exit 1
+fi
+patch -p1 -N -s --no-backup-if-mismatch < "$ROOT/lean-compat.patch"
+
+# 1. The Lean and Mathlib this build targets. packages/aeneas-latest/lean-toolchain
+#    names our lean. When it equals the pinned source's own lean-toolchain, the
+#    source is used as upstream wrote it, and the Local lake-manifest.json must
+#    be a verbatim copy of the source's (step 2). When it differs, the pinned
+#    commit predates our lean: the Local lean-toolchain and lake-manifest.json
+#    (our lean, and Mathlib's tag for it with Mathlib's own Lake pins) replace
+#    the source's, and lean-compat.patch carries the source changes. Either
+#    way, the checks below run on the files the build uses.
+if [ "$(cat lean-toolchain)" = "$(cat "$ROOT/lean-toolchain")" ]; then
+  carried=
+else
+  # Only forward: a source on a newer lean needs that lean, not our older one.
+  # "~" makes sort -V place a release candidate before its release.
+  newest="$(printf '%s\n' "$(cat lean-toolchain)" "$(cat "$ROOT/lean-toolchain")" | sed 's/-rc/~rc/' | sort -V | tail -n 1 | sed 's/~rc/-rc/')"
+  if [ "$newest" != "$(cat "$ROOT/lean-toolchain")" ]; then
+    echo "ERROR: the pinned aeneas source needs '$(cat lean-toolchain)', newer than packages/aeneas-latest/lean-toolchain" >&2
+    echo "       ('$(cat "$ROOT/lean-toolchain")'). Bump lean, mathlib-oleans, mathlib and aeneas-latest together" >&2
+    echo "       (see build.ncl), and copy the source's lean-toolchain and lake-manifest.json here." >&2
+    exit 1
+  fi
+  carried=1
+  echo "aeneas-latest: building $(cat lean-toolchain) source for $(cat "$ROOT/lean-toolchain") with packages/aeneas-latest's lake-manifest.json"
+  cp "$ROOT/lean-toolchain" lean-toolchain
+  cp "$ROOT/lake-manifest.json" lake-manifest.json
+fi
+#    The lean we ship must be the one this build targets. Refuse otherwise,
 #    rather than produce oleans that fail at import time.
 want="leanprover/lean4:v$(lean --version | sed -n 's/^Lean (version \([0-9.]*\).*/\1/p')"
 have="$(cat lean-toolchain)"
 if [ "$have" != "$want" ]; then
   echo "ERROR: aeneas lean-toolchain is '$have' but the lean we ship is '$want'." >&2
+  [ -z "$carried" ] || echo "       That value is from packages/aeneas-latest/lean-toolchain, not the aeneas source." >&2
   echo "       Bump lean, mathlib-oleans, mathlib and aeneas-latest together (see build.ncl)." >&2
   exit 1
 fi
 
-# 2. The `mathlib` package must be the Mathlib this Aeneas commit pins:
-#    Mathlib at the tag Aeneas requires, and every other Lake dependency at
-#    the revision recorded in the pinned Aeneas source's own
-#    lake-manifest.json (read from the tarball, not the build.ncl Local).
-#    Mathlib's manifest is the one `mathlib` installs.
+# 2. The `mathlib` package must be the Mathlib this build's manifest pins:
+#    Mathlib at the tag it requires, and every other Lake dependency at the
+#    revision it records. Mathlib's manifest is the one `mathlib` installs.
 #
 #    The Local copy is what pkgmgr reads for Aeneas's Lean version when it
-#    checks a lean bump (data/toolchain_constraints.toml), so it must stay
-#    verbatim upstream: refuse a tarball bump that left it behind.
-if ! cmp -s lake-manifest.json "$ROOT/lake-manifest.json"; then
+#    checks a lean bump (data/toolchain_constraints.toml). Unless the build
+#    targets a newer lean than the source (step 1), it must stay verbatim
+#    upstream: refuse a tarball bump that left it behind.
+if [ -z "$carried" ] && ! cmp -s lake-manifest.json "$ROOT/lake-manifest.json"; then
   echo "ERROR: packages/aeneas-latest/lake-manifest.json differs from the pinned aeneas source's" >&2
   echo "       backends/lean/lake-manifest.json. Copy that file from the aeneas commit in build.ncl" >&2
   echo "       into packages/aeneas-latest/ (pkgmgr reads it for Aeneas's Lean version)." >&2
   exit 1
 fi
+# In the two errors below: which manifest to look at first.
+manifest_hint() {
+  [ -z "$carried" ] || echo "       The manifest is packages/aeneas-latest/lake-manifest.json, not the aeneas source's: when
+       lean-toolchain moved there, set its mathlib entry to Mathlib's tag for that lean, and copy
+       the other packages' revisions from that tag's own lake-manifest.json." >&2
+}
 mathlib_tag="v$(sed -n '1s/^mathlib //p' "$MATHLIB_SHARE/MANIFEST")"
 aeneas_tag="$(jq -r '.packages[] | select(.name == "mathlib") | .inputRev' lake-manifest.json)"
 if [ "$aeneas_tag" != "$mathlib_tag" ]; then
   echo "ERROR: aeneas requires mathlib '$aeneas_tag' but the mathlib package is '$mathlib_tag'." >&2
+  manifest_hint
   echo "       Move the aeneas pin in build.ncl to a commit that requires $mathlib_tag, or bump" >&2
   echo "       mathlib-oleans and mathlib to $aeneas_tag (with lean; see build.ncl)." >&2
   exit 1
@@ -62,6 +104,7 @@ pins "$MATHLIB_SHARE/lake-manifest.json" > mathlib.pins
 if ! cmp -s aeneas.pins mathlib.pins; then
   echo "ERROR: aeneas and the mathlib package pin different Lake dependencies:" >&2
   diff aeneas.pins mathlib.pins >&2 || true
+  manifest_hint
   echo "       Move the aeneas pin in build.ncl to a commit whose lake-manifest.json matches" >&2
   echo "       Mathlib $mathlib_tag's, or re-pin mathlib-oleans/sources.ncl to Aeneas's revisions." >&2
   exit 1

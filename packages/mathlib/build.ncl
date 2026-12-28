@@ -4,12 +4,12 @@ let lean = import "../lean/build.ncl" in
 let mathlib-oleans = import "../mathlib-oleans/build.ncl" in
 
 # Mathlib's release tag for the lean we ship (leanprover-community/mathlib4
-# tag v4.36.0 = fc4f59e577feb1a4956671bc04ac18aaaf8cd842). Must equal
+# tag v4.37.1 = 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf). Must equal
 # mathlib-oleans' version; build.sh refuses a mismatch.
-let version = "4.36.0" in
+let version = "4.37.1" in
 {
   name = "mathlib",
-  # ALL of Mathlib, compiled from source for the lean we ship: 8,713 modules
+  # ALL of Mathlib, compiled from source for the lean we ship: 8,786 modules
   # (Mathlib.lean + Mathlib/**), plus the Lake packages it requires. This is
   # what `import Mathlib`, Mathematics in Lean and anything touching
   # Real/Analysis/Topology need.

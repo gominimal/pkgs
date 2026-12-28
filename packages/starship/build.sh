@@ -16,7 +16,7 @@ export LD=gcc
 export RUSTFLAGS="-C linker=gcc --remap-path-prefix=$(pwd)=/builddir --remap-path-prefix=$HOME/.cargo=/cargo"
 export CARGO_INCREMENTAL=0
 
-cargo build --release
+cargo build --locked --release
 
 install -D -m 0755 target/release/starship "$OUTPUT_DIR/usr/bin/starship"
 

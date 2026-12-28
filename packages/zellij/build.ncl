@@ -3,6 +3,8 @@ let base = import "../base/build.ncl" in
 let patch = import "../patch/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
+let llvm = import "../llvm/build.ncl" in
+let wasi-libc = import "../wasi-libc/build.ncl" in
 
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
@@ -12,7 +14,7 @@ let pkgconf = import "../pkgconf/build.ncl" in
 let sqlite = import "../sqlite/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
 
-let version = "0.46.1" in
+let version = "0.46.2" in
 {
   name = "zellij",
   build_deps = [
@@ -25,7 +27,7 @@ let version = "0.46.1" in
     { file = "openssl-4-no-isahc-http2.patch" } | Local,
     {
       url = "gs://minimal-staging-archives/zellij-org/zellij/v%{version}.tar.gz",
-      sha256 = "f512621f3f54970ba46fc736e0f6581a438db9da1e5c3a8b69b314296f938a80",
+      sha256 = "ddaa85dd6c8e773a1486ab27de85e3b9b87e7f2a068b8e9a9e06d38ee005cd85",
       extract = true,
       strip_prefix = "zellij-%{version}",
     } | Source,
@@ -33,6 +35,10 @@ let version = "0.46.1" in
     patch,
     rust,
     toolchain,
+    # The built-in plugins are built from source for wasm32-wasip1 (build.sh):
+    # clang and wasm-ld, and the C library Rust's std links.
+    llvm,
+    wasi-libc,
     openssl,
     # OpenSSL 4: build without zellij's default `vendored_curl` feature, so
     # curl-sys links this system libcurl (found through pkgconf) instead of
@@ -42,7 +48,7 @@ let version = "0.46.1" in
     curl,
     # CVE-2026-119375 (RUSTSEC-2026-0459): link this system SQLite (3.54.1, fixed
     # in 3.54.0) instead of the copy rusqlite's `bundled` feature compiles in.
-    # libsqlite3-sys 0.27.0 bundles a pre-3.54.0 SQLite, and only its bundled
+    # libsqlite3-sys 0.38.2 bundles SQLite 3.53.2, and only its bundled
     # build is affected. See build.sh.
     sqlite,
   ],

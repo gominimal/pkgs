@@ -1,10 +1,10 @@
 # The pinned nightly Rust toolchain WITH `rustc-dev` that AeneasVerif/charon
-# needs (`rust-toolchain.toml` → nightly-2026-06-01 + rustc-dev/rust-src). charon
+# needs (`rust-toolchain.toml` → a dated nightly + rustc-dev/rust-src). charon
 # is a `rustc_private` tool: it links the compiler's internal crates
 # (librustc_driver, …), so a normal stable `rust` won't do.
 #
 # This is a PREBUILT (binary) toolchain — we mirror the official
-# `static.rust-lang.org/dist/2026-06-01/` component tarballs to gs:// and
+# `static.rust-lang.org/dist/<date>/` component tarballs to gs:// and
 # assemble a sysroot via each component's `install.sh`. A rustc-dev toolchain is
 # a bootstrap tool (rustc's own build ships a binary stage0), so a from-source
 # build buys nothing here; every tarball is pinned by sha256.
@@ -20,7 +20,7 @@ let gcc = import "../gcc/build.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let date = "2026-09-17" in
+let date = "2026-11-25" in
 # An arch-selected component tarball (raw — build.sh runs its install.sh).
 let component = fun base_name amd64_sha arm64_sha =>
   (match {
@@ -46,23 +46,23 @@ in
     # rustc + cargo + rust-std + rustc-dev, per-arch. rust-src is arch-independent.
     component
       "rustc-nightly"
-      "6c4b66572411880b75f845892414e9b0ea04dfbbc50e0ce5394bd162c3e0dda6"
-      "e9b1db78f180ea7805ba677a9cac85d464fef749f43fe9f4970d32c7bde6a06c",
+      "71ed6c30175f78e78e1a4003b5db7a32e63b9058a68edb0df11daec45b032351"
+      "f891bb303fd4b7a9236456b3f4c4e7aa7c261bb4477119e1d37511f9d5210b45",
     component
       "cargo-nightly"
-      "155812325ded8f28460f91584a641b38ffb6292c1f7ba993c464376dd2e849af"
-      "7eba15269abd35e3bf31749b7ddca8232fb37a38c24e3ca3dd7af717c6d05832",
+      "6118016c9949e3847e2e777f027fce98f6fa18112cc9422cc81934dd0ddbac92"
+      "f3b2478246e3f1766bb7cddc9ddd3d7d01b4fd3f301561d9b874d97df3c97434",
     component
       "rust-std-nightly"
-      "ce0462a1f0c3d6bf22fb952918a9840f1e85e6c1c3edd1d7840a90ab0a08dd8c"
-      "a1e410947d61dd29d5d9978828cf9deca022788c1decbe2d0d8a826c01694f2b",
+      "63ee6f6e50903e58f777689515cca1103293b946f43daedd6a8ed548c16e1adf"
+      "327edc328eecf951ebea42e62c5fd6fd3adc04262695672c4b7ae3bfb0e9cddd",
     component
       "rustc-dev-nightly"
-      "53e753dcf3977aa70779320f6dc3819b94f50a0529ac54725cb2e496a6b7fccb"
-      "683b2ec19437f4a975f67ed91bea4e6e470d7dcaeacbb1d7fb0ebc7495936374",
+      "227775664fb1e53d2fabdd2ab39940074fe887a393761e043afb95c0cf95f38a"
+      "f527f2e0c71fb975e0845de7d3cdbaa4c41c62ec97d5586d396ff2d28127a842",
     {
       url = "gs://minimal-staging-archives/rust-src-nightly-%{date}.tar.xz",
-      sha256 = "cd272bc7b901f15464a44cbae891c3c7fd1847d6309eb7546fbf785bcadc8d7c",
+      sha256 = "b09ed413d50914407010a148c48ed9e52964a00ddfbd500ccc216f620fed028b",
       extract = false,
     } | Source,
     base,

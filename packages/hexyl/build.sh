@@ -7,6 +7,6 @@ export LD=gcc
 # paths (source dir + cargo registry) and disable incremental builds.
 export RUSTFLAGS="-C linker=gcc --remap-path-prefix=$(pwd)=/builddir --remap-path-prefix=$HOME/.cargo=/cargo"
 export CARGO_INCREMENTAL=0
-cargo build --release
+cargo build --locked --release
 mkdir -p "$OUTPUT_DIR/usr/bin"
 cp "target/release/hexyl" "$OUTPUT_DIR/usr/bin/"

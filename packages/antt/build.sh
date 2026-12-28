@@ -41,8 +41,7 @@ cp -rL lib "$OUTPUT_DIR/usr/share/antt/lib"
 doc="$OUTPUT_DIR/usr/share/doc/antt"
 mkdir -p "$doc"
 cp LICENSE NOTICE.md "$doc/"
-for p in lean4 mathlib batteries redtt cubical agda; do
-  mkdir -p "$doc/third_party/$p"
-  cp third_party/$p/LICENSE* "$doc/third_party/$p/"
-  if [ -f third_party/$p/NOTICE ]; then cp third_party/$p/NOTICE "$doc/third_party/$p/"; fi
+# Every notice upstream keeps: lib/ and the compiled crates both hold ported files.
+for f in third_party/*/LICEN[CS]E* third_party/*/NOTICE third_party/*/COPYRIGHT; do
+  install -Dm644 "$f" "$doc/$f"
 done

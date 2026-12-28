@@ -45,7 +45,7 @@ let toolchain = import "../toolchain/build.ncl" in
 # node-lts defaults to the system trust store (/etc/ssl/certs), and the CLI
 # embeds no roots of its own, so ca-certificates is declared because the CLI
 # verifies TLS against that store.
-let version = "0.31.0" in
+let version = "0.33.1" in
 {
   name = "qwen-code",
   build_deps = [
@@ -53,7 +53,7 @@ let version = "0.31.0" in
     { file = "system-defaults.json" } | Local,
     {
       url = "https://github.com/QwenLM/qwen-code/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "e80d7c6b7dbe744eb111c865c3b0c3ac60bcf1d6f043719488ea3a0336425206",
+      sha256 = "a7b5b324b028dd991b07d8308a05072a9b87fc4c609b39421a001bdd6e16524e",
       extract = true,
       strip_prefix = "qwen-code-%{version}",
     } | Source,

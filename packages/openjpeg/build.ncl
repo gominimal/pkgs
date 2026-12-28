@@ -5,6 +5,7 @@ let coreutils = import "../coreutils/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let make = import "../make/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
+let patch = import "../patch/build.ncl" in
 
 let lcms2 = import "../lcms2/build.ncl" in
 let libpng = import "../libpng/build.ncl" in
@@ -21,10 +22,20 @@ let version = "2.5.4" in
       extract = true,
       strip_prefix = "openjpeg-%{version}",
     } | Source,
+    # Security backports: verbatim upstream commits, not in 2.5.4. Upstream
+    # marked the repository unmaintained in July 2026, so there may be no
+    # release to drop them for.
+    # OSV-2025-219: a file with more tile-parts than its TLM marker lists makes
+    # the decoder write past the tile-part index. Upstream commit 91d08b11a727.
+    { file = "OSV-2025-219.patch" } | Local,
+    # CVE-2026-6192: the encoder's packet table size wraps at 32 bits, so the
+    # table is allocated too small. Upstream commit 839936aa33eb.
+    { file = "CVE-2026-6192.patch" } | Local,
     base,
     toolchain,
     make,
     cmake,
+    patch,
   ],
   runtime_deps = [
     lcms2,

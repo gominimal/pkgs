@@ -28,7 +28,7 @@ if grep -A1 '^name = "serde_json"$' Cargo.lock | grep -qE '^version = "1[.]0[.](
 fi
 # <<< pkgmgr lock-patch
 
-cargo build --release
+cargo build --locked --release
 
 install -D -m 0755 target/release/zoxide "$OUTPUT_DIR/usr/bin/zoxide"
 
