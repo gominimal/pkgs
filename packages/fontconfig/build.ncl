@@ -3,7 +3,8 @@ let base = import "../base/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let python = import "../python/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
-let make = import "../make/build.ncl" in
+let meson = import "../meson/build.ncl" in
+let ninja = import "../ninja/build.ncl" in
 let gperf = import "../gperf/build.ncl" in
 
 let bzip2 = import "../bzip2/build.ncl" in
@@ -28,7 +29,8 @@ let version = "2.19.0" in
     toolchain,
     python,
     pkgconf,
-    make,
+    meson,
+    ninja,
     gperf,
   ],
   runtime_deps = [
@@ -45,7 +47,6 @@ let version = "2.19.0" in
     bins = { glob = "usr/bin/fc-*" } | OutputBin,
     libs = { glob = "usr/lib/libfontconfig*.so*" } | OutputLib,
 
-    ltconfigs = { glob = "usr/lib/**/*.la" } | OutputData,
     pkgconfigs = { glob = "usr/lib/pkgconfig/**" } | OutputData,
     includes = { glob = "usr/include/**" } | OutputData,
 

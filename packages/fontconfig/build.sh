@@ -10,11 +10,14 @@ export CFLAGS="$MARCH -O2 -pipe -gno-record-gcc-switches -ffile-prefix-map=$(pwd
 export LDFLAGS="-Wl,--build-id=none"
 export CXXFLAGS="${CFLAGS}"
 
-./configure --prefix=/usr        \
-            --sysconfdir=/etc    \
-            --localstatedir=/var \
-            --disable-docs       \
-            --docdir=/usr/share/doc/fontconfig-2.19.0
-
-make -j$(nproc)
-make DESTDIR="$OUTPUT_DIR" install
+# nodownload: a missing dependency fails here instead of being fetched.
+# The tests download fonts, and the cache is built on the user's machine.
+meson setup build --prefix=/usr --buildtype=release --wrap-mode=nodownload \
+  --sysconfdir=/etc \
+  --localstatedir=/var \
+  -Dxml-backend=expat \
+  -Dcache-build=disabled \
+  -Ddoc=disabled \
+  -Dtests=disabled
+ninja -C build
+DESTDIR="$OUTPUT_DIR" ninja -C build install
