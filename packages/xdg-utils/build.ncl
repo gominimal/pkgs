@@ -47,7 +47,8 @@ let version = "1.2.1" in
     { file = "CVE-2020-27748.patch" } | Local,
     { file = "CVE-2020-27748-to-cc-bcc.patch" } | Local,
     { file = "CVE-2020-27748-subject-body.patch" } | Local,
-    # Ours, not upstream: recipient lists, UTF-8 addresses and --attach keep
+    # Ours, not upstream: control bytes, which Thunderbird also takes for field
+    # separators, are deleted. Recipient lists, UTF-8 addresses and --attach keep
     # working. Rebase it on 1.3.0 unless upstream has done the same.
     { file = "CVE-2020-27748-keep-recipients.patch" } | Local,
     base,

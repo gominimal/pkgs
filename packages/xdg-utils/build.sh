@@ -50,8 +50,14 @@ cd ..
 } > compose-test
 printf '#!/bin/sh\nprintf "%%s\\n" "$2"\n' > fake-thunderbird
 chmod +x fake-thunderbird
+soh=$(printf '\001')
 for uri in \
     "mailto:a@example.org?attach=/etc/passwd" \
+    "mailto:a@example.org%01attachment=/etc/passwd%01" \
+    "mailto:a@example.org?cc=b%01attachment=/etc/passwd%01" \
+    "mailto:a@example.org?bcc=b%01attachment=/etc/passwd%01" \
+    "mailto:a@example.org?subject=x${soh}attachment=/etc/passwd" \
+    "mailto:a@example.org?body=x${soh}attachment=/etc/passwd" \
     "mailto:a@example.org',attachment='/etc/passwd" \
     "mailto:a@example.org%27%2cattachment=%27/etc/passwd" \
     "mailto:a@example.org?cc=b',attachment='/etc/passwd" \
@@ -60,6 +66,10 @@ for uri in \
     "mailto:a@example.org?body=x,attachment='/etc/passwd'" \
     "mailto:a@example.org?body='x',attachment='/etc/passwd'"; do
   compose=$(sh ./compose-test "$uri" "")
+  # Thunderbird separates the fields at 0x01, also inside quotes.
+  case "$compose" in
+    *"$soh"*) echo "CVE-2020-27748: $uri left the field separator 0x01 in $compose" >&2; exit 1 ;;
+  esac
   # Quoted values are blanked: what is left is the field names.
   case "$(printf '%s\n' "$compose" | sed "s/='[^']*'/=/g")" in
     attachment=* | *,attachment=*) echo "CVE-2020-27748: $uri gave $compose" >&2; exit 1 ;;
