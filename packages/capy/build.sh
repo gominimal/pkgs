@@ -28,6 +28,8 @@ npm run build # tsc -> dist/
 
 # Ship exactly the files the published package has, in a package-PRIVATE prefix,
 # NOT the shared usr/lib/node_modules the node runtime owns (#370, #751).
+# Upstream removes this bin before publishing; `npm pack` does not run that step.
+npm pkg delete bin.capy-dev
 npm pack --ignore-scripts
 lib="$OUTPUT_DIR/usr/libexec/capy/lib/node_modules/@capysc/cli"
 mkdir -p "$lib"

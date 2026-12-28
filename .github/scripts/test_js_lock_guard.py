@@ -6,7 +6,7 @@ import js_lock_guard as g
 
 
 def cmds(text):
-    return [c for _, c in g.unlocked(text)]
+    return [c for _, c, _ in g.unlocked(text)]
 
 
 class Unlocked(unittest.TestCase):
@@ -48,11 +48,29 @@ class Unlocked(unittest.TestCase):
             'npm "install"',
             'npm run build "$(npm install)"',
             "npm run build $(npm install)",
+            "case $a in x86_64) npm install ;; esac",
+            "timeout 600 npm install",
+            "timeout 600 /usr/bin/npm install",
+            "xargs npm install",
+            "nice bun install",
+            "env -i npm install",
+            "sleep 1 & npm install",
+            "timeout 60 yarn",
+            "npm in",
+            "npm isntall",
+            "npm it",
+            "npm install-test",
+            "bun a x",
+            "npm init vite",
+            "npm create vite",
+            "bun create vite",
+            "pnpm create vite",
+            "yarn create vite",
         ):
             self.assertEqual(len(cmds(line)), 1, line)
 
     def test_fetching_a_package_to_run_it_fails(self):
-        for line in ("npx tsc", "npm exec tsc", "bunx tsc", "bun x tsc", "pnpm dlx tsc", "yarn dlx tsc"):
+        for line in ("npx tsc", "npm exec tsc", "bunx tsc", "bun x tsc", "pnpm dlx tsc", "yarn dlx tsc", "pnpx tsc"):
             self.assertEqual(cmds(line), [line], line)
         for line in ("npx --no-install tsc", "npm exec --no tsc", "bunx --no-install tsc", "pnpm exec tsc", "npx --version"):
             self.assertEqual(cmds(line), [], line)
@@ -77,6 +95,16 @@ class Unlocked(unittest.TestCase):
             "yarn build",
             "command -v npm install",
             "bun build --compile x.ts",
+            "bun --bun ./script/build.ts --single",
+            "bun render-api.ts out.json",
+            "bun -e 'console.log(1)'",
+            'pnpm -r --filter "{./packages/cli}..." --filter b build',
+            "npm pkg delete bin.x",
+            "for b in pnpm pn pnpx pnx; do",
+            'install -m755 build/bun "$OUTPUT_DIR/usr/bin/bun"',
+            'ln -s bun "$OUTPUT_DIR/usr/bin/bunx"',
+            '[ -s "$OUTPUT_DIR/completions/bun" ]',
+            'mkdir -p "$OUTPUT_DIR/usr/libexec/yarn"',
         ):
             self.assertEqual(cmds(line), [], line)
 
@@ -85,7 +113,7 @@ class Unlocked(unittest.TestCase):
 
     def test_continuations_are_joined(self):
         self.assertEqual(cmds("bun install \\\n  --frozen-lockfile"), [])
-        self.assertEqual(g.unlocked("true\nnpm install -g \\\n  x.tgz"), [(2, "npm install -g x.tgz")])
+        self.assertEqual([f[:2] for f in g.unlocked("true\nnpm install -g \\\n  x.tgz")], [(2, "npm install -g x.tgz")])
 
     def test_comments_and_messages_are_not_commands(self):
         self.assertEqual(cmds("# npm install"), [])
@@ -105,12 +133,30 @@ class Check(unittest.TestCase):
             return g.check(Path(d), allowed)
 
     def test_an_exception_covers_its_exact_command_only(self):
-        allowed = {("a", "npm install"): "why"}
+        allowed = {("a", "npm install"): (1, "why")}
         self.assertEqual(self.run_check("npm install\n", allowed), (1, []))
         self.assertEqual(len(self.run_check("npm install x\n", allowed)[1]), 2)
 
     def test_a_stale_exception_fails(self):
-        self.assertEqual(len(self.run_check("npm ci\n", {("a", "npm install"): "why"})[1]), 1)
+        self.assertEqual(len(self.run_check("npm ci\n", {("a", "npm install"): (1, "why")})[1]), 1)
+
+    def test_an_exception_covers_its_count_only(self):
+        for runs, count, problems in ((2, 1, 1), (2, 2, 0), (1, 2, 1)):
+            allowed = {("a", "npm install"): (count, "why")}
+            self.assertEqual(len(self.run_check("npm install\n" * runs, allowed)[1]), problems, (runs, count))
+
+    def test_the_message_names_the_fix(self):
+        for line, fix in (
+            ("npm install", "Use `npm ci`"),
+            ("bun install", "Add --frozen-lockfile"),
+            ("yarn", "Add --immutable"),
+            ("npx tsc", "pass --no-install"),
+            ("npm exec tsc", "pass --no"),
+            ("pnpm dlx tsc", "`pnpm exec`"),
+            ("pnpx tsc", "`pnpm exec`"),
+            ("npm update", "remove it"),
+        ):
+            self.assertIn(fix, self.run_check(line + "\n", {})[1][0], line)
 
 
 if __name__ == "__main__":

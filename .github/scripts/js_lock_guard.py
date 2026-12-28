@@ -13,11 +13,13 @@ Accepted:  `npm ci`; `bun install --frozen-lockfile`;
 Rejected:  `npm install`, any bun/pnpm/yarn install without its flag, an `add` or
            an `update`, and commands that fetch a package to run it (`npx`,
            `npm exec`, `bunx`, `bun x`, `pnpm dlx`, `yarn dlx`) unless told not
-           to install, unless the exact command is listed in ALLOWED with a reason.
+           to install. So is any subcommand not listed in SAFE.
 
-An ALLOWED entry whose command is no longer in the recipe also fails, so the
-list only shrinks. Reads packages/*/*.sh as text; a command counts only where the
-shell would run one, so comments and messages do not match.
+Reads packages/*/*.sh as text. A tool's name counts wherever it stands as a word
+outside comments and quoted messages, so a wrapper (`timeout 600 npm install`)
+hides nothing. ALLOWED takes the exceptions: the exact command, how many times the
+package runs it, and why. A count that is too high fails too, so the list only
+shrinks.
 
 Exit codes: 0 = PASS, 1 = violations found, 2 = UNVERIFIED (no recipes found).
 """
@@ -27,41 +29,45 @@ from __future__ import annotations
 import os
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
-ALLOWED: dict[tuple[str, str], str] = {
-    (
-        "opencode-cli",
-        "bun install --ignore-scripts",
-    ): "#755: our bun rejects upstream's bun.lock; needs a lock made with our bun",
-    (
-        "kilocode-cli",
-        "bun install --ignore-scripts",
-    ): "#755: our bun rejects upstream's bun.lock; needs a lock made with our bun",
-    (
-        "next",
-        'npm install -g --prefix="$OUTPUT_DIR/usr/libexec/next" "/tmp/next-$MINIMAL_ARG_VERSION.tgz"',
-    ): "#755: next's runtime dependencies are not locked yet",
-    (
-        "next",
-        'npm install --ignore-scripts "sharp@$SHARP_VERSION" node-addon-api@8.9.2 node-gyp@13.0.2',
-    ): "#755: needs a lock for the sharp build, as letta-code has",
+ALLOWED: dict[tuple[str, str], tuple[int, str]] = {
+    ("opencode-cli", "bun install --ignore-scripts"): (
+        1,
+        "#755: our bun rejects upstream's bun.lock; needs a lock made with our bun",
+    ),
+    ("kilocode-cli", "bun install --ignore-scripts"): (
+        2,
+        "#755: the models.dev tree's install does not use its bun.lock yet; our bun rejects kilocode's bun.lock",
+    ),
+    ("next", 'npm install -g --prefix="$OUTPUT_DIR/usr/libexec/next" "/tmp/next-$MINIMAL_ARG_VERSION.tgz"'): (
+        1,
+        "#755: next's runtime dependencies are not locked yet",
+    ),
+    ("next", 'npm install --ignore-scripts "sharp@$SHARP_VERSION" node-addon-api@8.9.2 node-gyp@13.0.2'): (
+        1,
+        "#755: needs a lock for the sharp build, as letta-code has",
+    ),
 }
 
-# Where the shell starts a command: the line, a separator or group, or a keyword,
-# then any VAR=value prefixes. Matched against a line whose quoted text is masked.
+# A tool's name as a word, with its arguments. Matched against a line whose quoted
+# text is masked.
 COMMAND = re.compile(
-    r"""(?:^|&&|\|\||[;|({!`]|\b(?:if|elif|while|until|then|do|else|exec|command|env|time)\s)\s*
-        (?:[A-Za-z_]\w*=\S*\s+)*
-        (?P<cmd>(?:[^\s;&|()]*/)?(?P<tool>npm|npx|bun|bunx|pnpm|yarn)(?=[\s;&|)`]|$)(?P<args>[^;&|)`]*))""",
+    r"""(?:^|(?<=[\s;&|(){}!`"']))
+        (?P<cmd>(?:[^\s;&|(){}"']*/)?(?P<tool>npm|npx|bun|bunx|pnpm|pnpx|pnx|yarn|yarnpkg)(?=[\s;&|)}`"']|$)
+        (?P<args>[^;&|)`]*))""",
     re.VERBOSE,
 )
-# Subcommands that resolve versions, and those of them a lockfile flag makes safe.
-FLOATING = {
-    "npm": {"install", "i", "add", "update", "up", "upgrade", "exec", "x"},
-    "bun": {"install", "i", "add", "update", "x"},
-    "pnpm": {"install", "i", "add", "update", "up", "upgrade", "dlx"},
-    "yarn": {"install", "add", "up", "upgrade", "dlx"},
+# Where a tool's name is not run: a `for` list, and asking where the tool is.
+NOT_RUN = re.compile(r"\bfor\s+\w+\s+in\s[^;]*$|\b(?:command\s+-[vV]|which|type|hash)\s[^;&|]*$")
+# Subcommands that install nothing, or only what is already locked or installed.
+# Anything else is reported.
+SAFE = {
+    "npm": {"ci", "run", "run-script", "test", "pack", "pkg", "config", "rebuild", "prune"},
+    "bun": {"run", "build", "test", "pm"},
+    "pnpm": {"run", "exec", "test", "build", "pack", "config", "rebuild", "prune"},
+    "yarn": {"run", "test", "build", "pack", "config"},
 }
 INSTALL = {"install", "i"}
 LOCKED_FLAGS = {
@@ -73,10 +79,10 @@ LOCKED_FLAGS = {
 # Fetch-and-run commands, and the flags that keep them to what is installed. A flag
 # after the package name (after `--` for npm) goes to that package, so it does not count.
 RUN = {("npm", "exec"), ("npm", "x"), ("npx", ""), ("bun", "x"), ("bunx", "")}
+FETCH = RUN | {("pnpm", "dlx"), ("yarn", "dlx"), ("pnpx", ""), ("pnx", "")}
 NO_FETCH = ("--no", "--no-install")
 INFO = ("--version", "-v", "--help", "-h")
-# Subcommands that can follow an option without being its value.
-OTHER = {"ci", "run", "test", "pack", "config", "build", "link", "rebuild", "prune", "exec", "pm"}
+SCRIPT_FILE = re.compile(r"\.[cm]?[jt]sx?$")
 # Quoted text that is itself a script.
 SCRIPT_ARG = re.compile(r"(?:\b(?:ba|da)?sh\s+(?:-\w+\s+)*-\w*c|\beval)\s+$")
 
@@ -142,31 +148,53 @@ def logical_lines(text: str) -> list[tuple[int, str]]:
     return out
 
 
-def floats(tool: str, args: list[str]) -> bool:
-    """Whether this command can pick a package version at build time."""
-    if tool in ("npx", "bunx"):
-        sub, found = "", True
-    else:
-        words = [i for i, a in enumerate(args) if not a.startswith("-")]
-        # The word after an option may be its value (`npm --prefix d install`).
-        if len(words) > 1 and words[0] > 0 and args[words[0]] not in FLOATING[tool] | OTHER:
-            words = words[1:]
-        sub = args[words[0]] if words else ""
-        found = sub in FLOATING[tool] or (tool == "yarn" and not sub)
-    if (tool, sub) in RUN:
+def subcommand(tool: str, args: list[str]) -> str:
+    """The subcommand, or "" for none."""
+    if (tool, "") in FETCH:
+        return ""
+    known = SAFE[tool] | INSTALL
+    words = [i for i, a in enumerate(args) if not a.startswith("-")]
+    # The word after an option may be its value (`npm --prefix d install`).
+    while len(words) > 1 and words[0] > 0 and args[words[0] - 1].startswith("-") and args[words[0]] not in known:
+        words = words[1:]
+    return args[words[0]] if words else ""
+
+
+def advice(tool: str, args: list[str]) -> str:
+    """What to do about a command that can pick a package version at build time, or ""."""
+    tool = {"yarnpkg": "yarn"}.get(tool, tool)
+    args = [a for a in args if a not in ("]", "]]")]
+    if tool == "bun" and args and args[0] in ("-e", "--eval", "-p", "--print"):
+        return ""
+    sub = subcommand(tool, args)
+    if (tool, sub) in FETCH:
         own = args[args.index(sub) + 1 :] if sub else args
         ends = (i for i, a in enumerate(own) if a == "--" or (tool != "npm" and not a.startswith("-")))
         own = own[: next(ends, len(own))]
-        return not any(a in NO_FETCH or (not sub and a in INFO) for a in own)
-    if not found or (not sub and any(a in INFO for a in args)):
-        return False
-    if sub in INSTALL or not sub:
-        return not any(a in LOCKED_FLAGS[tool] for a in args)
-    return True
+        if not sub and (not args or any(a in INFO for a in own)):
+            return ""
+        if (tool, sub) in RUN:
+            if any(a in NO_FETCH for a in own):
+                return ""
+            flag = "--no" if tool == "npm" else "--no-install"
+            return f"it can download the package it runs. Add the package to the lockfile, then pass {flag}"
+        return f"it downloads the package it runs. Add the package to the lockfile, then use `{'yarn' if tool == 'yarn' else 'pnpm'} exec`"
+    if sub in INSTALL or (tool == "yarn" and not sub):
+        if any(a in LOCKED_FLAGS[tool] for a in args) or (not sub and any(a in INFO for a in args)):
+            return ""
+        use = f"Add {LOCKED_FLAGS[tool][0]}" if LOCKED_FLAGS[tool] else "Use `npm ci`"
+        return f"it picks dependency versions at build time. {use}, with a committed or upstream lockfile"
+    # A path is a script to run, or the tool's own file being copied.
+    if not sub or sub in SAFE[tool] or "/" in sub or (tool == "bun" and SCRIPT_FILE.search(sub)):
+        return ""
+    return (
+        f"`{tool} {sub}` is not known to keep to the lockfile. If it changes dependencies, remove it and "
+        "commit the changed lockfile; if it installs nothing, add it to SAFE in js_lock_guard.py"
+    )
 
 
-def unlocked(text: str) -> list[tuple[int, str]]:
-    """(line number, command) for each command that no lockfile governs."""
+def unlocked(text: str) -> list[tuple[int, str, str]]:
+    """(line number, command, advice) for each command that no lockfile governs."""
     found = []
     for n, line in logical_lines(text):
         masked = scan(line)[1]
@@ -174,27 +202,32 @@ def unlocked(text: str) -> list[tuple[int, str]]:
         while m := COMMAND.search(masked, pos):
             # The arguments can hold a command of their own: `npm run x "$(npm install)"`.
             pos = m.start("args")
-            if floats(m["tool"], re.sub("[\"']", "", m["args"]).split()):
-                found.append((n, " ".join(line[m.start("cmd") : m.end("cmd")].split())))
+            if NOT_RUN.search(masked[: m.start("cmd")]):
+                continue
+            # With no arguments, yarn installs; a path to it can also be a directory.
+            if not m["args"].strip("\"' ") and "/" in m["cmd"] and "bin/" not in m["cmd"]:
+                continue
+            if why := advice(m["tool"], re.sub("[\"']", "", m["args"]).split()):
+                found.append((n, " ".join(line[m.start("cmd") : m.end("cmd")].split()), why))
     return found
 
 
-def check(root: Path, allowed: dict[tuple[str, str], str]) -> tuple[int, list[str]]:
+def check(root: Path, allowed: dict[tuple[str, str], tuple[int, str]]) -> tuple[int, list[str]]:
     """(scripts read, problems)."""
     scripts = sorted((root / "packages").glob("*/*.sh"))
-    problems, used = [], set()
+    problems, used = [], Counter()
     for path in scripts:
         pkg = path.parent.name
-        for n, cmd in unlocked(path.read_text(encoding="utf-8", errors="replace")):
-            if (pkg, cmd) in allowed:
-                used.add((pkg, cmd))
-                continue
+        for n, cmd, why in unlocked(path.read_text(encoding="utf-8", errors="replace")):
+            used[pkg, cmd] += 1
+            if used[pkg, cmd] > allowed.get((pkg, cmd), (0, ""))[0]:
+                problems.append(f"{path.relative_to(root)}:{n}: `{cmd}`: {why} (AGENTS.md, Node pattern).")
+    for (pkg, cmd), (count, _) in sorted(allowed.items()):
+        if used[pkg, cmd] < count:
             problems.append(
-                f"{path.relative_to(root)}:{n}: `{cmd}` resolves dependencies at build time; "
-                "install from a lockfile (AGENTS.md, Node pattern)"
+                f"packages/{pkg}: ALLOWED lists `{cmd}` {count} time(s) and the scripts run it "
+                f"{used[pkg, cmd]} time(s). Lower the count, or delete the entry at 0."
             )
-    for pkg, cmd in sorted(set(allowed) - used):
-        problems.append(f"packages/{pkg}: ALLOWED lists `{cmd}`, which is gone; delete the entry")
     return len(scripts), problems
 
 
