@@ -1,5 +1,7 @@
-let { standaloneTest, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, .. } = import "minimal.ncl" in
+let { standaloneTest, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
+let grep = import "../grep/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let python = import "../python/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
@@ -57,5 +59,18 @@ let version = "2.19.0" in
 
   tests = {
     smoketest = standaloneTest "/usr/bin/fc-cache --version",
+    # The paths compiled into the library find the installed config, and that
+    # config names the usual font and cache directories.
+    config =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap, grep],
+        cmds = [
+          ["/bin/bash", "-c", "out=$(/usr/bin/fc-conflist 2>&1) || { echo \"$out\"; exit 1; }; grep -q '^+ /etc/fonts/fonts.conf:' <<<\"$out\" && grep -q '^+ .*/conf\\.d/' <<<\"$out\" || { echo \"fontconfig did not load /etc/fonts: $out\" >&2; exit 1; }"],
+          ["/bin/bash", "-c", "out=$(/usr/bin/fc-list 2>&1) && ! grep -i 'cannot load' <<<\"$out\""],
+          ["/bin/bash", "-c", "grep -q '<dir>/usr/share/fonts</dir>' /etc/fonts/fonts.conf"],
+          ["/bin/bash", "-c", "grep -q '<cachedir>/var/cache/fontconfig</cachedir>' /etc/fonts/fonts.conf"],
+        ],
+      } | Test,
   },
 } | BuildSpec
