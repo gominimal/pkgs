@@ -59,6 +59,7 @@ let esbuild_version = "0.28.2" in
   name = "node",
   build_deps = [
     { file = "build.sh" } | Local,
+    { file = "regen.sh" } | Local, # the regeneration steps node-lts shares; build.sh sources it
     # The release tarball nodejs.org publishes (same source as node-lts),
     # verifiable against https://nodejs.org/dist/v<version>/SHASUMS256.txt.
     # 26.12.1 carries upstream what this package used to patch in: the LIEF 1.x
