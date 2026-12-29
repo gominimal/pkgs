@@ -47,6 +47,12 @@ cd "$OPENTUI_DIR/packages/native"
 export ZIG_GLOBAL_CACHE_DIR="${OPENCODE_DIR%/*}/zig-global-cache"
 export ZIG_LOCAL_CACHE_DIR="$PWD/.zig-local-cache"
 
+# No download from here on: a proxy that refuses connections makes any attempt fail.
+offline() {
+  env -u no_proxy -u NO_PROXY http_proxy=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 \
+    all_proxy=http://127.0.0.1:9 "$@"
+}
+
 # Upstream's script builds FFmpeg from archives it downloads and checks. Give it
 # ours: our FFmpeg version, the zlib Source, and the nasm package. No URL is
 # left, so an archive we don't have fails the build instead of being fetched.
@@ -58,29 +64,33 @@ sed -i \
   -e 's|^const \([A-Z]*_*URL\) = .*|const \1 = "file:///add-this-archive-as-a-Source"|' \
   -e '/^  await download(NASM_URL, /d' \
   scripts/build-ffmpeg.ts
-grep -qx "const VERSION = \"${MINIMAL_ARG_FFMPEG_VERSION}\"" scripts/build-ffmpeg.ts
-grep -qx "const SHA256 = \"${ffmpeg_sha}\"" scripts/build-ffmpeg.ts
-[ "$(grep -c 'URL = "file:///add-this-archive-as-a-Source"' scripts/build-ffmpeg.ts)" = 3 ]
+for line in "const VERSION = \"${MINIMAL_ARG_FFMPEG_VERSION}\"" "const SHA256 = \"${ffmpeg_sha}\""; do
+  grep -qxF "$line" scripts/build-ffmpeg.ts || {
+    echo "ERROR: scripts/build-ffmpeg.ts has no line '$line'; update the sed above" >&2
+    exit 1
+  }
+done
+urls="$(grep -c 'URL = "file:///add-this-archive-as-a-Source"' scripts/build-ffmpeg.ts || true)"
+[ "$urls" = 3 ] || {
+  echo "ERROR: scripts/build-ffmpeg.ts has $urls URL constants, not 3; add a Source for each new archive and update the sed above" >&2
+  exit 1
+}
 if grep -q 'https\?://' scripts/build-ffmpeg.ts; then
   echo "ERROR: scripts/build-ffmpeg.ts still names a download" >&2
   exit 1
 fi
 nasm_dir="$(sed -n 's/^const NASM_VERSION = "\(.*\)"$/nasm-\1/p' scripts/build-ffmpeg.ts)"
-[ -n "$nasm_dir" ]
+[ -n "$nasm_dir" ] || { echo "ERROR: scripts/build-ffmpeg.ts no longer sets NASM_VERSION; update the sed above" >&2; exit 1; }
 mkdir -p .cache/ffmpeg/downloads ".cache/ffmpeg/tools/$nasm_dir"
 cp "$OPENCODE_DIR/../$ffmpeg_tar" "$OPENCODE_DIR/../zlib-${MINIMAL_ARG_ZLIB_VERSION}.tar.gz" .cache/ffmpeg/downloads/
 ln -s "$(command -v nasm)" ".cache/ffmpeg/tools/$nasm_dir/nasm"
 
 # The other Zig and C++ code it uses is vendored in the archive.
-sh scripts/prepare-zig-deps.sh
-bun scripts/build-ffmpeg.ts
+offline sh scripts/prepare-zig-deps.sh
+offline bun scripts/build-ffmpeg.ts
 # Upstream's release build for one target. The target names no CPU, so the code
 # is for the baseline one.
-zig build -Doptimize=ReleaseFast -Drequire-video "-Dlibrary-target=${ZIG_ARCH}-linux-gnu.2.17"
-if [ -n "$(ls -A "$ZIG_GLOBAL_CACHE_DIR/p" 2>/dev/null)" ]; then
-  echo "ERROR: zig fetched a package: $(ls "$ZIG_GLOBAL_CACHE_DIR/p")" >&2
-  exit 1
-fi
+offline zig build -Doptimize=ReleaseFast -Drequire-video "-Dlibrary-target=${ZIG_ARCH}-linux-gnu.2.17"
 LIBOPENTUI="$PWD/lib/${ZIG_ARCH}-linux/libopentui.so"
 objcopy --strip-unneeded "$LIBOPENTUI"
 
@@ -90,7 +100,7 @@ prebuilt="$(find node_modules packages/*/node_modules -path "*/@opentui/core-lin
 [ -n "$prebuilt" ] || { echo "ERROR: no prebuilt libopentui.so to replace" >&2; exit 1; }
 exports() { nm -D --defined-only "$1" | awk '{print $3}' | grep '^ot_\|^getBuildOptions$' | sort; }
 exports "$LIBOPENTUI" > exports.ours
-[ -s exports.ours ]
+[ -s exports.ours ] || { echo "ERROR: our libopentui.so exports no ot_* function" >&2; exit 1; }
 for f in $prebuilt; do
   exports "$f" | diff - exports.ours
   # A new file: bun may have hard-linked this one from its cache.
