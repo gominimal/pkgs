@@ -94,7 +94,7 @@ export CARGO_INCREMENTAL=0
 
 # 3. Kani's own bundler: builds the binaries, compiles the sysroot libraries
 #    with kani-compiler, and copies cbmc/goto-*/kissat from PATH.
-cargo run --release -p build-kani -- bundle "$version"
+cargo run --locked --release -p build-kani -- bundle "$version"
 
 mkdir -p "$OUTPUT_DIR/usr/lib/kani"
 tar -xof kani-"$version"-*.tar.gz -C "$OUTPUT_DIR/usr/lib/kani"

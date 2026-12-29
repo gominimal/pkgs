@@ -71,17 +71,34 @@ class Guard(unittest.TestCase):
 
     def test_comments_messages_and_other_words_are_not_commands(self):
         got, seen = problems({
-            "a": "# cargo build --release\necho 'run cargo build'\ncargo fetch --locked\n"
+            "a": "# cargo build --release\necho 'run cargo build'\ncargo tree\n"
                  "cp target/cargo build\nmy-cargo build\n",
         })
         self.assertEqual((got, seen), ([], 0))
 
     def test_allowed_package_passes_and_a_stale_entry_fails(self):
         scripts = {"a": "cargo build\n", "b": "cargo build --locked\n"}
-        self.assertEqual(problems(scripts, {"a": "why"})[0], [])
-        got, _ = problems(scripts, {"a": "why", "b": "why"})
+        a, b = ("a", "cargo build"), ("b", "cargo build")
+        self.assertEqual(problems(scripts, {a: "why"})[0], [])
+        got, _ = problems(scripts, {a: "why", b: "why"})
         self.assertEqual(len(got), 1)
-        self.assertIn("b: has no unlocked cargo build", got[0])
+        self.assertIn("b: no script runs `cargo build`", got[0])
+
+    def test_an_exception_covers_its_command_only(self):
+        got, _ = problems({"a": "cargo build\ncargo install x\n"}, {("a", "cargo build"): "why"})
+        self.assertEqual(len(got), 1)
+        self.assertIn("cargo install x", got[0])
+
+    def test_commands_that_resolve_are_read(self):
+        for sub in ("fetch", "test", "bench"):
+            got, _ = problems({"a": f"cargo {sub}\ncargo build --frozen\n"})
+            self.assertEqual(len(got), 1, sub)
+
+    def test_a_flag_at_the_end_of_a_subshell_or_string_counts(self):
+        for text in ("(cd x && cargo build --locked)", 'bash -c "cargo build --locked"', "cargo build --locked>log"):
+            self.assertEqual(problems({"a": text + "\n"}), ([], 1), text)
+        for text in ("(cd x && cargo fetch)", 'bash -c "cargo build"', "v=$(cargo build)"):
+            self.assertEqual(len(problems({"a": text + "\n"})[0]), 1, text)
 
     def test_every_exception_has_a_reason(self):
         self.assertTrue(all(g.UNLOCKED_ALLOWED.values()))

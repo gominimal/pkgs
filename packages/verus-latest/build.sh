@@ -161,8 +161,8 @@ ssize_t getrandom(void *buf, size_t n, unsigned int flags) {
 int getentropy(void *buf, size_t n) { getrandom(buf, n, 0); return 0; }
 SHIM
 gcc -shared -fPIC -O2 -o /tmp/detrand.so /tmp/detrand.c
-LD_PRELOAD=/tmp/detrand.so cargo build --release --workspace --exclude bump_crate_versions
-LD_PRELOAD=/tmp/detrand.so cargo run --release -p cargo-verus -- build --release --manifest-path vstd/Cargo.toml
+LD_PRELOAD=/tmp/detrand.so cargo build --locked --release --workspace --exclude bump_crate_versions
+LD_PRELOAD=/tmp/detrand.so cargo run --locked --release -p cargo-verus -- build --release --manifest-path vstd/Cargo.toml
 
 mkdir -p "$VDIR"
 cp -R target-verus/release/. "$VDIR/"
