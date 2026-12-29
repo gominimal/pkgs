@@ -9,7 +9,7 @@ let ripgrep = import "../ripgrep/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let zig = import "../zig/build.ncl" in
 
-let version = "2.6.7" in
+let version = "2.7.0" in
 # The terminal UI's native library, libopentui.so, is built here instead of
 # taken prebuilt from npm (gominimal/pkgs#2052). It must be the @opentui/core
 # version opencode's bun.lock names; build.sh fails on any other.
@@ -25,7 +25,7 @@ let zlib_version = "1.4" in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/anomalyco/opencode/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "0f77d5d2b259c8149bc89bbb5ef4d18cc659f336c64bca553aa8f103f2ef1f1c",
+      sha256 = "80e40681572056ebcd9e2edd1b28723935b49781c58af0b6734e77730503e344",
     } | Source,
     {
       url = "https://github.com/anomalyco/opentui/archive/refs/tags/v%{opentui_version}.tar.gz",
