@@ -35,7 +35,7 @@ if grep -A1 '^name = "tokio"$' Cargo.lock | grep -qE '^version = "(1[.]51[.](([0
 fi
 # <<< pkgmgr lock-patch
 
-cargo build --release
+cargo build --locked --release
 
 mkdir -p $OUTPUT_DIR/usr/bin
 cp target/release/jnv $OUTPUT_DIR/usr/bin

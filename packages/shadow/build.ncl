@@ -7,14 +7,14 @@ let libxcrypt = import "../libxcrypt/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let version = "4.21.0" in
+let version = "4.21.1" in
 {
   name = "shadow",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/shadow-%{version}.tar.xz",
-      sha256 = "3c27fa1a1beeb6761a732ee845adb93eb60d69220c472620fe204b4dd5966355",
+      sha256 = "152995040083fff50aab77be76e674efe1dab32958e03deb37f8cbd06efb0e5a",
     } | Source,
     base,
     make,

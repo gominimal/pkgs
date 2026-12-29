@@ -3,9 +3,8 @@ set -euo pipefail
 
 # mermaid-cli: npm ci from the committed package.json + package-lock.json
 # (gominimal/pkgs#755), the `pkgmgr import npm` flavor. `npm ci` pins the
-# WHOLE tree (202 packages, puppeteer included as mermaid-cli's peer) by
-# version + integrity; the `npm install -g` this replaces re-resolved it at
-# build time. --ignore-scripts: the one install script in the lock is
+# WHOLE tree (puppeteer included, as mermaid-cli's peer) by version +
+# integrity. --ignore-scripts: the one install script in the lock is
 # puppeteer's browser download, which we never want. chromium-headless-shell-bin
 # (a runtime dep) is the browser. PUPPETEER_SKIP_DOWNLOAD stays as a second
 # guard. Installed into a package-PRIVATE prefix, NOT the shared

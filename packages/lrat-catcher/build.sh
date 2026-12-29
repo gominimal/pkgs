@@ -11,6 +11,8 @@ want="$(lean --version | sed -n 's/^Lean (version \([0-9]*\.[0-9]*\)\.[0-9]*,.*/
 have="$(sed -n 's|^leanprover/lean4:v\([0-9]*\.[0-9]*\)\.[0-9]*$|\1|p' lean-toolchain)"
 if [ -z "$want" ] || [ "$have" != "$want" ]; then
   echo "ERROR: lrat-catcher's lean-toolchain is '$(cat lean-toolchain)' but the lean we ship is: $(lean --version)" >&2
+  echo "       The minor releases (X.Y) must match, and neither may be a release candidate." >&2
+  echo "       Move 'commit' in packages/lrat-catcher/build.ncl to a release whose lean-toolchain names our minor." >&2
   exit 1
 fi
 grep -q '"packages": \[\]' lake-manifest.json || { echo "ERROR: lrat-catcher now has Lake dependencies" >&2; exit 1; }

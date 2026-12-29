@@ -42,6 +42,6 @@ if grep -A1 '^name = "serde_json"$' Cargo.lock | grep -qE '^version = "1[.]0[.](
 fi
 # <<< pkgmgr lock-patch
 
-cargo build --release --no-default-features --features tui-crossplatform
+cargo build --locked --release --no-default-features --features tui-crossplatform
 mkdir -p "$OUTPUT_DIR/usr/bin"
 cp "target/release/dua" "$OUTPUT_DIR/usr/bin/"

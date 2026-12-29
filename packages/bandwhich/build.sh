@@ -75,6 +75,6 @@ if grep -A1 '^name = "url"$' Cargo.lock | grep -qE '^version = "2[.]5[.](([0-8])
 fi
 # <<< pkgmgr lock-patch
 
-cargo build --release
+cargo build --locked --release
 mkdir -p "$OUTPUT_DIR/usr/bin"
 cp "target/release/bandwhich" "$OUTPUT_DIR/usr/bin/"

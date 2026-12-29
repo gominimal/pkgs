@@ -1,5 +1,8 @@
-let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, OutputBin, Source, .. } = import "minimal.ncl" in
+let { subsetOf, Attrs, BuildSpec, Local, OutputBin, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
+let coreutils = import "../coreutils/build.ncl" in
+let curl = import "../curl/build.ncl" in
 let make = import "../make/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let linux_headers = import "../linux_headers/build.ncl" in
@@ -72,6 +75,48 @@ let branch = "3.4" in
     } | Attrs,
 
   tests = {
-    version = standaloneTest "/usr/bin/haproxy -vv",
+    # Mutual TLS: the trusted client certificate gets in; none, or another, does not.
+    client_cert_required =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap, coreutils, curl, openssl],
+        cmds = [
+          [
+            "/bin/bash",
+            "-c",
+            m%"
+              set -eu
+              refuse() { if "$@"; then echo "accepted but must be refused: $*" >&2; exit 1; fi; }
+              # A self-signed certificate is its own CA: "good" is the server's, "other" is not.
+              for n in good other; do
+                openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 2 -keyout $n.key -out $n.pem -subj /CN=$n -addext subjectAltName=IP:127.0.0.1 2>/dev/null
+              done
+              up() {
+                for _ in $(seq 100); do (exec 3<>/dev/tcp/127.0.0.1/18447) 2>/dev/null && return; sleep 0.1; done
+                echo "nothing listens on 18447" >&2; exit 1
+              }
+              openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 2 -keyout client.key -out client.pem -subj /CN=client 2>/dev/null
+              cat good.pem good.key > server.pem
+              cat > haproxy.cfg <<'CONF'
+              defaults
+                mode http
+                timeout connect 5s
+                timeout client 5s
+                timeout server 5s
+              frontend f
+                bind 127.0.0.1:18447 ssl crt server.pem ca-file client.pem verify required
+                http-request return status 200 content-type text/plain string hi
+              CONF
+              haproxy -db -f haproxy.cfg & srv=$!
+              trap 'kill $srv' EXIT
+              up
+              get() { curl -sSf --cacert good.pem "$@" https://127.0.0.1:18447/; }
+              test "$(get --cert client.pem --key client.key)" = hi
+              refuse get
+              refuse get --cert other.pem --key other.key
+            "%,
+          ],
+        ],
+      } | Test,
   },
 } | BuildSpec

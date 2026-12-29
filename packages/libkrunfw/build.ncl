@@ -16,7 +16,7 @@ let pyelftools = import "../pyelftools/build.ncl" in
 let python = import "../python/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let version = "5.6.4" in
+let version = "5.6.5" in
 let kernel_version = "6.12.115" in
 {
   name = "libkrunfw",
@@ -25,31 +25,23 @@ let kernel_version = "6.12.115" in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/libkrun/libkrunfw/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "5b92b6f2a5ee6a16583bd37014a37794451a00d120fceee104f84404118757d0",
+      sha256 = "b1ba766982d507bce7036b25abe7382aac156b9b914f63737f3e0c8884f9610f",
       extract = true,
       strip_prefix = "libkrunfw-%{version}",
     } | Source,
-    # Guest kernel source, vendored so the build is hermetic (the Makefile
-    # otherwise curls it into tarballs/ at build time).
-    #
-    # As of 5.6.4 libkrunfw no longer builds a vanilla kernel.org tarball plus
-    # its own patches/ (5.6.1 still used linux-6.12.109.tar.xz): it fetches a
-    # pre-patched tree from libkrun/linux, tagged
-    # v<FULL_VERSION>-<KERNEL_VERSION>, and its Makefile pins both:
-    #   KERNEL_VERSION = 6.12.115   (5.6.4)
-    #   KERNEL_TARBALL = tarballs/v$(FULL_VERSION)-$(KERNEL_VERSION).tar.gz
+    # Guest kernel source, vendored so the build is hermetic: a pre-patched
+    # tree from libkrun/linux, tagged v<FULL_VERSION>-<KERNEL_VERSION>. As of
+    # 5.6.5 the Makefile git-clones that tag; build.sh unpacks this archive in
+    # place of the clone.
     # ⚠ `kernel_version` must match KERNEL_VERSION at the top of the Makefile
-    # for the tag being pinned. build.sh checks this and fails loudly; without
-    # the check a mismatch surfaces only as "make: curl: No such file or
-    # directory".
+    # for the tag being pinned. build.sh checks this and fails loudly.
     #
     # sha256 is of GitHub's tag archive (codeload), verified to carry commit
-    # cb18e1849e6f8d8866f5e6f65fd428f1846726d4 (the tag's target) and the
-    # top-level dir linux-5.6.4-6.12.115/ the Makefile untars to. This relies
+    # 6db8539e5cd9a40f54408de7991e2a115fa43fd9 (the tag's target). This relies
     # on GitHub's archive bytes staying stable, as other tag-archive Sources here do.
     {
       url = "https://github.com/libkrun/linux/archive/refs/tags/v%{version}-%{kernel_version}.tar.gz",
-      sha256 = "050fcea96b607e49f135f270472bc95346c172c9d6df5f9256aeb6f7972675d5",
+      sha256 = "a8c515bfc34b10c022e636c9c6d06c3d1a23af42f6ae24647493342cee338cf1",
     } | Source,
     base,
     toolchain,

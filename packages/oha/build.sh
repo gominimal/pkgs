@@ -38,6 +38,7 @@ if grep -A1 '^name = "url"$' Cargo.lock | grep -qE '^version = "2[.]5[.](([0-8])
 fi
 # <<< pkgmgr lock-patch
 
+# url again, for the older series the generated check does not read.
 if grep -A1 '^name = "url"$' Cargo.lock | grep -qE '^version = "(0[.]|1[.]|2[.]([0-4][.]|5[.][0-8]"))'; then
   echo "ERROR: url below its security floor 2.5.9 is in Cargo.lock (RUSTSEC-2026-0592)" >&2
   exit 1

@@ -46,9 +46,9 @@ let zlib = import "../zlib/build.ncl" in
 #
 # The wrapper sets HERMES_DISABLE_LAZY_INSTALLS=1, so Hermes' package manager does
 # not download prebuilt tools or extras into HERMES_HOME at run time.
-let version = "1.1.0" in
-# The commit the v1.1.0 tag points at, recorded in the install stamp.
-let commit = "064c0c9df2d1df27a813b5978bcd11fd757dcb2d" in
+let version = "1.1.2" in
+# The commit the v1.1.2 tag points at, recorded in the install stamp.
+let commit = "d8778557d325ba4ad5c7da02ec9717c7e7b72e66" in
 # For tests: inside `tests`, `version` names the version test, not this string.
 let pkg_version = version in
 
@@ -58,7 +58,7 @@ let pkg_version = version in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/NousResearch/hermes-agent/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "8fd8a1fb0ef5ba975b5dc77fd75a7d10ae0b7a96ddd4529e6a4e367ab4e2b4f3",
+      sha256 = "286541abb2def8b508cc7b0e795efe30412b5e907cb4fb608f2a2d6c79ec908e",
       extract = true,
       strip_prefix = "hermes-agent-%{version}",
     } | Source,

@@ -47,7 +47,7 @@ if grep -A1 '^name = "url"$' Cargo.lock | grep -qE '^version = "2[.]5[.](([0-8])
 fi
 # <<< pkgmgr lock-patch
 
-cargo build --release
+cargo build --locked --release
 needed=$(readelf -d target/release/ruff | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p')
 if ! printf '%s\n' "$needed" | grep -q '^libzstd[.]so[.]1$'; then
   echo "ERROR: ruff does not link the system libzstd.so.1 (NEEDED: $(echo $needed))" >&2

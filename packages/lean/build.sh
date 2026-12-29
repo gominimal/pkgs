@@ -14,6 +14,14 @@ export LDFLAGS="-Wl,--build-id=none"
 export ARFLAGS=Drc
 export CXXFLAGS="${CFLAGS}"
 
+# `lean --githash`. Lake records it in every module's build trace, so without it the
+# oleans from Mathlib's cache count as stale and are rebuilt. CMake reads it from a git
+# checkout; GitHub writes the same commit into the header of the source archive.
+COMMIT=$(gzip -dc "../v${MINIMAL_ARG_VERSION}.tar.gz" | git get-tar-commit-id)
+[ "${#COMMIT}" -eq 40 ] || { echo "lean: no commit id in the source archive (got '$COMMIT')" >&2; exit 1; }
+sed -i "/message(STATUS \"Failed to read git_sha1\")/{n;s/set(GIT_SHA1 \"\")/set(GIT_SHA1 \"$COMMIT\")/;}" src/CMakeLists.txt
+grep -qF "set(GIT_SHA1 \"$COMMIT\")" src/CMakeLists.txt || { echo "lean: could not set GIT_SHA1 in src/CMakeLists.txt" >&2; exit 1; }
+
 cmake --preset release
 
 # Ship stage2, as upstream's releases do (lean4#15637). In stage1 the Init/Std/Lean
@@ -25,15 +33,26 @@ make -C build/release -j$(nproc) stage2
 
 STAGE=build/release/stage2
 
+GITHASH=$("$STAGE/bin/lean" --githash)
+[ "$GITHASH" = "$COMMIT" ] || { echo "lean: --githash is '$GITHASH', expected $COMMIT" >&2; exit 1; }
+
 mkdir -p "$OUTPUT_DIR/usr/bin"
-cp "$STAGE/bin/lean" "$STAGE/bin/lake" "$STAGE/bin/leanc" "$OUTPUT_DIR/usr/bin/"
-# leanchecker is optional but useful
-if [ -f "$STAGE/bin/leanchecker" ]; then
-  cp "$STAGE/bin/leanchecker" "$OUTPUT_DIR/usr/bin/"
-fi
-if [ -f "$STAGE/bin/leanmake" ]; then
-  cp "$STAGE/bin/leanmake" "$OUTPUT_DIR/usr/bin/"
-fi
+cp "$STAGE/bin/lean" "$STAGE/bin/lake" "$STAGE/bin/leanc" "$STAGE/bin/leanchecker" "$OUTPUT_DIR/usr/bin/"
+# Lake runs both by path in this directory: leanexport for `lake check` and the
+# comparator commands, leanir for modules with `compiler.postponeCompile`.
+cp "$STAGE/bin/leanexport" "$STAGE/bin/leanir" "$OUTPUT_DIR/usr/bin/"
+# leanmake is a wrapper around make and this makefile.
+cp "$STAGE/bin/leanmake" "$OUTPUT_DIR/usr/bin/"
+mkdir -p "$OUTPUT_DIR/usr/share/lean"
+cp "$STAGE/share/lean/lean.mk" "$OUTPUT_DIR/usr/share/lean/"
+
+# The library sources, where upstream's releases have them (<prefix>/src/lean). Lake puts
+# this directory on LEAN_SRC_PATH, which editors use to open a definition.
+mkdir -p "$OUTPUT_DIR/usr/src/lean"
+(cd src && find . -name '*.lean' ! -path '*/examples/*' -exec cp --parents -t "$OUTPUT_DIR/usr/src/lean" {} +)
+
+mkdir -p "$OUTPUT_DIR/usr/share/licenses/lean"
+cp LICENSE LICENSES "$OUTPUT_DIR/usr/share/licenses/lean/"
 
 # Libraries are under lib/lean/
 mkdir -p "$OUTPUT_DIR/usr/lib/lean"
