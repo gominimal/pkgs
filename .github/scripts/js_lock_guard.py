@@ -59,8 +59,13 @@ COMMAND = re.compile(
         (?P<args>(?:\$\([^()]*\)|[^;&|)`])*))""",
     re.VERBOSE,
 )
-# Where a tool's name is not run: a `for` list, and asking where the tool is.
-NOT_RUN = re.compile(r"\bfor\s+\w+\s+in\s[^;]*$|\b(?:command\s+-[vV]|which|type|hash)\s[^;&|]*$")
+# Where a tool's name is not run: a `for` list, and asking where the tool is. The
+# word that says so must itself be the command: `find . -type f -execdir npm install` is not.
+NOT_RUN = re.compile(
+    r"\bfor\s+\w+\s+in\s[^;]*$"
+    r"|(?:^|[;&|(){}!`]|\b(?:if|then|else|elif|while|until|do)\s)\s*"
+    r"(?:command\s+-[vV]|which|type|hash)\s[^;&|]*$"
+)
 # Subcommands that install nothing, or only what is already locked or installed.
 # Anything else is reported.
 SAFE = {
@@ -91,12 +96,12 @@ def scan(line: str) -> tuple[str, str]:
     """(line without its comment, the same with quoted text masked).
 
     Masking replaces what could start a command (blanks, separators, #) inside
-    quotes, position by position. The argument of `sh -c` or `eval` and a
-    `$(...)` in double quotes are run by a shell, so they stay. A line with an
+    quotes, position by position. The argument of `sh -c` or `eval`, and a
+    `$(...)` or backticks in double quotes, are run by a shell, so they stay. A line with an
     unclosed quote is returned unmasked: that can only report too much.
     """
     out: list[str] = []
-    quote, script, depth, i = "", False, 0, 0
+    quote, script, ticks, depth, i = "", False, False, 0, 0
     escaped = -1  # the position after an escaped character: not the start of a word
     while i < len(line):
         c = line[i]
@@ -114,10 +119,13 @@ def scan(line: str) -> tuple[str, str]:
                 out.append(";" if script else c)
             else:
                 out.append(c)
-        elif c == quote and not depth:
+        elif c == quote and not depth and not ticks:
             out.append(";" if script else c)
             quote, script = "", False
         elif script:
+            out.append(c)
+        elif quote == '"' and not depth and (ticks or c == "`"):
+            ticks ^= c == "`"
             out.append(c)
         elif quote == '"' and (depth or line.startswith("$(", i)):
             depth += (c == "(") - (c == ")")
@@ -159,6 +167,9 @@ def subcommand(tool: str, args: list[str]) -> str:
     # The word after an option may be its value (`npm --prefix d install`).
     while len(words) > 1 and words[0] > 0 and args[words[0] - 1].startswith("-") and args[words[0]] not in known:
         words = words[1:]
+    # Bare yarn installs, so its only word may be an option's value (`yarn --cwd d`).
+    if tool == "yarn" and len(words) == 1 and words[0] > 0 and args[words[0]] not in known:
+        return ""
     return args[words[0]] if words else ""
 
 
@@ -229,7 +240,7 @@ def check(root: Path, allowed: dict[tuple[str, str], tuple[int, str]]) -> tuple[
         if used[pkg, cmd] < count:
             problems.append(
                 f"packages/{pkg}: ALLOWED lists `{cmd}` {count} time(s) and the scripts run it "
-                f"{used[pkg, cmd]} time(s). Lower the count, or delete the entry at 0."
+                f"{used[pkg, cmd]} time(s). Lower the count in .github/scripts/js_lock_guard.py, or delete the entry at 0."
             )
     return len(scripts), problems
 
