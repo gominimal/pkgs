@@ -13,7 +13,7 @@ grep -q 'SOURCE_DATE_EPOCH' build.js
 # >>> pkgmgr npm-lock-patch (generated; regenerate with `pkgmgr lock-patch letta-code`, never edit)
 # npm-security-floors.patch moves entries of upstream's bun.lock to fixed releases; it is
 # only valid for the exact lock it was generated from.
-echo "16d4532e7af91eb8be35704503cab3ad2740d3597b4233ffa04f98c5feb56392  bun.lock" | sha256sum -c --status - || {
+echo "9d6fba6473ff8a20c6dd16fa8b9e498c856f0d2415c7dafbb95d812554174676  bun.lock" | sha256sum -c --status - || {
   echo "ERROR: upstream bun.lock changed; run: pkgmgr lock-patch letta-code" >&2
   exit 1
 }
