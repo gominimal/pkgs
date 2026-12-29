@@ -108,19 +108,26 @@ compose=$(sh ./compose-test "mailto:?to=a@example.org,b@example.org&cc=c@example
   echo "xdg-email: recipient list changed: $compose" >&2
   exit 1
 }
-# A percent-encoded UTF-8 address decodes to the same bytes in any locale.
-compose=$(LC_ALL=C.UTF-8 sh ./compose-test "mailto:user@b%C3%BCcher.example" "")
+# A percent-encoded UTF-8 address decodes to the same bytes in any locale. The
+# first check proves the test runs in a UTF-8 locale, where %c writes two bytes.
+[ "$(LC_ALL=en_US.UTF-8 awk 'BEGIN { printf "%c", 195 }' | wc -c)" -eq 2 ] || {
+  echo "xdg-email: awk does not use en_US.UTF-8, so the next test proves nothing" >&2
+  exit 1
+}
+compose=$(LC_ALL=en_US.UTF-8 sh ./compose-test "mailto:user@b%C3%BCcher.example" "")
 [ "$compose" = "$(printf "to='user@b\\303\\274cher.example,'")" ] || {
   echo "xdg-email: UTF-8 address changed: $compose" >&2
   exit 1
 }
 # --attach is an error, not dropped, when the mail client gets only the link.
-rc=0
-err=$(PATH="$PWD/scripts:$PATH" DE=generic sh scripts/xdg-email --attach "$PWD/build.sh" a@example.org 2>&1) || rc=$?
-case "$rc:$err" in
-  3:*"Run xdg-email again without --attach"*) ;;
-  *) echo "xdg-email: --attach without Thunderbird gave $rc: $err" >&2; exit 1 ;;
-esac
+for de in generic envvar xfce flatpak; do
+  rc=0
+  err=$(PATH="$PWD/scripts:$PATH" DE=$de sh scripts/xdg-email --attach "$PWD/build.sh" a@example.org 2>&1) || rc=$?
+  case "$rc:$err" in
+    3:*"Run xdg-email again without --attach"*) ;;
+    *) echo "xdg-email: --attach with DE=$de gave $rc: $err" >&2; exit 1 ;;
+  esac
+done
 
 install -d "$OUTPUT_DIR/usr/bin"
 for s in $SCRIPTS; do
