@@ -11,7 +11,7 @@ let diffutils = import "../diffutils/build.ncl" in
 let oniguruma = import "../oniguruma/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
 
-let version = "0.26.2" in
+let version = "0.26.3" in
 {
   name = "delta",
   build_deps = [
@@ -22,7 +22,7 @@ let version = "0.26.2" in
     { file = "security-floors-lock.patch" } | Local,
     {
       url = "gs://minimal-staging-archives/dandavison/delta/%{version}.tar.gz",
-      sha256 = "4829d8371355dd4c6e85823b5de7fd303dec024295164881157c1d557d32eaf6",
+      sha256 = "a0b441d967d0bd1e67bad6ee392ada33d33a9d51ec28fda843e5db83a06e665a",
       extract = true,
       strip_prefix = "delta-%{version}",
     } | Source,
