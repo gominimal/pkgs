@@ -26,11 +26,11 @@ let version = "9.1" in
   name = "ffmpeg",
   build_deps = [
     { file = "build.sh" } | Local,
-    # 40 upstream commits, unchanged and in upstream order, each fixing one
-    # memory-safety CVE in a libavfilter filter we build: CVE-2026-151018 to
-    # 151045 (not 151022), 156402 to 156407, 156410 to 156416. They are on
-    # FFmpeg master, not in 9.1 or on release/9.1. The other CVEs of the two
-    # batches are in filters this build leaves out; build.sh checks that.
+    # 45 upstream commits, unchanged, each fixing one memory-safety CVE in a
+    # libavfilter filter we build: CVE-2026-151018 to 151045 (not 151022),
+    # 156402 to 156407, 156410 to 156416, 161862 to 161866. They are on FFmpeg
+    # master, not in 9.1. The other CVEs of the first two batches are in filters
+    # this build leaves out; build.sh checks that.
     { file = "cve-2026-filters.patch" } | Local,
     {
       url = "https://ffmpeg.org/releases/ffmpeg-%{version}.tar.xz",
