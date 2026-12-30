@@ -1,6 +1,9 @@
 #!/bin/sh
 set -ex
 
+# python-bootstrap, not python: a python, openssl or sqlite bump must not rebuild this.
+export PATH="/usr/lib/python-bootstrap/bin:$PATH"
+
 V="$MINIMAL_ARG_VERSION"
 
 tar -xof "llvm-project-$V.src.tar.xz"

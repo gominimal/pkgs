@@ -6,7 +6,7 @@ let expat = import "../expat/build.ncl" in
 let make = import "../make/build.ncl" in
 let openssl = import "../openssl/build.ncl" in
 let pcre2 = import "../pcre2/build.ncl" in
-let python = import "../python/build.ncl" in
+let python-bootstrap = import "../python-bootstrap/build.ncl" in
 let base = import "../base/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
@@ -30,7 +30,7 @@ let version = "2.98.0" in
     base,
     gettext,
     make,
-    python,
+    python-bootstrap,
     # git 2.55 builds a Rust component (libgitcore.a) via cargo; supplies the toolchain.
     rust,
     toolchain,

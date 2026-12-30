@@ -1,6 +1,9 @@
 #!/bin/sh
 set -ex
 
+# python-bootstrap, not python: a python, openssl or sqlite bump must not rebuild this.
+export PATH="/usr/lib/python-bootstrap/bin:$PATH"
+
 tar -xof llvm-21.1.8.src.tar.xz
 tar -xof cmake-21.1.8.src.tar.xz
 mv cmake-21.1.8.src cmake

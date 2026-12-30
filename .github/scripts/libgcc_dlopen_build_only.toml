@@ -7,4 +7,4 @@
 # it in runtime_deps. Each entry says why it cannot take gcc-runtime.
 
 [build_only."python-bootstrap"]
-reason = "Runs only inside glibc's build (configure and scripts/*.py). It is in gcc's build graph (gcc -> glibc -> python-bootstrap), so gcc_runtime_guard rule 4 forbids gcc-runtime in it, and glibc's build never cancels or exits a thread."
+reason = "Runs only inside builds. It is in gcc's build graph (gcc -> glibc -> python-bootstrap), so gcc_runtime_guard rule 4 forbids gcc-runtime in it, and glibc's build never cancels or exits a thread. The other packages that build with it have gcc's libgcc_s in the build box, from toolchain."
