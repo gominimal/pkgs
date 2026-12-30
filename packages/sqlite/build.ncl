@@ -15,6 +15,7 @@ let version = "3.55.0" in
   build_deps = [
     { file = "build.sh" } | Local,
     { file = "fts5-cve-2026-12.patch" } | Local,
+    { file = "cve-2026-12-30.patch" } | Local,
     {
       # ⚠ Nothing below derives from `version` above: the mirrored archive name
       # carries the zero-padded release number (major, then two digits per
@@ -104,6 +105,165 @@ let version = "3.55.0" in
                 INSERT INTO ft(ft) VALUES('integrity-check');" 2>&1) || fail "pgsz=65536: $out"
               [ "$out" = 1 ] || fail "pgsz=65536: expected rowid 1, got: $out"
               echo "fts5-backports: ok"
+            "%
+          ],
+        ],
+      } | Test,
+
+    # cve-2026-12-30.patch, from upstream's own regression tests for the fixes.
+    # CVE-2026-162312 has none here: upstream tests it by injecting OOMs.
+    trunk-backports =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap],
+        cmds = [
+          [
+            "/usr/bin/bash",
+            "-c",
+            m%"
+              set -u
+              fail() { echo "FAIL: $*" >&2; exit 1; }
+              db() { /usr/bin/sqlite3 -batch -bail :memory: 2>&1; }
+
+              # CVE-2026-161338 (fts5savepoint.test 7.*): a flush re-entered
+              # through xSavepoint.
+              out=$(db <<'END'
+              PRAGMA foreign_keys = ON;
+              PRAGMA recursive_triggers = ON;
+              CREATE VIRTUAL TABLE t USING fts5(a, tokendata=1);
+              INSERT INTO t(t, rank) VALUES('secure-delete', 1);
+              INSERT INTO t(rowid, a) VALUES(1, 'aaa w1'), (2, 'aaa w2'), (3, 'aaa w3');
+              CREATE TABLE log(x INTEGER PRIMARY KEY);
+              INSERT INTO log SELECT rowid FROM t;
+              CREATE TRIGGER trg BEFORE DELETE ON log BEGIN
+                DELETE FROM t WHERE rowid = old.x;
+              END;
+              CREATE TABLE fk_child(k REFERENCES t_config(k));
+              INSERT OR REPLACE INTO log SELECT rowid FROM t WHERE t MATCH 'aaa';
+              INSERT INTO t(t) VALUES('integrity-check');
+              SELECT count(*), (SELECT group_concat(x) FROM log) FROM t;
+              END
+              ) || fail "CVE-2026-161338: $out"
+              [ "$out" = '0|1,2,3' ] || fail "CVE-2026-161338: got: $out"
+
+              # CVE-2026-161339 (fts5savepoint.test 10.*): a flush while an
+              # ORDER BY rank query reads the table.
+              out=$(db <<'END'
+              PRAGMA trusted_schema = on;
+              PRAGMA foreign_keys = ON;
+              CREATE TABLE base(id INTEGER PRIMARY KEY, a);
+              CREATE VIRTUAL TABLE t2 USING fts5(x);
+              CREATE VIRTUAL TABLE t2v USING fts5vocab(t2, row);
+              INSERT INTO t2(t2, rank) VALUES('secure-delete', 1);
+              INSERT INTO t2(rowid, x) VALUES(2, 'foo');
+              CREATE TABLE fk_child(k REFERENCES t2_config(k));
+              CREATE VIEW cv(id, a) AS
+                SELECT id, a FROM base WHERE (SELECT count(*) FROM t2v)>=0;
+              CREATE VIRTUAL TABLE u USING fts5(a, content=cv, content_rowid=id);
+              INSERT INTO u(u, rank) VALUES('pgsz', 32);
+              WITH RECURSIVE c(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM c WHERE i<20)
+                INSERT INTO base SELECT i, 'aaa w' || i FROM c;
+              INSERT INTO u(rowid, a) SELECT id, a FROM base;
+              BEGIN;
+              INSERT INTO u(rowid, a) VALUES(999, 'first');
+              SAVEPOINT a;
+              SAVEPOINT b;
+              SAVEPOINT c;
+              ROLLBACK TO a;
+              INSERT INTO u(rowid, a) VALUES(1000, 'pending zzz');
+              DELETE FROM t2 WHERE rowid=2;
+              SELECT rowid FROM u
+              WHERE u MATCH 'aaa' AND rank MATCH 'highlight(0, ''['', '']'')'
+              ORDER BY rank LIMIT 3;
+              COMMIT;
+              END
+              ) || fail "CVE-2026-161339: $out"
+              [ "$out" = $'1\n10\n11' ] || fail "CVE-2026-161339: got: $out"
+
+              # CVE-2026-162306 (fts5vocab2.test 10.*): an fts5vocab table on a
+              # view that reads no fts5 table must not open.
+              if out=$(db <<'END'
+              CREATE VIRTUAL TABLE u USING fts5(a);
+              INSERT INTO u VALUES('alpha beta');
+              CREATE VIRTUAL TABLE f4 USING fts4(body);
+              CREATE VIEW d(d) AS SELECT body FROM f4;
+              CREATE VIRTUAL TABLE tv USING fts5vocab(d, row);
+              INSERT INTO f4(body) SELECT (u+1) || ' id' FROM u WHERE u MATCH '*id';
+              SELECT rowid, (SELECT group_concat(term) FROM tv) FROM u
+              WHERE u MATCH 'alpha';
+              END
+              ); then
+                fail "CVE-2026-162306: opened: $out"
+              fi
+              case $out in
+                *"no such fts5 table: main.d"*) ;;
+                *) fail "CVE-2026-162306: wrong error: $out" ;;
+              esac
+
+              # CVE-2026-162305 (rtree1.test 34.*): comments hide two of the
+              # auxiliary columns; they must read as NULL.
+              out=$(db <<'END'
+              CREATE VIRTUAL TABLE rt USING rtree(id,x0,x1,+--
+              q,+"
+              b --",+
+              x);
+              INSERT INTO rt VALUES(1,0,1,'abc');
+              SELECT * FROM rt_rowid;
+              END
+              ) || fail "CVE-2026-162305: $out"
+              [ "$out" = '1|1|abc||' ] || fail "CVE-2026-162305: got: $out"
+
+              # CVE-2026-162307 (misc007.sql 2600, 2610): a segment root that
+              # ends inside a varint.
+              if out=$(db <<'END'
+              .dbconfig defensive off
+              PRAGMA page_size = 512;
+              CREATE VIRTUAL TABLE t USING fts4(a);
+              CREATE TABLE doc(s);
+              WITH RECURSIVE c(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM c WHERE i<150)
+              INSERT INTO doc SELECT group_concat(format('w%05d',i), ' ') FROM c;
+              INSERT INTO t(a) SELECT s FROM doc;
+              INSERT INTO t(a) SELECT s FROM doc;
+              CREATE TABLE sd AS
+                SELECT level, idx, start_block, leaves_end_block, end_block,
+                       hex(root) AS r FROM t_segdir;
+              DROP TABLE t_segdir;
+              CREATE VIEW t_segdir AS
+                SELECT level, idx, start_block, leaves_end_block, end_block,
+                       unhex(r) AS root FROM sd;
+              UPDATE sd SET r = '01FFFFFFFFFFFFFF';
+              INSERT INTO t(t) VALUES('merge=1,2');
+              END
+              ); then
+                fail "CVE-2026-162307: merged a corrupt segment: $out"
+              fi
+              case $out in
+                *"database disk image is malformed"*) ;;
+                *) fail "CVE-2026-162307: wrong error: $out" ;;
+              esac
+
+              # CVE-2026-162442 (misc005.sql 3100, 3110): each column counts for
+              # the height of its expression.
+              cols() {
+                db <<END
+              CREATE TABLE t1(c0 INT,
+                g1 AS (abs(abs(abs(abs(c0))))),
+                g2 AS (abs(abs(abs(abs(g1))))));
+              INSERT INTO t1(c0) VALUES(-7);
+              .limit expr_depth $1
+              SELECT g2 FROM t1;
+              END
+              }
+              out=$(cols 12) || fail "CVE-2026-162442: $out"
+              case $out in *7) ;; *) fail "CVE-2026-162442: got: $out" ;; esac
+              if out=$(cols 11); then
+                fail "CVE-2026-162442: accepted 12 levels with a limit of 11: $out"
+              fi
+              case $out in
+                *"generated columns nested too deep"*) ;;
+                *) fail "CVE-2026-162442: wrong error: $out" ;;
+              esac
+              echo "trunk-backports: ok"
             "%
           ],
         ],
