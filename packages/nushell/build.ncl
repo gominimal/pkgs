@@ -1,6 +1,8 @@
-let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, OutputBin, Source, .. } = import "minimal.ncl" in
+let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, OutputBin, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let detbuild = import "../detbuild/build.ncl" in
+let patch = import "../patch/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
@@ -20,8 +22,13 @@ let version = "0.118.0" in
       extract = true,
       strip_prefix = "nushell-%{version}",
     } | Source,
+    # CVE-2026-160827, CVE-2026-160828: `into sqlite` and `stor update` put
+    # record keys into SQL unquoted. Upstream ff2047e4 (nushell/nushell#20113),
+    # merged after 0.118.0.
+    { file = "sqlite-identifiers.patch" } | Local,
     base,
     detbuild,
+    patch,
     rust,
     toolchain,
     openssl,
@@ -53,5 +60,38 @@ let version = "0.118.0" in
 
   tests = {
     smoketest = standaloneTest "/usr/bin/nu --version",
+
+    # CVE-2026-160828: a record key must name one column. Unquoted, the second
+    # update's key became `SET b = 9, a = ?1` and changed both columns.
+    stor-update-key =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap],
+        cmds = [
+          [
+            "/usr/bin/bash",
+            "-c",
+            m%"
+              set -u
+              fail() { echo "FAIL: $*" >&2; exit 1; }
+              setup='stor create -t t -c {a: int, b: int} | ignore; stor insert -t t -d {a: 1, b: 2} | ignore;'
+              show='stor open | query db "SELECT a, b FROM t" | to nuon'
+
+              out=$(/usr/bin/nu -n -c "$setup stor update -t t -u {a: 5} | ignore; $show" 2>&1) ||
+                fail "a plain update failed: $out"
+              case $out in *5*2*) ;; *) fail "a plain update gave: $out" ;; esac
+
+              if out=$(/usr/bin/nu -n -c "$setup stor update -t t -u {'b = 9, a': 5} | ignore; $show" 2>&1); then
+                fail "a record key was run as SQL: $out"
+              fi
+              case $out in
+                *"no such column"*) ;;
+                *) fail "failed for another reason: $out" ;;
+              esac
+              echo "stor-update-key: ok"
+            "%
+          ],
+        ],
+      } | Test,
   },
 } | BuildSpec
