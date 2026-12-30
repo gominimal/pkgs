@@ -9,6 +9,7 @@ let flex = import "../flex/build.ncl" in
 let m4 = import "../m4/build.ncl" in
 let make = import "../make/build.ncl" in
 let openssl = import "../openssl/build.ncl" in
+let patch = import "../patch/build.ncl" in
 let perl = import "../perl/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -25,6 +26,11 @@ let version = "6.12.123" in
       extract = true,
       strip_prefix = "linux-%{version}",
     } | Source,
+    # CVE-2026-157840 (ConfusedTCP): a remote sender can make an IPv6 TCP socket
+    # cache an IPv4 route, and the kernel then reads past its end. Upstream
+    # 10d1066aa67c, as queued for the 6.12 stable series (stable-queue.git,
+    # queue-6.12). Not in 6.12.123: drop it on the first 6.12 release that has it.
+    { file = "CVE-2026-157840.patch" } | Local,
     base,
     bc,
     bison,
@@ -33,6 +39,7 @@ let version = "6.12.123" in
     m4,
     make,
     openssl,
+    patch,
     perl,
     pkgconf,
     toolchain,
