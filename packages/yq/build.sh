@@ -1,6 +1,9 @@
 #!/bin/sh
 set -ex
 
+# Backported security fix; see build.ncl.
+patch -Np1 -F0 -i CVE-2026-155915.patch
+
 export GOROOT=/usr/go
 export GONOSUMCHECK=*
 export GONOSUMDB=*
