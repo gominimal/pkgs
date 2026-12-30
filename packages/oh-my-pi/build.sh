@@ -37,7 +37,7 @@ export RUSTC_BOOTSTRAP=1
 # not floored (unreachable): zip 7.4.0 RUSTSEC-2026-0548
 # security-floors-lock.patch is a cargo-resolved delta against upstream's Cargo.lock; it is
 # only valid for the exact lock it was generated from.
-echo "01a8e83d6d57b18c8ff55443338bb3d5162dd72b1d6b442f173f027445df243f  Cargo.lock" | sha256sum -c --status - || {
+echo "86dafb03c3d20d08c2a4fca90bc749d7a3619f19127ed7392eaac7b100273c59  Cargo.lock" | sha256sum -c --status - || {
   echo "ERROR: upstream Cargo.lock changed; run: pkgmgr lock-patch oh-my-pi" >&2
   exit 1
 }
