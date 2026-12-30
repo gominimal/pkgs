@@ -3,9 +3,6 @@ set -euo pipefail
 
 # Source tarball is extracted with strip_prefix, so we're already in the kernel tree.
 
-# Backported security fix; see build.ncl.
-patch -Np1 -F0 -i CVE-2026-157840.patch
-
 JOBS=$(nproc)
 
 # Reproducibility: the kernel bakes build time/user/host into the image
