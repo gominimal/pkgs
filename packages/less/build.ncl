@@ -19,6 +19,10 @@ let version = "710" in
     # reached the terminal unfiltered. Upstream 7590475b, first in the 713
     # beta; 710 is the latest release.
     { file = "CVE-2026-145754.patch" } | Local,
+    # CVE-2026-158802: with -R, an OSC type number that overflows could wrap to
+    # an allowed one and pass the filter. Upstream 84ffeea7, first in the 715
+    # beta.
+    { file = "CVE-2026-158802.patch" } | Local,
     base,
     make,
     patch,
