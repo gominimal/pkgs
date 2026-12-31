@@ -4,12 +4,11 @@
 # deps/amaro/package.json is that version), and amaro-wasm builds the swc wasm for every
 # distinct version listed there, from that version's tag tarball pinned in `tag_sha256`. So a
 # node bump that moves its bundled amaro edits this file and the sha256 of the shipped wasm
-# module in that node's build.sh, and amaro-wasm rebuilds with it in the same change. Where that
-# pin lives depends on the amaro layout: node (amaro 1.3+, module in lib/wasm.js and
-# dist/internal.js) holds it in `AMARO_SHIPPED`; node-lts (amaro up to 1.2, module in
-# dist/index.js) on its `splice deps/amaro/dist/index.js` line. pkgmgr's updater rewrites the
-# entry and pins the new tag tarball; it re-derives the shipped-module pin for the dist/index.js
-# layout only, so for 1.3+ check `AMARO_SHIPPED` by hand.
+# module (`AMARO_SHIPPED` in that node's build.sh), and amaro-wasm rebuilds with it in the same
+# change. The module is in lib/wasm.js and dist/internal.js for amaro 1.3+ (node), and in
+# dist/index.js up to 1.2 (node-lts). pkgmgr's updater rewrites the entry and pins the new tag
+# tarball; it re-derives `AMARO_SHIPPED` for the dist/index.js layout only, so for 1.3+ check
+# it by hand.
 {
   bundled = {
     node = "1.3.0",

@@ -4,6 +4,7 @@ set -ex
 tar -xof "less-$MINIMAL_ARG_VERSION.tar.gz"
 cd "less-$MINIMAL_ARG_VERSION"
 patch -Np1 -i ../CVE-2026-145754.patch
+patch -Np1 -F0 -i ../CVE-2026-158802.patch
 
 case $(uname -m) in
   x86_64)  MARCH="-march=x86-64-v3" ;;

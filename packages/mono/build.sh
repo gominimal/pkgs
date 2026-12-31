@@ -79,8 +79,21 @@ NOCONFIGURE=1 ./autogen.sh
 JOBS=$(( $(nproc) / 4 ))
 [ "$JOBS" -lt 1 ] && JOBS=1
 
-make -j"$JOBS"
-make DESTDIR=$OUTPUT_DIR install
+# Reproducibility (AOT address layer): mono's AOT compiler (run by make for
+# mscorlib, mcs and the Roslyn assemblies) embeds addresses from its own process
+# into the generated code: some call displacements and 8-byte constants in .text
+# of the *.dll.so/*.exe.so images change with the address space layout. This is
+# an upstream bug; as a workaround, run both make steps with address
+# randomisation off, so every build sees the same layout. The build box has
+# neither setarch nor cc, so build a tiny setarch -R equivalent with gcc:
+# personality(ADDR_NO_RANDOMIZE) is inherited across exec and fork, so it covers
+# everything make starts. It is arch-independent (x86_64 and aarch64 alike).
+printf '%s\n' '#include <sys/personality.h>' '#include <unistd.h>' '#include <stdio.h>' 'int main(int c, char **v) { if (personality(ADDR_NO_RANDOMIZE) == -1) { perror("personality"); return 126; } execvp(v[1], v + 1); perror("exec"); return 127; }' > noaslr.c
+gcc -O1 -o noaslr noaslr.c
+NOASLR="$PWD/noaslr"
+"$NOASLR" sh -c 'echo "noaslr personality: $(cat /proc/self/personality)"'
+"$NOASLR" make -j"$JOBS"
+"$NOASLR" make DESTDIR=$OUTPUT_DIR install
 
 # Reproducibility (install layer): scripts/Makefile.am generates the five mdoc-*
 # wrappers with ONE multi-target rule whose loop writes all five files. Under a

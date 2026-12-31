@@ -13,7 +13,7 @@ let perl = import "../perl/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let version = "0.8.1" in
+let version = "0.8.3" in
 {
   name = "maki-cli",
 
@@ -22,7 +22,7 @@ let version = "0.8.1" in
     { file = "wrapper.sh" } | Local,
     {
       url = "https://github.com/tontinton/maki/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "69e8c3f64f5a0fa2d0633bec46d1519514d143f270048fe895595a20d65f8514",
+      sha256 = "18520424ecab001ae64e5adc301f76da20561f800b47146d88fffc726537d546",
       extract = true,
       strip_prefix = "maki-%{version}",
     } | Source,

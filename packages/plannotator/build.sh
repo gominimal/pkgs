@@ -16,6 +16,16 @@ case "$(uname -m)" in
   *) echo "unsupported arch: $(uname -m)" >&2; exit 1 ;;
 esac
 
+# >>> pkgmgr npm-lock-patch (generated; regenerate with `pkgmgr lock-patch plannotator`, never edit)
+# npm-security-floors.patch moves entries of upstream's bun.lock to fixed releases; it is
+# only valid for the exact lock it was generated from.
+echo "e48ed8c4f173a561eed9c4e310ab28340127d106d132a09bc15937eed3a807d2  bun.lock" | sha256sum -c --status - || {
+  echo "ERROR: upstream bun.lock changed; run: pkgmgr lock-patch plannotator" >&2
+  exit 1
+}
+patch -Np1 -i npm-security-floors.patch
+# <<< pkgmgr npm-lock-patch
+
 # --ignore-scripts: node-pty's install script shells out to node-gyp, which we
 # do not ship, and the build dies with "node-gyp: command not found". Skipping
 # it is safe for the artifact we produce. Upstream's own

@@ -1,6 +1,6 @@
 let { standaloneTest, BuildSpec, Local, OutputBin, OutputData, Source, .. } = import "minimal.ncl" in
 
-let version = "3.5.2" in
+let version = "3.5.3" in
 
 let base-build = import "../base-build/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
@@ -21,7 +21,7 @@ let zstd = import "../zstd/build.ncl" in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/RsyncProject/rsync/releases/download/v%{version}/rsync-%{version}.tar.gz",
-      sha256 = "a10d591825251e070f74c98df3daad195def4ed81b4a2de16169026aea33f6c8",
+      sha256 = "5e7bf581746e89bceb8f07ee0737e8e507ce8502a939354a24da1411c4dc8446",
       extract = true,
       strip_prefix = "rsync-%{version}",
     } | Source,

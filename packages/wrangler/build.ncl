@@ -3,11 +3,13 @@ let base-build = import "../base-build/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let node-lts = import "../node-lts/build.ncl" in
 
-let version = "4.176.2" in
+let version = "4.177.0" in
 {
   name = "wrangler",
   build_deps = [
     { file = "build.sh" } | Local,
+    { file = "package.json" } | Local,
+    { file = "package-lock.json" } | Local,
     base-build,
     node-lts,
   ],

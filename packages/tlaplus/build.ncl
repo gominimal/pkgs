@@ -9,19 +9,19 @@ let grep = import "../grep/build.ncl" in
 let bash = import "../bash/build.ncl" in
 let jdk = import "../jdk/build.ncl" in
 
-let version = "1.7.4" in
-# The commit the v1.7.4 tag points at; stamped into the jar manifest, where TLC
+let version = "1.8.0" in
+# The commit the v1.8.0 tag points at; stamped into the jar manifest, where TLC
 # reads its revision from (TLC prints it in its startup banner).
-let commit = "5a47802b5c391f59ecdd44117981f4ff8c0656ba" in
+let commit = "7c00e6c4f31e587b17fdd8a9a619ddd150d2bd6e" in
 {
   name = "tlaplus",
   build_deps = [
     { file = "build.sh" } | Local,
     { file = "DeterministicJar.java" } | Local,
     {
-      # refs/tags/ is spelled out: upstream also has a *branch* named v1.7.4.
+      # refs/tags/ is spelled out: upstream names some branches like its tags.
       url = "https://github.com/tlaplus/tlaplus/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "eb4e54b6c8dc4945cbd697dbfe55819b6fc3f13fe9561afd7d6523c18ea4c350",
+      sha256 = "13ca14f1cd173931cdaceb6866f79d32f642e943b301c5529487dbcf4248fa0d",
       extract = true,
       strip_prefix = "tlaplus-%{version}",
     } | Source,
@@ -48,12 +48,13 @@ let commit = "5a47802b5c391f59ecdd44117981f4ff8c0656ba" in
   attrs =
     {
       upstream_version = version,
-      # MIT is TLA+ itself. tla2tools.jar also bundles the class files of two
-      # jars upstream vendors prebuilt in lib/javax.mail/ (as upstream's own
-      # jar does): Jakarta Mail 1.6.3 (EPL-2.0 / GPL-2.0 with Classpath
-      # exception / EDL-1.0 = BSD-3-Clause) and Apache Geronimo Activation 1.1
-      # (Apache-2.0).
-      license_spdx = "MIT AND Apache-2.0 AND (EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0 OR BSD-3-Clause)",
+      # MIT is TLA+ itself, which also carries Commons Math sources
+      # (Apache-2.0). tla2tools.jar bundles the class files of the jars upstream
+      # vendors prebuilt in lib/ (as upstream's own jar does): Jakarta Mail
+      # (EPL-2.0 / GPL-2.0 with Classpath exception / EDL-1.0 = BSD-3-Clause),
+      # Apache Geronimo Activation, Gson and prettier4j (Apache-2.0), JLine
+      # (BSD-3-Clause) and Eclipse LSP4J (EPL-2.0 / EDL-1.0 = BSD-3-Clause).
+      license_spdx = "MIT AND Apache-2.0 AND BSD-3-Clause AND (EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0 OR BSD-3-Clause) AND (EPL-2.0 OR BSD-3-Clause)",
       source_provenance = {
         category = 'GithubRepo,
         owner = "tlaplus",
@@ -84,7 +85,7 @@ let commit = "5a47802b5c391f59ecdd44117981f4ff8c0656ba" in
               EOF
               sany Good.tla > good.out 2>&1 || { cat good.out; exit 1; }
               grep -q 'Semantic processing of module Good' good.out
-              # A semantic error is reported, but SANY 1.7.4 still exits 0 on
+              # A semantic error is reported, but SANY exits 0 on
               # one (only parse errors set the exit status), so read the output.
               cat > Bad.tla <<'EOF'
               ---- MODULE Bad ----

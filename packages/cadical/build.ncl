@@ -8,7 +8,7 @@ let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
 # The latest upstream release, deliberately NOT the one Lean bundles (lean4
-# 4.35's CMakeLists.txt pins rel-2.1.2): we run current versions and fix what
+# 4.37's CMakeLists.txt pins rel-3.0.1): we run current versions and fix what
 # breaks. A newer solver cannot make Lean accept a false goal, because
 # `bv_decide` checks the solver's LRAT certificate in Lean's own verified
 # checker. A solver change can only make a proof fail: a rejected

@@ -2,14 +2,20 @@ let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, Outpu
 let base-build = import "../base-build/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let node-lts = import "../node-lts/build.ncl" in
+let patch = import "../patch/build.ncl" in
 
 let version = "5.8.1" in
 {
   name = "bash-language-server",
   build_deps = [
     { file = "build.sh" } | Local,
+    { file = "package.json" } | Local,
+    { file = "package-lock.json" } | Local,
+    { file = "zod-4.patch" } | Local,
+    { file = "check-config.mjs" } | Local,
     base-build,
     node-lts,
+    patch,
   ],
   runtime_deps = [
     coreutils,

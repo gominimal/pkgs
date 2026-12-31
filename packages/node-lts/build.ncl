@@ -25,6 +25,11 @@ let wasi-libc = import "../wasi-libc/build.ncl" in
 let llhttp-wasm-rebuild = import "../llhttp-wasm-rebuild/build.ncl" in
 let amaro-wasm = import "../amaro-wasm/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
+let node = import "../node/regen.ncl" in # node's regen.sh, the regeneration steps both share
+let node-26-12-1 = import "../node-26.12.1/build.ncl" in # the node that runs the regeneration
+# node-26.12.1's version, which regen.sh checks /usr/bin/node against.
+let node1_version = "26.12.1" in
+let esbuild = import "../esbuild/build.ncl" in
 
 # What this node tree bundles, verified by build.sh (check-tree / build fail on a mismatch),
 # so a node bump re-derives each one here: undici under deps/undici (its llhttp C rebuilds
@@ -38,10 +43,23 @@ let npm_undici_llhttp = "8.1.0" in
 # amaro is recorded once, in amaro-wasm/versions.ncl, so node, node-lts and amaro-wasm agree.
 let amaro = (import "../amaro-wasm/versions.ncl").bundled.node-lts in
 let version = "24.24.0" in
+# The bundled JavaScript node embeds is regenerated from its sources before the build:
+# deps/undici/undici.js, deps/amaro/dist/index.js and deps/minimatch/index.js, each by esbuild
+# the way upstream's build makes it, with ../node-26.12.1 running the steps that need a node.
+# build.sh prints how each compares with the shipped file and ships the result in BUILDINFO.
+# Still upstream's: acorn, corepack, minimatch's tsc output, npm and its node_modules,
+# src/node_root_certs.h (perl's tools/mk-ca-bundle.pl from the in-tree certdata.txt), the
+# llhttp C (llparse) and the amalgamations.
+#
+# One esbuild serves all three. Upstream used other versions, so a file may differ from the
+# shipped bytes while still being regenerated. regen.sh fails unless the esbuild on PATH is
+# this version.
+let esbuild_version = "0.28.2" in
 {
   name = "node-lts",
   build_deps = [
     { file = "build.sh" } | Local,
+    node.script,
     {
       url = "https://nodejs.org/dist/v%{version}/node-v%{version}.tar.gz",
       sha256 = "df65a3fd8b2fb1a1b17f6d5dcc20c17345f702794784f41f1ca531273c893180",
@@ -50,9 +68,18 @@ let version = "24.24.0" in
       url = "gs://minimal-staging-archives/undici-%{npm_undici}.tar.gz",
       sha256 = "0b76f38765262b0cfa362eb2bf3e166dc86e84313fa5d3b283a15eeda1b28617",
     } | Source,
+    # amaro's tag: src/*.ts, esbuild.config.mjs and swc's patch.mjs, which the node tarball does
+    # not carry. The same URL amaro-wasm pins (versions.ncl has the one sha256).
+    {
+      url = "https://github.com/nodejs/amaro/archive/refs/tags/v%{amaro}.tar.gz",
+      sha256 = (import "../amaro-wasm/versions.ncl").tag_sha256."%{amaro}",
+      extract = false,
+    } | Source,
     # 24.22.1 carries the CVE-2026-111943 fixes upstream (nodejs/node#66871 SPKI
     # blocklist, #66877 NSS 3.131.1 roots), so the backports are no longer carried.
     base-build,
+    node-26-12-1,
+    esbuild,
     llvm, # clang + wasm-ld for the llhttp wasm
     wasi-libc,
     llhttp-wasm-rebuild, # rebuilds and splices undici's llhttp wasm blobs
@@ -92,6 +119,8 @@ let version = "24.24.0" in
     include npm_undici,
     include npm_undici_llhttp,
     include amaro,
+    esbuild = esbuild_version,
+    node1 = node1_version,
   },
 
   outputs = {
@@ -102,6 +131,7 @@ let version = "24.24.0" in
 
     includes = { glob = "usr/include/**" } | OutputData,
     mans = { glob = "usr/share/man/**" } | OutputData,
+    buildinfo = { glob = "usr/share/node/BUILDINFO" } | OutputData,
   },
   attrs =
     {
@@ -127,6 +157,16 @@ let version = "24.24.0" in
         cmds = [
           ["/bin/bash", "-c", "printf 'interface P { n: number }\\nconst p: P = { n: 6 };\\nconsole.log(p.n * 7);\\n' > t.ts"],
           ["/bin/bash", "-c", "node t.ts | grep -qx 42"],
+        ],
+      } | Test,
+    # fs.globSync runs on the regenerated minimatch (with its brace-expansion).
+    glob =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap, coreutils, grep],
+        cmds = [
+          ["/bin/bash", "-c", "mkdir -p g/d && touch g/a.js g/b.ts g/d/c.js g/d/e.txt"],
+          ["/bin/bash", "-c", "node -p 'fs.globSync(\"g/**/*.{js,ts}\").sort().join()' | grep -qx 'g/a.js,g/b.ts,g/d/c.js'"],
         ],
       } | Test,
     eval =

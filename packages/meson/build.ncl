@@ -4,14 +4,14 @@ let python = import "../python/build.ncl" in
 let setuptools = import "../setuptools/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
-let version = "1.13.0" in
+let version = "1.13.1" in
 {
   name = "meson",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/mesonbuild/meson/%{version}.tar.gz",
-      sha256 = "0685b96e7ac4ab576d0f72a8f85044736bc6ad8f50bda39bdcbc700683a28e19",
+      sha256 = "2802b90493d30db0b390894c691694ef630e7aa7e7d2a0783cf361f080fc74bd",
       extract = true,
       strip_prefix = "meson-%{version}",
     } | Source,

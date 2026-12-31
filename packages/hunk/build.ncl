@@ -5,14 +5,14 @@ let bun = import "../bun/build.ncl" in
 let git = import "../git/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "0.26.0" in
+let version = "0.27.0" in
 {
   name = "hunk",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/modem-dev/hunk/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "d8348c4ccbf4f71d520decfd7e8e9c4432bb5702c73ea8f8f7e869e654520a99",
+      sha256 = "176ac726d22637d17d037738bcf73d53ed2091d416448f4581e50f179a8e55eb",
       extract = true,
       strip_prefix = "hunk-%{version}",
     } | Source,

@@ -37,6 +37,8 @@ stack {
     # THE ANCHOR: the current LTS JDK (compiler, runtime, jshell, jdb, jfr,
     # jcmd, jlink, ...). Ships no `JAVA_HOME` of its own — see below.
     "jdk-25",
+    # The JDK's own source, for jdtls and debuggers to navigate into.
+    "jdk-25-src",
 
     # Both mainstream build tools. Each also works as a launcher for the
     # project's own plugins (Error Prone, SpotBugs, Spotless, OpenRewrite,

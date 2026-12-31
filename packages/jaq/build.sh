@@ -5,7 +5,7 @@ export CC=gcc
 export LD=gcc
 export RUSTFLAGS="-C linker=gcc"
 
-cargo build --release
+cargo build --locked --release
 
 mkdir -p $OUTPUT_DIR/usr/bin
 ls -lah target/release

@@ -4,8 +4,7 @@
 set -eu
 
 # Reproducible install: `npm ci` from the committed package-lock.json pins
-# the WHOLE tree by version + integrity (the `npm install -g` this replaces
-# re-resolved it at build time). package.json holds two pins: the server
+# the WHOLE tree by version + integrity. package.json holds two pins: the server
 # (bumped by the updater) and typescript@5.9.3, a companion the updater leaves
 # alone. TypeScript 7 (the native rewrite) dropped the `tsserver` bin, so the
 # server's tsserver stays on the latest 5.x.

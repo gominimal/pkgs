@@ -1,16 +1,17 @@
 #!/bin/sh
 set -ex
 
-# The guest kernel source (a pre-patched libkrun/linux tag archive) is vendored
-# as a Source; the Makefile expects it at
-#   KERNEL_TARBALL = tarballs/v$(FULL_VERSION)-$(KERNEL_VERSION).tar.gz
-# and skips its curl download when it is already present. Derive that name from
-# the Makefile and fail loudly if the layout changed or the vendored tarball
-# does not match it -- otherwise make falls back to curl, which the hermetic
-# sandbox reports only as "make: curl: No such file or directory".
-grep -qx 'KERNEL_TARBALL = tarballs/v$(FULL_VERSION)-$(KERNEL_VERSION).tar.gz' Makefile || {
-  echo "libkrunfw Makefile KERNEL_TARBALL changed; update build.ncl's kernel Source:" >&2
-  grep -n '^KERNEL_' Makefile >&2
+# The Makefile fetches the guest kernel, a pre-patched libkrun/linux tree, with
+#   git clone --depth 1 --branch $(KERNEL_TAG) ... $(KERNEL_SOURCES)
+# The sandbox has no network, so the same tag's archive is vendored as a Source
+# and the clone is replaced by unpacking it. The rest of that rule (.config,
+# olddefconfig) runs unchanged. Stop if the rule changed or the vendored archive
+# is not the tag the Makefile names.
+tab=$(printf '\t')
+clone='git clone --depth 1 --branch $(KERNEL_TAG) https://github.com/libkrun/linux.git $(KERNEL_SOURCES)'
+grep -qxF "$tab$clone" Makefile && grep -qxF 'KERNEL_TAG = v$(FULL_VERSION)-$(KERNEL_VERSION)' Makefile || {
+  echo "libkrunfw's Makefile fetches the kernel another way; update build.sh and build.ncl's kernel Source:" >&2
+  grep -n '^KERNEL_\|git clone\|curl' Makefile >&2
   exit 1
 }
 full_version=$(sed -n 's/^FULL_VERSION = //p' Makefile)
@@ -22,8 +23,7 @@ kernel_tarball="v${full_version}-${kernel_version}.tar.gz"
   echo "bump kernel_version / the kernel Source in build.ncl" >&2
   exit 1
 }
-mkdir -p tarballs
-mv "$kernel_tarball" tarballs/
+sed -i "s|^${tab}git clone .*|${tab}mkdir \$(KERNEL_SOURCES) \&\& tar -xof $kernel_tarball --strip-components=1 -C \$(KERNEL_SOURCES)|" Makefile
 
 # Build the firmware shared object: compiles the guest kernel, then bundles the
 # image into kernel.c via bin2cbundle.py (needs python + pyelftools).

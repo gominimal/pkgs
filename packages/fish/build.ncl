@@ -13,14 +13,14 @@ let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let grep = import "../grep/build.ncl" in
 
-let version = "4.9.3" in
+let version = "4.10.0" in
 {
   name = "fish",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/fish-shell/fish-shell/releases/download/%{version}/fish-%{version}.tar.xz",
-      sha256 = "20998a25f73217ddcc19f499055fd587e9912d1ad6e7109120fbcf2871f0b98c",
+      sha256 = "bb9e3147840f6160f0e45c495981ae78409e699df1f99df81f93f0b408482e98",
       extract = true,
       strip_prefix = "fish-%{version}",
     } | Source,

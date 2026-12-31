@@ -8,14 +8,14 @@ let toolchain = import "../toolchain/build.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "3.2.0" in
+let version = "3.3.0" in
 {
   name = "jaq",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/01mf02/jaq/v%{version}.tar.gz",
-      sha256 = "5478dd880f98abe4fdf13e7c38289aaa98b25e063ba40e8b9e69b22e2dc64ce7",
+      sha256 = "f2a6168b05da2bf512d3da51f64cf6f087acbfbed00ca968bc80b908e4a88259",
       extract = true,
       strip_prefix = "jaq-%{version}",
     } | Source,

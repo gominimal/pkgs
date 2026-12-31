@@ -1,0 +1,29 @@
+bash-language-server: build the config schemas for zod 4
+
+Upstream commit 320b3fc7 (server/src/config.ts), applied to the compiled
+out/config.js. zod 3 has no fix for GHSA-mrhx-c7xc-m3w5.
+
+--- a/out/config.js
++++ b/out/config.js
+@@ -87,12 +87,18 @@
+         .default([]),
+     // Controls the executable used for ShellCheck linting information. An empty string will disable linting.
+     shellcheckPath: zod_1.z.string().trim().default('shellcheck'),
+-    shfmt: exports.ShfmtConfigSchema.default({}),
++    shfmt: exports.ShfmtConfigSchema.prefault({}),
+ });
+ // Initialization options override only supplied settings, preserving environment defaults.
+-exports.InitializationOptionsSchema = exports.ConfigSchema.partial().extend({
+-    shfmt: exports.ShfmtConfigSchema.partial().optional(),
++exports.InitializationOptionsSchema = partialWithoutDefaults(exports.ConfigSchema).extend({
++    shfmt: partialWithoutDefaults(exports.ShfmtConfigSchema).optional(),
+ });
++// Zod 4 applies defaults even inside optional fields. Initialization options must
++// only include supplied settings so they do not overwrite environment defaults.
++function partialWithoutDefaults(schema) {
++    const shape = Object.fromEntries(Object.entries(schema.shape).map(([key, value]) => [key, value.unwrap()]));
++    return zod_1.z.object(shape).partial();
++}
+ function getConfigFromEnvironmentVariables() {
+     const rawConfig = {
+         backgroundAnalysisMaxFiles: toNumber(process.env.BACKGROUND_ANALYSIS_MAX_FILES),

@@ -1,6 +1,7 @@
 let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, .. } = import "minimal.ncl" in
 let base-build = import "../base-build/build.ncl" in
 let make = import "../make/build.ncl" in
+let patch = import "../patch/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let dav1d = import "../dav1d/build.ncl" in
@@ -25,6 +26,12 @@ let version = "9.1" in
   name = "ffmpeg",
   build_deps = [
     { file = "build.sh" } | Local,
+    # 45 upstream commits, unchanged, each fixing one memory-safety CVE in a
+    # libavfilter filter we build: CVE-2026-151018 to 151045 (not 151022),
+    # 156402 to 156407, 156410 to 156416, 161862 to 161866. They are on FFmpeg
+    # master, not in 9.1. The other CVEs of the first two batches are in filters
+    # this build leaves out; build.sh checks that.
+    { file = "cve-2026-filters.patch" } | Local,
     {
       url = "https://ffmpeg.org/releases/ffmpeg-%{version}.tar.xz",
       sha256 = "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433",
@@ -33,6 +40,7 @@ let version = "9.1" in
     } | Source,
     base-build,
     make,
+    patch,
     pkgconf,
     toolchain,
   ],
