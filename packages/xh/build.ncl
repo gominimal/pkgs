@@ -10,7 +10,7 @@ let toolchain = import "../toolchain/build.ncl" in
 let make = import "../make/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
-let version = "0.26.3" in
+let version = "0.26.4" in
 {
   name = "xh",
   build_deps = [
@@ -21,7 +21,7 @@ let version = "0.26.3" in
     { file = "security-floors-lock.patch" } | Local,
     {
       url = "gs://minimal-staging-archives/ducaale/xh/v%{version}.tar.gz",
-      sha256 = "8c54c7e8e878600d1a322151e0158c4fa6e6793283a45e355d0c1f87ca6d5640",
+      sha256 = "b4c19f8d4928161da8a04bd9036e1531b2f1193759058370c481192598bdf4be",
       extract = true,
       strip_prefix = "xh-%{version}",
     } | Source,

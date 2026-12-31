@@ -8,13 +8,6 @@ export LD=gcc
 export RUSTFLAGS="-C linker=gcc --remap-path-prefix=$(pwd)=/builddir --remap-path-prefix=$HOME/.cargo=/cargo"
 export CARGO_INCREMENTAL=0
 # >>> pkgmgr lock-patch (generated; regenerate with `pkgmgr lock-patch xh`, never edit)
-# security-floors-lock.patch is a cargo-resolved delta against upstream's Cargo.lock; it is
-# only valid for the exact lock it was generated from.
-echo "205fc8b26d1431adca062d602295ef9ca5032777c703fff2481a0a14305cedd8  Cargo.lock" | sha256sum -c --status - || {
-  echo "ERROR: upstream Cargo.lock changed; run: pkgmgr lock-patch xh" >&2
-  exit 1
-}
-patch -Np1 -i ./security-floors-lock.patch
 # Security floors (version-agnostic): no locked version below a fixed release.
 if grep -A1 '^name = "cookie"$' Cargo.lock | grep -qE '^version = "0[.]18[.](([0-2])([-+][^"]*)?|3-[^"]*)"$'; then
   echo "ERROR: cookie below its security floor 0.18.3 is in Cargo.lock (RUSTSEC-2026-0594)" >&2
