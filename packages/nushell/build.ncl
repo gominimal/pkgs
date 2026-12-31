@@ -93,5 +93,29 @@ let version = "0.118.0" in
           ],
         ],
       } | Test,
+
+    # CVE-2026-160827: the same for `into sqlite`. It wrapped keys in backticks
+    # without escaping, so a backtick in the key ended the quoted name early.
+    into-sqlite-key =
+      {
+        class = 'Standalone,
+        test_deps = [bash-bootstrap],
+        cmds = [
+          [
+            "/usr/bin/bash",
+            "-c",
+            m%"
+              set -u
+              fail() { echo "FAIL: $*" >&2; exit 1; }
+              out=$(/usr/bin/nu -n -c '
+                [{"a`b": 7}] | into sqlite /tmp/keys.db -t t
+                open /tmp/keys.db | query db "SELECT * FROM t" | to json -r
+              ' 2>&1) || fail "into sqlite failed: $out"
+              [ "$out" = '[{"a`b":7}]' ] || fail "the key is not one column name: $out"
+              echo "into-sqlite-key: ok"
+            "%
+          ],
+        ],
+      } | Test,
   },
 } | BuildSpec
