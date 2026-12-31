@@ -7,7 +7,7 @@ let toolchain = import "../toolchain/build.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "1.63.0" in
+let version = "1.64.0" in
 {
   name = "broot",
   build_deps = [
@@ -18,7 +18,7 @@ let version = "1.63.0" in
     { file = "security-floors-lock.patch" } | Local,
     {
       url = "gs://minimal-staging-archives/Canop/broot/v%{version}.tar.gz",
-      sha256 = "e3543b9946ec281a30168ff8e5781775b9d5a7be38741ea56bd5edf2a7f2480a",
+      sha256 = "bbe18883071cdef0e227768e89ff1c797450cd97449e02b007aab322ad3d9f44",
       extract = true,
       strip_prefix = "broot-%{version}",
     } | Source,
