@@ -71,7 +71,7 @@ echo "$(notices_field 'llama-ui dist sha256')  ${MINIMAL_ARG_BUILD_NUM}-dist.tar
 echo "$(notices_field 'package-lock sha256')  $ui_app/package-lock.json" | sha256sum --strict -c -
 
 # Image decoding (llama-server's image_url data, mtmd) moved from vendored
-# stb_image to vendored Wuffs 0.4 (vendor/wuffs) in 1.2.0, so the stb_image checks
+# stb_image to vendored Wuffs 0.4 (vendor/wuffs) in 1.3.0, so the stb_image checks
 # for CVE-2023-45663 that stood here are gone. Fail closed if stb_image comes back
 # without them.
 if [ -e vendor/stb/stb_image.h ]; then
@@ -93,7 +93,7 @@ echo "9743243a5289949f00a9705007828c756aeada0c23aa5a55463188fc6e5173c9  ggml/src
 
 # The x86 variant scorer (ggml_backend_cpu_x86_score) reads CPUID feature bits only;
 # upstream marks it "FIXME: this does not check for OS support"
-# (ggml/src/ggml-cpu/arch/x86/cpu-feats.cpp:264 at b12359, unchanged at 1.2.0). A
+# (ggml/src/ggml-cpu/arch/x86/cpu-feats.cpp:264 at b12359, unchanged at 1.3.0). A
 # host whose CPU has AVX-512 (or AVX/AVX2, or AMX) while the OS or hypervisor leaves
 # that register state off in XCR0 would load skylakex (etc.) and SIGILL, where
 # haswell runs. The patch reads XCR0 (XGETBV, only when CPUID.1:ECX.OSXSAVE is set)
