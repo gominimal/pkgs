@@ -26,10 +26,10 @@ let version = "9.1" in
   name = "ffmpeg",
   build_deps = [
     { file = "build.sh" } | Local,
-    # 40 upstream commits, unchanged and in upstream order, each fixing one
+    # 45 upstream commits, unchanged and in upstream order, each fixing one
     # memory-safety CVE in a libavfilter filter. They are on FFmpeg master, not
     # in 9.1 or on release/9.1. This build has all of the filters but drawvg,
-    # which needs cairo. The other CVEs of the two batches are in filters this
+    # which needs cairo. The other CVEs of the first two batches are in filters this
     # build leaves out; build.sh checks that.
     #   CVE          commit        file
     #   2026-151018  210ba2af5399  af_tremolo
@@ -72,6 +72,11 @@ let version = "9.1" in
     #   2026-156414  c9d616f7de73  vf_morpho
     #   2026-156415  846435084de5  vf_paletteuse
     #   2026-156416  8eddd4b36fe2  vf_blurdetect
+    #   2026-161862  e0dcf2dc9e83  phase_template
+    #   2026-161863  0125084921c5  vf_tinterlace
+    #   2026-161864  a9054435eb40  vf_yadif
+    #   2026-161865  9ae1aef33624  vf_colormatrix
+    #   2026-161866  b6671d0c1de8  vf_fieldhint
     { file = "cve-2026-filters.patch" } | Local,
     {
       url = "https://ffmpeg.org/releases/ffmpeg-%{version}.tar.xz",

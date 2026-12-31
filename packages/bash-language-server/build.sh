@@ -20,10 +20,12 @@ cd "$prefix"
 npm ci --omit=dev
 
 # package.json forces zod 4 (a security fix), and this release is written for zod 3.
-# Skipped once upstream releases its own move to zod 4.
-if grep -qF '"zod": "3' node_modules/bash-language-server/package.json; then
-  patch -d node_modules/bash-language-server -Np1 -F0 --no-backup-if-mismatch -i "$src/zod-4.patch"
-fi
+grep -qF '"zod": "3' node_modules/bash-language-server/package.json || {
+  echo "ERROR: bash-language-server no longer asks for zod 3. Delete zod-4.patch with its build_deps entry" >&2
+  echo "       and this step, and remove the zod override from package.json." >&2
+  exit 1
+}
+patch -d node_modules/bash-language-server -Np1 -F0 --no-backup-if-mismatch -i "$src/zod-4.patch"
 node "$src/check-config.mjs" "$prefix"
 
 # Only the bins the outputs declare; `test -e` follows the link, so a renamed

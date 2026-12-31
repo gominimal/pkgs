@@ -8,7 +8,7 @@ let toolchain = import "../toolchain/build.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "0.9.154" in
+let version = "0.9.155" in
 {
   name = "cargo-nextest",
   build_deps = [
@@ -19,7 +19,7 @@ let version = "0.9.154" in
     { file = "security-floors-lock.patch" } | Local,
     {
       url = "https://github.com/nextest-rs/nextest/archive/refs/tags/cargo-nextest-%{version}.tar.gz",
-      sha256 = "a28b89f691c23ad41b0181598be87863878dc1b2be4a8e24716abbe39c6e6205",
+      sha256 = "48e9549c07610870653bd32a2034200998adaf2566a86b2cd4d45869ea72070c",
       extract = true,
       strip_prefix = "nextest-cargo-nextest-%{version}",
     } | Source,

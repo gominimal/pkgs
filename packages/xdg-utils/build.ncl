@@ -8,6 +8,7 @@ let grep = import "../grep/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let bash = import "../bash/build.ncl" in
 let make = import "../make/build.ncl" in
+let patch = import "../patch/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
 # xdg-utils — freedesktop.org desktop-integration scripts (xdg-open and
@@ -32,8 +33,27 @@ let version = "1.2.1" in
       extract = true,
       strip_prefix = "xdg-utils-v%{version}",
     } | Source,
+    # Security backport: CVE-2020-27748. A mailto: link could attach a local
+    # file to a new Thunderbird message. The first patch (upstream 5f3f563d69ae)
+    # stops reading `attach=` from the link. The other two (239971678ece,
+    # 700e5891fdbc) stop a quote in the recipients, subject or body from adding
+    # the attachment field anyway. Upstream's three commits are in 1.3.0-rc.1.
+    #
+    # With 1.3.0, drop only the first patch unread. The rest holds changes of our
+    # own, so compare each with 1.3.0 before dropping it: the to-cc-bcc patch keeps
+    # `+` in addresses and sends the cut-off escape warning to stderr, and the
+    # subject-body patch fixes upstream's `\'` in sed. The tests in build.sh fail
+    # if one of these is lost.
+    { file = "CVE-2020-27748.patch" } | Local,
+    { file = "CVE-2020-27748-to-cc-bcc.patch" } | Local,
+    { file = "CVE-2020-27748-subject-body.patch" } | Local,
+    # Ours, not upstream: control bytes, which Thunderbird also takes for field
+    # separators, are deleted. Recipient lists, UTF-8 addresses and --attach keep
+    # working. Rebase it on 1.3.0 unless upstream has done the same.
+    { file = "CVE-2020-27748-keep-recipients.patch" } | Local,
     base,
     make,
+    patch,
     toolchain,
   ],
 

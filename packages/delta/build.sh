@@ -7,7 +7,7 @@ export RUSTFLAGS="-C linker=gcc"
 # >>> pkgmgr lock-patch (generated; regenerate with `pkgmgr lock-patch delta`, never edit)
 # security-floors-lock.patch is a cargo-resolved delta against upstream's Cargo.lock; it is
 # only valid for the exact lock it was generated from.
-echo "38c402b6cea1fdf76b73cb91972c197c576960bf6dbdd0deaa570756c12f752f  Cargo.lock" | sha256sum -c --status - || {
+echo "af4fa5452e091dc7cf3eae576a10b93f7efaf2911cec5cb305dd6d6b7b04a8ad  Cargo.lock" | sha256sum -c --status - || {
   echo "ERROR: upstream Cargo.lock changed; run: pkgmgr lock-patch delta" >&2
   exit 1
 }
@@ -33,12 +33,8 @@ if grep -A1 '^name = "serde_json"$' Cargo.lock | grep -qE '^version = "1[.]0[.](
   echo "ERROR: serde_json below its security floor 1.0.157 is in Cargo.lock (RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659)" >&2
   exit 1
 fi
-if grep -A1 '^name = "serde_with"$' Cargo.lock | grep -qE '^version = "(3[.]21[.]0-[^"]*|3[.]17[.][0-9]+([-+][^"]*)?)"$'; then
+if grep -A1 '^name = "serde_with"$' Cargo.lock | grep -qE '^version = "(3[.]21[.]0-[^"]*|3[.](17|18|19|20)[.][0-9]+([-+][^"]*)?)"$'; then
   echo "ERROR: serde_with below its security floor 3.21.0 is in Cargo.lock (GHSA-7gcf-g7xr-8hxj)" >&2
-  exit 1
-fi
-if grep -A1 '^name = "time"$' Cargo.lock | grep -qE '^version = "0[.]3[.](([0-9]|[1-3][0-9]|4[0-6])([-+][^"]*)?|47-[^"]*)"$'; then
-  echo "ERROR: time below its security floor 0.3.47 is in Cargo.lock (RUSTSEC-2026-0009)" >&2
   exit 1
 fi
 if grep -A1 '^name = "url"$' Cargo.lock | grep -qE '^version = "2[.]5[.](([0-8])([-+][^"]*)?|9-[^"]*)"$'; then
@@ -47,6 +43,10 @@ if grep -A1 '^name = "url"$' Cargo.lock | grep -qE '^version = "2[.]5[.](([0-8])
 fi
 if grep -A1 '^name = "libz-sys"$' Cargo.lock | grep -qE '^version = "1[.]1[.](([0-9]|[1-2][0-9]|3[0-2])([-+][^"]*)?|33-[^"]*)"$'; then
   echo "ERROR: libz-sys below its security floor 1.1.33 is in Cargo.lock (RUSTSEC-2026-0544)" >&2
+  exit 1
+fi
+if grep -A1 '^name = "time"$' Cargo.lock | grep -qE '^version = "0[.]3[.](([0-9]|[1-3][0-9]|4[0-6])([-+][^"]*)?|47-[^"]*)"$'; then
+  echo "ERROR: time below its security floor 0.3.47 is in Cargo.lock (RUSTSEC-2026-0009)" >&2
   exit 1
 fi
 # <<< pkgmgr lock-patch
