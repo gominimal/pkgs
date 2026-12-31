@@ -11,6 +11,10 @@ cd sqlite-autoconf-3550000
 # -154741, -154742), rewritten against the amalgamation; see the patch header.
 patch -Np1 -F0 -i ../fts5-cve-2026-12.patch
 
+# Seven more from trunk (CVE-2026-161338, -161339, -162305, -162306, -162307,
+# -162312, -162442), the same way; see the patch header.
+patch -Np1 -F0 -i ../cve-2026-12-30.patch
+
 case $(uname -m) in
   x86_64)  MARCH="-march=x86-64-v3" ;;
   aarch64) MARCH="-march=armv8-a" ;;
