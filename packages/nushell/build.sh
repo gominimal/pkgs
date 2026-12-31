@@ -19,6 +19,9 @@ export CONST_RANDOM_SEED=0   # pin ahash/const-random compile-time seed
 # (pkgs#1713) the shim is the part that matters. Don't put them back for
 # reproducibility; compare two builds' sha256 (echoed below) instead.
 
+# Backported security fix; see build.ncl.
+patch -Np1 -F0 -i sqlite-identifiers.patch
+
 # Security floor (data/security_floors.toml): kept by pkgmgr when the lock
 # patch it guarded became unnecessary. No pre-fix version may be locked.
 if grep -A1 -E '^name = "(rustls-webpki|webpki-roots|webpki-root-certs)"$' Cargo.lock |

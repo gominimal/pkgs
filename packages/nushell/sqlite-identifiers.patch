@@ -1,0 +1,578 @@
+From ff2047e43603436616af8641882eae30038ef2bc Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Nguy=E1=BB=85n=20Ph=C3=BAc=20H=C6=B0ng=20Th=E1=BB=8Bnh?=
+ <90119451+nphungthinh2601@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 21:35:59 +0700
+Subject: [PATCH] fix(sqlite): quote SQLite identifiers and bind parameters
+ across stor, into sqlite, and metadata queries (#20113)
+
+## Description
+
+PR #19865 added `quote_sqlite_identifier` for `SQLiteQueryBuilder`, but
+sibling SQLite paths still interpolated raw identifiers and string
+literals directly into SQL:
+
+- **Unquoted / improperly escaped identifiers:**
+  - `SQLiteDatabase::drop_all_tables` (`DROP TABLE {}`)
+  - `stor create`, `stor insert`, `stor update`, and `stor delete`
+- `into sqlite` (`CREATE TABLE [{}]` and `INSERT INTO [{}]`, plus ``
+`{c}` `` column quoting)
+- Duplicate-column check in `into_sqlite.rs` compared `` format!("`{}`",
+name.0) == *c ``, which never matched unquoted `c`.
+- **String interpolation into `'...'`:**
+- `SQLiteDatabase::export_in_memory_database_to_file` (`vacuum main into
+'{filename}'`)
+  - `get_columns` (`pragma_table_info('{}')`)
+  - `get_constraints` (`tbl_name = '{}'`)
+  - `get_foreign_keys` (`pragma_foreign_key_list('{}')`)
+  - `get_indexes` (`m.tbl_name = '{}'`)
+- `Table::try_init` in `into_sqlite.rs` (`WHERE type='table' AND
+name='{}'`)
+
+## Changes
+
+- Re-export `quote_sqlite_identifier` as `pub(crate)` and use it
+consistently in `drop_all_tables`,
+`stor/{create,insert,update,delete}.rs`, and `into_sqlite.rs`.
+- Replace `'{}'` string interpolation with bound parameter `?1` across
+`VACUUM main INTO ?1`, metadata queries, and `sqlite_master` lookup.
+- Quote `p."from", p."to", p."table"` with double quotes in
+`get_foreign_keys`.
+- Add regression tests covering special characters (`'`, `"`, `` ` ``,
+`]`, `-`) in table names, column names, and export filenames.
+
+## User-facing changes (Release notes)
+
+`stor create`, `stor insert`, `stor update`, `stor delete`, and `into
+sqlite` now handle table and column names with spaces, dashes, quotes,
+or SQL keywords. `stor reset` can drop tables with these names, `stor
+export` accepts paths containing an apostrophe, and `schema` can read
+tables with an apostrophe in their names.
+
+Names are now used exactly as written. `stor create -t main.nudb`
+creates a table named `main.nudb`. Likewise, `-t temp.tt` creates a
+table named `temp.tt` in the default schema, and `-t '[x]'` keeps the
+brackets in the name. Use `-t nudb` or `-t x` if you intended those
+literal names.
+
+## Tests
+
+- `cargo fmt --all -- --check`
+- `cargo test --locked -p nu-command --no-default-features --features
+os,sqlite --lib -- database:: stor::` (49 passed, 1 ignored)
+- `cargo test --locked -p nu-command --no-default-features --features
+os,sqlite --test tests -- commands::stor commands::database` (34 passed)
+- `cargo nuclippy`
+- `typos`
+---
+ .../src/database/commands/into_sqlite.rs      | 41 +++++----
+ crates/nu-command/src/database/mod.rs         |  2 +-
+ crates/nu-command/src/database/values/mod.rs  |  4 +-
+ .../nu-command/src/database/values/sqlite.rs  | 87 ++++++++++++++-----
+ crates/nu-command/src/stor/create.rs          | 55 ++++--------
+ crates/nu-command/src/stor/delete.rs          |  7 +-
+ crates/nu-command/src/stor/insert.rs          |  8 +-
+ crates/nu-command/src/stor/update.rs          |  8 +-
+ .../tests/commands/database/into_sqlite.rs    | 19 ++++
+ crates/nu-command/tests/commands/stor.rs      | 18 ++++
+ 10 files changed, 156 insertions(+), 93 deletions(-)
+
+diff --git a/crates/nu-command/src/database/commands/into_sqlite.rs b/crates/nu-command/src/database/commands/into_sqlite.rs
+index 4794859d310a0..fcdccee8f89e6 100644
+--- a/crates/nu-command/src/database/commands/into_sqlite.rs
++++ b/crates/nu-command/src/database/commands/into_sqlite.rs
+@@ -1,6 +1,8 @@
+ use crate::{
+     MEMORY_DB,
+-    database::values::sqlite::{OpenedConnection, open_sqlite_db, values_to_sql},
++    database::values::sqlite::{
++        OpenedConnection, open_sqlite_db, quote_sqlite_identifier, values_to_sql,
++    },
+ };
+ use itertools::Itertools;
+ use nu_engine::command_prelude::*;
+@@ -141,14 +143,13 @@ impl Table {
+         let first_row_null = record.values().any(Value::is_nothing);
+         let columns = get_columns_with_sqlite_types(record, self.span)?;
+ 
+-        let table_exists_query = format!(
+-            "SELECT count(*) FROM sqlite_master WHERE type='table' AND name='{}';",
+-            self.name(),
+-        );
+-
+         let table_count: i64 = self
+             .conn
+-            .query_row(&table_exists_query, [], |row| row.get(0))
++            .query_row(
++                "SELECT count(*) FROM sqlite_master WHERE type='table' AND name=?1;",
++                [self.name()],
++                |row| row.get(0),
++            )
+             .map_err(|err| {
+                 ShellError::Generic(GenericError::new(
+                     format!("{err:#?}"),
+@@ -172,8 +173,8 @@ If this is undesirable, you can create the table first with your desired schema.
+ 
+             // create a string for sql table creation
+             let create_statement = format!(
+-                "CREATE TABLE [{}] ({})",
+-                self.table_name,
++                "CREATE TABLE {} ({})",
++                quote_sqlite_identifier(&self.table_name),
+                 columns
+                     .into_iter()
+                     .map(|(col_name, sql_type)| format!("{col_name} {sql_type}"))
+@@ -282,10 +283,13 @@ fn insert_in_transaction(
+         let val = stream_value.as_record()?;
+ 
+         let insert_statement = format!(
+-            "INSERT INTO [{}] ({}) VALUES ({})",
+-            table_name,
+-            Itertools::intersperse(val.columns().map(|c| format!("`{c}`")), ", ".to_string())
+-                .collect::<String>(),
++            "INSERT INTO {} ({}) VALUES ({})",
++            quote_sqlite_identifier(&table_name),
++            Itertools::intersperse(
++                val.columns().map(|c| quote_sqlite_identifier(c)),
++                ", ".to_string(),
++            )
++            .collect::<String>(),
+             Itertools::intersperse(itertools::repeat_n("?", val.len()), ", ").collect::<String>(),
+         );
+ 
+@@ -396,16 +400,11 @@ fn get_columns_with_sqlite_types(
+     record: &Record,
+     dst_span: Span,
+ ) -> Result<Vec<(String, &'static str)>, ShellError> {
+-    let mut columns: Vec<(String, &'static str)> = vec![];
++    let mut columns = Vec::with_capacity(record.len());
+ 
+     for (c, v) in record {
+-        if !columns
+-            .iter()
+-            .map(|name| (format!("`{}`", name.0), name.1))
+-            .any(|(name, _)| name == *c)
+-        {
+-            columns.push((format!("`{c}`"), nu_value_to_sqlite_type(v, dst_span)?));
+-        }
++        let sql_type = nu_value_to_sqlite_type(v, dst_span)?;
++        columns.push((quote_sqlite_identifier(c), sql_type));
+     }
+ 
+     Ok(columns)
+diff --git a/crates/nu-command/src/database/mod.rs b/crates/nu-command/src/database/mod.rs
+index 80559fd23b655..73104f4f0f581 100644
+--- a/crates/nu-command/src/database/mod.rs
++++ b/crates/nu-command/src/database/mod.rs
+@@ -12,7 +12,7 @@ pub use values::{
+     values_to_sql,
+ };
+ 
+-pub(crate) use values::get_shared_mem_conn;
++pub(crate) use values::{get_shared_mem_conn, quote_sqlite_identifier};
+ 
+ pub fn add_database_decls(working_set: &mut StateWorkingSet) {
+     add_commands_decls(working_set);
+diff --git a/crates/nu-command/src/database/values/mod.rs b/crates/nu-command/src/database/values/mod.rs
+index ee16ea1553982..ad05e02e86993 100644
+--- a/crates/nu-command/src/database/values/mod.rs
++++ b/crates/nu-command/src/database/values/mod.rs
+@@ -8,5 +8,5 @@ pub use sqlite::{
+     values_to_sql,
+ };
+ 
+-// Crate-internal re-export for `stor` commands.
+-pub(crate) use sqlite::get_shared_mem_conn;
++// Crate-internal re-exports for `stor` and `database` commands.
++pub(crate) use sqlite::{get_shared_mem_conn, quote_sqlite_identifier};
+diff --git a/crates/nu-command/src/database/values/sqlite.rs b/crates/nu-command/src/database/values/sqlite.rs
+index 2685fc64c9cdc..5c628addd7f75 100644
+--- a/crates/nu-command/src/database/values/sqlite.rs
++++ b/crates/nu-command/src/database/values/sqlite.rs
+@@ -295,7 +295,10 @@ impl SQLiteDatabase {
+         let tables = self.get_tables(conn)?;
+ 
+         for table in tables {
+-            conn.execute(&format!("DROP TABLE {}", table.name), [])?;
++            conn.execute(
++                &format!("DROP TABLE {}", quote_sqlite_identifier(&table.name)),
++                [],
++            )?;
+         }
+ 
+         Ok(())
+@@ -307,7 +310,7 @@ impl SQLiteDatabase {
+         filename: String,
+     ) -> Result<(), SqliteError> {
+         //vacuum main into 'c:\\temp\\foo.db'
+-        conn.execute(&format!("vacuum main into '{filename}'"), [])?;
++        conn.execute("VACUUM main INTO ?1", [&filename])?;
+ 
+         Ok(())
+     }
+@@ -360,13 +363,10 @@ impl SQLiteDatabase {
+         conn: &Connection,
+         table: &DbTable,
+     ) -> Result<Vec<DbColumn>, SqliteError> {
+-        let mut column_names = conn.prepare(&format!(
+-            "SELECT * FROM pragma_table_info('{}');",
+-            table.name
+-        ))?;
++        let mut column_names = conn.prepare("SELECT * FROM pragma_table_info(?1);")?;
+ 
+         let mut columns: Vec<DbColumn> = Vec::new();
+-        let rows = column_names.query_and_then([], |row| self.get_column_info(row))?;
++        let rows = column_names.query_and_then([&table.name], |row| self.get_column_info(row))?;
+ 
+         for row in rows {
+             columns.push(row?);
+@@ -389,7 +389,7 @@ impl SQLiteDatabase {
+         conn: &Connection,
+         table: &DbTable,
+     ) -> Result<Vec<DbConstraint>, SqliteError> {
+-        let mut column_names = conn.prepare(&format!(
++        let mut column_names = conn.prepare(
+             "
+             SELECT
+                 p.origin,
+@@ -401,14 +401,14 @@ impl SQLiteDatabase {
+                 pragma_index_info(s.name) i
+             WHERE
+                 s.type = 'index'
+-                AND tbl_name = '{}'
++                AND tbl_name = ?1
+                 AND NOT p.origin = 'c'
+             ",
+-            table.name
+-        ))?;
++        )?;
+ 
+         let mut constraints: Vec<DbConstraint> = Vec::new();
+-        let rows = column_names.query_and_then([], |row| self.get_constraint_info(row))?;
++        let rows =
++            column_names.query_and_then([&table.name], |row| self.get_constraint_info(row))?;
+ 
+         for row in rows {
+             constraints.push(row?);
+@@ -431,13 +431,13 @@ impl SQLiteDatabase {
+         conn: &Connection,
+         table: &DbTable,
+     ) -> Result<Vec<DbForeignKey>, SqliteError> {
+-        let mut column_names = conn.prepare(&format!(
+-            "SELECT p.`from`, p.`to`, p.`table` FROM pragma_foreign_key_list('{}') p",
+-            table.name
+-        ))?;
++        let mut column_names = conn.prepare(
++            "SELECT p.\"from\", p.\"to\", p.\"table\" FROM pragma_foreign_key_list(?1) p",
++        )?;
+ 
+         let mut foreign_keys: Vec<DbForeignKey> = Vec::new();
+-        let rows = column_names.query_and_then([], |row| self.get_foreign_keys_info(row))?;
++        let rows =
++            column_names.query_and_then([&table.name], |row| self.get_foreign_keys_info(row))?;
+ 
+         for row in rows {
+             foreign_keys.push(row?);
+@@ -460,7 +460,7 @@ impl SQLiteDatabase {
+         conn: &Connection,
+         table: &DbTable,
+     ) -> Result<Vec<DbIndex>, SqliteError> {
+-        let mut column_names = conn.prepare(&format!(
++        let mut column_names = conn.prepare(
+             "
+             SELECT
+                 m.name AS index_name,
+@@ -470,13 +470,12 @@ impl SQLiteDatabase {
+                 pragma_index_info(m.name) p
+             WHERE
+                 m.type = 'index'
+-                AND m.tbl_name = '{}'
++                AND m.tbl_name = ?1
+             ",
+-            table.name,
+-        ))?;
++        )?;
+ 
+         let mut indexes: Vec<DbIndex> = Vec::new();
+-        let rows = column_names.query_and_then([], |row| self.get_index_info(row))?;
++        let rows = column_names.query_and_then([&table.name], |row| self.get_index_info(row))?;
+ 
+         for row in rows {
+             indexes.push(row?);
+@@ -1230,7 +1229,7 @@ impl SQLiteQueryBuilder {
+ }
+ 
+ /// Quotes one SQLite identifier, escaping each embedded double quote.
+-fn quote_sqlite_identifier(identifier: &str) -> String {
++pub(crate) fn quote_sqlite_identifier(identifier: &str) -> String {
+     format!("\"{}\"", identifier.replace('"', "\"\""))
+ }
+ 
+@@ -1933,4 +1932,46 @@ mod test {
+             assert_eq!(out, payload);
+         }
+     }
++
++    #[test]
++    fn sqlite_metadata_drop_and_export_handle_special_characters() {
++        let temp_dir = tempfile::tempdir().expect("create temp dir");
++        let export_path = temp_dir.path().join("o'brien.db");
++
++        let conn = open_connection_in_memory().expect("open in-memory db");
++        let table_name = "user's-\"data\"";
++        let quoted_table = quote_sqlite_identifier(table_name);
++        conn.execute(
++            &format!("CREATE TABLE {quoted_table} (id INTEGER PRIMARY KEY, \"col-1\" TEXT UNIQUE)"),
++            [],
++        )
++        .expect("create table with special chars");
++        conn.execute(
++            &format!("INSERT INTO {quoted_table} (id, \"col-1\") VALUES (1, 'ok')"),
++            [],
++        )
++        .expect("insert row");
++
++        let db = SQLiteDatabase::new(Path::new(MEMORY_DB), Signals::empty());
++        let tables = db.get_tables(&conn).expect("get_tables");
++        assert_eq!(tables.len(), 1);
++        assert_eq!(tables[0].name, table_name);
++
++        let cols = db.get_columns(&conn, &tables[0]).expect("get_columns");
++        assert_eq!(cols.len(), 2);
++        let _constraints = db
++            .get_constraints(&conn, &tables[0])
++            .expect("get_constraints");
++        let _fks = db
++            .get_foreign_keys(&conn, &tables[0])
++            .expect("get_foreign_keys");
++        let _idxs = db.get_indexes(&conn, &tables[0]).expect("get_indexes");
++
++        db.export_in_memory_database_to_file(&conn, export_path.to_string_lossy().into_owned())
++            .expect("export to path with apostrophe");
++        assert!(export_path.exists());
++
++        db.drop_all_tables(&conn).expect("drop_all_tables");
++        assert!(db.get_tables(&conn).expect("tables after drop").is_empty());
++    }
+ }
+diff --git a/crates/nu-command/src/stor/create.rs b/crates/nu-command/src/stor/create.rs
+index 4fde6b443dcea..2d4ca7a06545e 100644
+--- a/crates/nu-command/src/stor/create.rs
++++ b/crates/nu-command/src/stor/create.rs
+@@ -1,4 +1,4 @@
+-use crate::database::{MEMORY_DB, SQLiteDatabase, get_shared_mem_conn};
++use crate::database::{MEMORY_DB, SQLiteDatabase, get_shared_mem_conn, quote_sqlite_identifier};
+ use nu_engine::command_prelude::*;
+ use nu_protocol::shell_error::generic::GenericError;
+ use rusqlite::Connection;
+@@ -89,44 +89,19 @@ fn process(
+         });
+     }
+     let new_table_name = table_name.unwrap_or("table".into());
++    let quoted_table_name = quote_sqlite_identifier(&new_table_name);
+     match columns {
+         Some(record) => {
+-            let mut create_stmt = format!("CREATE TABLE {new_table_name} ( ");
++            let mut create_stmt = format!("CREATE TABLE {quoted_table_name} ( ");
+             for (column_name, column_datatype) in record {
+-                match column_datatype.coerce_str()?.to_lowercase().as_ref() {
+-                    "int" => {
+-                        write!(create_stmt, "{column_name} INTEGER, ")
+-                            .expect("writing to a String is infallible");
+-                    }
+-                    "float" => {
+-                        write!(create_stmt, "{column_name} REAL, ")
+-                            .expect("writing to a String is infallible");
+-                    }
+-                    "str" => {
+-                        write!(create_stmt, "{column_name} VARCHAR(255), ")
+-                            .expect("writing to a String is infallible");
+-                    }
+-
+-                    "bool" => {
+-                        write!(create_stmt, "{column_name} BOOLEAN, ")
+-                            .expect("writing to a String is infallible");
+-                    }
+-                    "datetime" => {
+-                        write!(
+-                            create_stmt,
+-                            "{column_name} DATETIME DEFAULT(STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW')), "
+-                        )
+-                        .expect("writing to a String is infallible");
+-                    }
+-                    "json" => {
+-                        write!(create_stmt, "{column_name} JSON, ")
+-                            .expect("writing to a String is infallible");
+-                    }
+-                    "jsonb" => {
+-                        write!(create_stmt, "{column_name} JSONB, ")
+-                            .expect("writing to a String is infallible");
+-                    }
+-
++                let sql_type = match column_datatype.coerce_str()?.to_lowercase().as_ref() {
++                    "int" => "INTEGER",
++                    "float" => "REAL",
++                    "str" => "VARCHAR(255)",
++                    "bool" => "BOOLEAN",
++                    "datetime" => "DATETIME DEFAULT(STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW'))",
++                    "json" => "JSON",
++                    "jsonb" => "JSONB",
+                     _ => {
+                         return Err(ShellError::UnsupportedInput {
+                             msg: "Unsupported column data type. Please use: int, float, str, bool, datetime, json, jsonb".into(),
+@@ -135,7 +110,13 @@ fn process(
+                             input_span: column_datatype.span(),
+                         });
+                     }
+-                }
++                };
++                write!(
++                    create_stmt,
++                    "{} {sql_type}, ",
++                    quote_sqlite_identifier(&column_name)
++                )
++                .expect("writing to a String is infallible");
+             }
+             if create_stmt.ends_with(", ") {
+                 create_stmt.pop();
+diff --git a/crates/nu-command/src/stor/delete.rs b/crates/nu-command/src/stor/delete.rs
+index ede3e386f317f..5de53df1dd8b9 100644
+--- a/crates/nu-command/src/stor/delete.rs
++++ b/crates/nu-command/src/stor/delete.rs
+@@ -1,4 +1,4 @@
+-use crate::database::{MEMORY_DB, SQLiteDatabase, get_shared_mem_conn};
++use crate::database::{MEMORY_DB, SQLiteDatabase, get_shared_mem_conn, quote_sqlite_identifier};
+ use nu_engine::command_prelude::*;
+ use nu_protocol::shell_error::generic::GenericError;
+ use std::fmt::Write;
+@@ -84,14 +84,15 @@ impl Command for StorDelete {
+ 
+         if let Some(new_table_name) = table_name_opt {
+             let conn = get_shared_mem_conn()?;
++            let quoted_table_name = quote_sqlite_identifier(&new_table_name);
+             let sql_stmt = match where_clause_opt {
+                 None => {
+                     // We're deleting an entire table
+-                    format!("DROP TABLE {new_table_name}")
++                    format!("DROP TABLE {quoted_table_name}")
+                 }
+                 Some(where_clause) => {
+                     // We're just deleting some rows
+-                    let mut delete_stmt = format!("DELETE FROM {new_table_name} ");
++                    let mut delete_stmt = format!("DELETE FROM {quoted_table_name} ");
+ 
+                     // Yup, this is a bit janky, but I'm not sure a better way to do this without having
+                     // --and and --or flags as well as supporting ==, !=, <>, is null, is not null, etc.
+diff --git a/crates/nu-command/src/stor/insert.rs b/crates/nu-command/src/stor/insert.rs
+index b73851a728be0..fc025e13a2ce5 100644
+--- a/crates/nu-command/src/stor/insert.rs
++++ b/crates/nu-command/src/stor/insert.rs
+@@ -1,4 +1,6 @@
+-use crate::database::{MEMORY_DB, SQLiteDatabase, get_shared_mem_conn, values_to_sql};
++use crate::database::{
++    MEMORY_DB, SQLiteDatabase, get_shared_mem_conn, quote_sqlite_identifier, values_to_sql,
++};
+ use nu_engine::command_prelude::*;
+ use nu_protocol::shell_error::generic::GenericError;
+ use rusqlite::{Connection, params_from_iter};
+@@ -162,12 +164,12 @@ fn process(
+     }
+     let new_table_name = table_name.unwrap_or("table".into());
+ 
+-    let mut create_stmt = format!("INSERT INTO {new_table_name} (");
++    let mut create_stmt = format!("INSERT INTO {} (", quote_sqlite_identifier(&new_table_name));
+     let mut column_placeholders: Vec<String> = Vec::new();
+ 
+     let cols = record.columns();
+     cols.for_each(|col| {
+-        column_placeholders.push(col.to_string());
++        column_placeholders.push(quote_sqlite_identifier(col));
+     });
+ 
+     create_stmt.push_str(&column_placeholders.join(", "));
+diff --git a/crates/nu-command/src/stor/update.rs b/crates/nu-command/src/stor/update.rs
+index 40b20fd3ac61a..a277aabb465c5 100644
+--- a/crates/nu-command/src/stor/update.rs
++++ b/crates/nu-command/src/stor/update.rs
+@@ -1,4 +1,6 @@
+-use crate::database::{MEMORY_DB, SQLiteDatabase, get_shared_mem_conn, values_to_sql};
++use crate::database::{
++    MEMORY_DB, SQLiteDatabase, get_shared_mem_conn, quote_sqlite_identifier, values_to_sql,
++};
+ use nu_engine::command_prelude::*;
+ use nu_protocol::shell_error::generic::GenericError;
+ use rusqlite::{Connection, params_from_iter};
+@@ -153,13 +155,13 @@ fn process(
+         });
+     }
+     let new_table_name = table_name.unwrap_or("table".into());
+-    let mut update_stmt = format!("UPDATE {new_table_name} ");
++    let mut update_stmt = format!("UPDATE {} ", quote_sqlite_identifier(&new_table_name));
+ 
+     update_stmt.push_str("SET ");
+     let mut placeholders: Vec<String> = Vec::new();
+ 
+     for (index, (key, _)) in record.iter().enumerate() {
+-        placeholders.push(format!("{} = ?{}", key, index + 1));
++        placeholders.push(format!("{} = ?{}", quote_sqlite_identifier(key), index + 1));
+     }
+     update_stmt.push_str(&placeholders.join(", "));
+ 
+diff --git a/crates/nu-command/tests/commands/database/into_sqlite.rs b/crates/nu-command/tests/commands/database/into_sqlite.rs
+index fb4041c66e554..287f29566cd17 100644
+--- a/crates/nu-command/tests/commands/database/into_sqlite.rs
++++ b/crates/nu-command/tests/commands/database/into_sqlite.rs
+@@ -49,6 +49,25 @@ fn into_sqlite_schema(playground: Playground) -> Result {
+     Ok(())
+ }
+ 
++#[test]
++fn into_sqlite_quotes_table_and_column_identifiers(playground: Playground) -> Result {
++    let db_path = playground.path().join("special.db");
++    let () = test().run_with_data(
++        r#"let db = $in; [{'a`b': 1, 'col"q': 'ok'}] | into sqlite $db -t "t'1]""#,
++        db_path.clone(),
++    )?;
++
++    let conn = rusqlite::Connection::open(db_path).expect("open test database");
++    let (number, text): (i64, String) = conn
++        .query_row(r#"SELECT "a`b", "col""q" FROM "t'1]""#, [], |row| {
++            Ok((row.get(0)?, row.get(1)?))
++        })
++        .expect("select from quoted table");
++    assert_eq!(number, 1);
++    assert_eq!(text, "ok");
++    Ok(())
++}
++
+ #[test]
+ fn into_sqlite_values(playground: Playground) -> Result {
+     insert_test_rows(
+diff --git a/crates/nu-command/tests/commands/stor.rs b/crates/nu-command/tests/commands/stor.rs
+index 75537ac64b1e2..173abed0c24ed 100644
+--- a/crates/nu-command/tests/commands/stor.rs
++++ b/crates/nu-command/tests/commands/stor.rs
+@@ -34,6 +34,24 @@ fn stor_update_with_quote() -> Result {
+         .expect_value_eq("This didn't work, but should now.")
+ }
+ 
++#[test]
++fn stor_commands_quote_special_table_and_column_identifiers() -> Result {
++    let code = r#"
++        let tbl = 'my-table-"quoted"'
++        stor create -t $tbl -c {'a-b': int, 'col"q': str} | ignore
++        stor insert -t $tbl -d {'a-b': 1, 'col"q': 'first'} | ignore
++        stor update -t $tbl -u {'col"q': 'updated'} | ignore
++        let res = (stor open | query db 'SELECT "a-b", "col""q" FROM "my-table-""quoted"""')
++        stor delete -t $tbl | ignore
++        let remaining = (stor open | query db 'SELECT COUNT(*) AS remaining FROM sqlite_master WHERE name = ?1' -p [$tbl])
++        [($res | get 0.'col"q') ($remaining | get 0.remaining)]
++    "#;
++    test().run(code).expect_value_eq(Value::test_list(vec![
++        Value::test_string("updated"),
++        Value::test_int(0),
++    ]))
++}
++
+ // The first statement of a block receives the block's input, so these calls get both that
+ // input and the record flag. The flag wins.
+ #[test]
