@@ -71,7 +71,7 @@ echo "$(notices_field 'llama-ui dist sha256')  ${MINIMAL_ARG_BUILD_NUM}-dist.tar
 echo "$(notices_field 'package-lock sha256')  $ui_app/package-lock.json" | sha256sum --strict -c -
 
 # Image decoding (llama-server's image_url data, mtmd) moved from vendored
-# stb_image to vendored Wuffs 0.4 (vendor/wuffs) in 1.3.0, so the stb_image checks
+# stb_image to vendored Wuffs 0.4 (vendor/wuffs) in 1.2.0, so the stb_image checks
 # for CVE-2023-45663 that stood here are gone. Fail closed if stb_image comes back
 # without them.
 if [ -e vendor/stb/stb_image.h ]; then
@@ -87,9 +87,9 @@ fi
 # did this. The patch makes an installed build (GGML_BACKEND_DIR set) search only
 # /usr/lib/ggml; GGML_BACKEND_PATH, an explicit opt-in, still works. Both hashes are
 # checked: a changed loader fails here instead of patching blind.
-echo "178dda1c2ba2e951e9d5dc2744a6e7df78150be0121627473c98c65e9694b7e2  ggml/src/ggml-backend-reg.cpp" | sha256sum -c -
+echo "247505b9b9b63f6fe9658ede12a18c83adfa12db0da6a89e9bdbb1fb5e0f1c95  ggml/src/ggml-backend-reg.cpp" | sha256sum -c -
 patch -Np1 -i ./ggml-backend-dir-only.patch
-echo "9743243a5289949f00a9705007828c756aeada0c23aa5a55463188fc6e5173c9  ggml/src/ggml-backend-reg.cpp" | sha256sum -c -
+echo "6a230f6e593cbd5ef9cf1547cf7a7efd1a9cc46eae7d5c5f3eaa83b4cefe4445  ggml/src/ggml-backend-reg.cpp" | sha256sum -c -
 
 # The x86 variant scorer (ggml_backend_cpu_x86_score) reads CPUID feature bits only;
 # upstream marks it "FIXME: this does not check for OS support"
