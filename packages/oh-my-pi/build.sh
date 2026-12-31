@@ -26,6 +26,7 @@ export RUSTC_BOOTSTRAP=1
 # not floored (exception_exists): heapless 0.8.0 RUSTSEC-2026-0581
 # not floored (exception_exists): heapless 0.8.0 RUSTSEC-2026-0582
 # not floored (unreachable): zbus 6.5.0 RUSTSEC-2026-0724
+# not floored (unreachable): zbus 6.5.0 RUSTSEC-2026-0740
 # not floored (unreachable): zip 7.4.0 RUSTSEC-2026-0367
 # not floored (unreachable): zip 7.4.0 RUSTSEC-2026-0368
 # not floored (unreachable): zip 7.4.0 RUSTSEC-2026-0369
@@ -36,7 +37,7 @@ export RUSTC_BOOTSTRAP=1
 # not floored (unreachable): zip 7.4.0 RUSTSEC-2026-0548
 # security-floors-lock.patch is a cargo-resolved delta against upstream's Cargo.lock; it is
 # only valid for the exact lock it was generated from.
-echo "3fe2aeb58ed547295b511bcf52ce3b928ae5c841601ec83bc99ba52dfdbed8c5  Cargo.lock" | sha256sum -c --status - || {
+echo "86dafb03c3d20d08c2a4fca90bc749d7a3619f19127ed7392eaac7b100273c59  Cargo.lock" | sha256sum -c --status - || {
   echo "ERROR: upstream Cargo.lock changed; run: pkgmgr lock-patch oh-my-pi" >&2
   exit 1
 }
@@ -50,8 +51,12 @@ if grep -A1 '^name = "wasmtime"$' Cargo.lock | grep -qE '^version = "36[.]0[.]((
   echo "ERROR: wasmtime below its security floor 36.0.25 is in Cargo.lock (RUSTSEC-2026-0633, RUSTSEC-2026-0634, RUSTSEC-2026-0637, RUSTSEC-2026-0638, RUSTSEC-2026-0639, RUSTSEC-2026-0640, RUSTSEC-2026-0642, RUSTSEC-2026-0646, RUSTSEC-2026-0648, RUSTSEC-2026-0691, RUSTSEC-2026-0693)" >&2
   exit 1
 fi
-if grep -A1 '^name = "zbus"$' Cargo.lock | grep -qE '^version = "5[.]19[.]((0)([-+][^"]*)?|1-[^"]*)"$'; then
-  echo "ERROR: zbus below its security floor 5.19.1 is in Cargo.lock (RUSTSEC-2026-0724)" >&2
+if grep -A1 '^name = "zbus"$' Cargo.lock | grep -qE '^version = "5[.]19[.](([0-1])([-+][^"]*)?|2-[^"]*)"$'; then
+  echo "ERROR: zbus below its security floor 5.19.2 is in Cargo.lock (RUSTSEC-2026-0724, RUSTSEC-2026-0740)" >&2
+  exit 1
+fi
+if grep -A1 '^name = "zvariant"$' Cargo.lock | grep -qE '^version = "5[.]15[.](([0-1])([-+][^"]*)?|2-[^"]*)"$'; then
+  echo "ERROR: zvariant below its security floor 5.15.2 is in Cargo.lock (RUSTSEC-2026-0741)" >&2
   exit 1
 fi
 # <<< pkgmgr lock-patch

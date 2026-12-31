@@ -27,17 +27,17 @@ let zlib = import "../zlib/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let zstd = import "../zstd/build.ncl" in
 
-let version = "26.3.1" in
+let version = "26.3.3" in
 {
   name = "mesa",
   build_deps = [
     { file = "build.sh" } | Local,
     {
-      # https://archive.mesa3d.org/mesa-26.3.1.tar.xz
+      # https://archive.mesa3d.org/mesa-26.3.3.tar.xz
       # (mesa is developed at gitlab.freedesktop.org/mesa/mesa; archive.mesa3d.org
       #  serves the release tarballs. The gs:// URL is a staged mirror of that.)
       url = "gs://minimal-staging-archives/mesa-%{version}.tar.xz",
-      sha256 = "4e4e438eac7b840a9383988cbb7c08dad8041da544b9319fc26d319fa7348961",
+      sha256 = "36d5dd6f96244ceb3ab27e93cd20da63c8c57800151d032955d4d7adc81df025",
       extract = true,
       strip_prefix = "mesa-%{version}",
     } | Source,

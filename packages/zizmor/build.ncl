@@ -8,7 +8,7 @@ let toolchain = import "../toolchain/build.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "1.33.1" in
+let version = "1.34.0" in
 {
   name = "zizmor",
   build_deps = [
@@ -19,7 +19,7 @@ let version = "1.33.1" in
     { file = "security-floors-lock.patch" } | Local,
     {
       url = "https://github.com/zizmorcore/zizmor/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "a31b5fe6252d58fac123731de4690bad14740ef61fc98689c4e9c91ce87b5a2c",
+      sha256 = "a16f2567ba12c71a730156e49dd6dbe33093db69414e66640dee309c421c7c00",
       extract = true,
       strip_prefix = "zizmor-%{version}",
     } | Source,

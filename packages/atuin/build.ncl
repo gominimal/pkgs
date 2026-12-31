@@ -14,14 +14,14 @@ let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
 
-let version = "18.29.0" in
+let version = "18.30.1" in
 {
   name = "atuin",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/atuinsh/atuin/v%{version}.tar.gz",
-      sha256 = "8688193356c2651dde7985453f0bcb6fa7969750454977264ee1976dedbd85a0",
+      sha256 = "ffb8f75dabdb7a1d0681888d8918a9fbb13859e09aebb5485e78942cb4edcefa",
       extract = true,
       strip_prefix = "atuin-%{version}",
     } | Source,
