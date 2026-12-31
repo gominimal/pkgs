@@ -6,14 +6,14 @@ let python = import "../python/build.ncl" in
 let setuptools = import "../setuptools/build.ncl" in
 let libarchive = import "../libarchive/build.ncl" in
 let file = import "../file/build.ncl" in
-let version = "343" in
+let version = "344" in
 {
   name = "diffoscope",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/diffoscope-%{version}.tar.gz",
-      sha256 = "0def06f8082d945c3247dff9bffda592e1c754dbda4ed4e40090aa6be6afcddd"
+      sha256 = "37e2191e5ea565e2feacfb8caa9e8761963224ec6008b1b4383f672bb6a5a4de"
     } | Source,
     # diffoscope's two required Python modules (install_requires in setup.py),
     # both pure Python and shipped in its site-packages.
