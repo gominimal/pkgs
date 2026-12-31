@@ -11,7 +11,7 @@ let jdk = import "../jdk/build.ncl" in
 let sed = import "../sed/build.ncl" in
 let unzip = import "../unzip/build.ncl" in
 
-let version = "1.27.0" in
+let version = "1.28.0" in
 # jackson-core and jackson-databind replace the 2.22.0 jars the distribution
 # bundles: 2.22.0 has 10 advisories (2 HIGH in core, 3 HIGH and 5 MODERATE in
 # databind, e.g. GHSA-p6pp-m3f8-5c89, GHSA-cxp5-3px4-pw24), all fixed by 2.22.3,
@@ -39,7 +39,7 @@ let central = "https://repo1.maven.org/maven2/com/fasterxml/jackson/core" in
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/jreleaser/jreleaser/releases/download/v%{version}/jreleaser-%{version}.zip",
-      sha256 = "3e9b9131ad4e8445b007c234d219ea09482f59aaeb891b12bfec4e16c7cdfa44",
+      sha256 = "789d8db116b61e72f60d90daf9843497d0d17358be0c9349ae6b035196bc7563",
     } | Source,
     # sha256 = Maven Central's own .sha256 for each jar (sha1 matches too).
     {
