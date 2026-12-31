@@ -12,14 +12,14 @@ let toolchain = import "../toolchain/build.ncl" in
 
 let glibc = import "../glibc/build.ncl" in
 
-let version = "1.11.1" in
+let version = "1.12.0" in
 {
   name = "lz4",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/lz4-%{version}.tar.gz",
-      sha256 = "683fed08a844ad012196381e40badf80c0bbe4962959761416d41c9e67d77ec7"
+      sha256 = "90da509d3f0e5d4c6457ab1046a32c986a8e0785ab899086df1cffbcc2220954"
     } | Source,
     bash-bootstrap,
     tar,
