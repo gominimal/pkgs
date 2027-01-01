@@ -313,6 +313,24 @@ in
       "ssl_client-1.37.0-r35"
       "f4b4e14d4497ae214c77ecd3b2a0715819f00dcd4034d6a41cc7a0273a3c7349"
       "80d68aab6e9dbab419e3c0b1db4ad09ba3bd383fcb70661508fc2f1a2625bbcf",
+
+    # Base-layer override added by `pkgmgr alpine-pins --update`: the
+    # alpine-minirootfs-3.24.4 base layer ships musl 1.2.6-r3, missing
+    # 1.2.6-r5 (OVE-20261229-0001).
+    # DROP THIS once `alpine_release` reaches a minirootfs carrying >= 1.2.6-r5.
+    apk
+      "musl-1.2.6-r5"
+      "04912da3d3c9e625407deda74692705f3d714eb9ff9bf0d3a051fe3dede515ac"
+      "68a66da8e260dfc2b9e9e79ca7dc27a86761f2ef37ce528691e4f703fd8b004a",
+
+    # Base-layer override added by `pkgmgr alpine-pins --update`: the
+    # alpine-minirootfs-3.24.4 base layer ships musl-utils 1.2.6-r3, missing
+    # 1.2.6-r5 (OVE-20261229-0001).
+    # DROP THIS once `alpine_release` reaches a minirootfs carrying >= 1.2.6-r5.
+    apk
+      "musl-utils-1.2.6-r5"
+      "c64e9e210b0dac440480f9456ff27e59459395eb4107af148dd46cd7df14e03f"
+      "d631fd288e7e80895ffa25afc0bd37ee56396c6c4a2cb0235503855f458531d2",
   ],
 
   cmd = "./build.sh",
