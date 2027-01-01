@@ -49,3 +49,4 @@ echo "nu binary: $(sha256sum target/release/nu | cut -d' ' -f1) $(stat -c %s tar
 
 mkdir -p $OUTPUT_DIR/usr/bin
 install -m 755 target/release/nu $OUTPUT_DIR/usr/bin/nu
+# Probe: forces a rebuild so the tests run.
