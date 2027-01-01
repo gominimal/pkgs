@@ -5,8 +5,7 @@ For each package a PR changes, this reports two things as GitHub warnings and
 a job-summary table. It never fails the job.
 
 1. A build.ncl that newly declares `needs.internet` (`internet = {}`).
-   136 recipes declared it on 2026-12-14, up from 109 on 2026-09-23. The
-   goal is zero (gominimal/pkgs#419, #1370), so a new one should be a choice
+   The goal is zero (gominimal/pkgs#419, #1370), so a new one should be a choice
    someone made, not a default copied from another recipe.
 2. A build.sh whose JS install does not freeze its lockfile: `bun install` or
    `pnpm install` without `--frozen-lockfile`, `yarn install` without
@@ -85,6 +84,13 @@ def git_show(rev: str, path: str) -> str | None:
     return r.stdout if r.returncode == 0 else None
 
 
+def merge_base(base: str, head: str) -> str:
+    """Where the PR branched off. Comparing with the tip of main instead would
+    blame the PR for what main changed since."""
+    r = subprocess.run(["git", "merge-base", base, head], capture_output=True, text=True, check=True)
+    return r.stdout.strip()
+
+
 def changed_packages(base: str, head: str) -> list[str]:
     r = subprocess.run(
         ["git", "diff", "--name-only", base, head, "--", "packages/"],
@@ -96,6 +102,7 @@ def changed_packages(base: str, head: str) -> list[str]:
 
 def report(base: str, head: str) -> tuple[list[str], list[str]]:
     warnings, notices = [], []
+    base = merge_base(base, head)
     for pkg in changed_packages(base, head):
         ncl_path, sh_path = f"packages/{pkg}/build.ncl", f"packages/{pkg}/build.sh"
         head_ncl, base_ncl = git_show(head, ncl_path), git_show(base, ncl_path)

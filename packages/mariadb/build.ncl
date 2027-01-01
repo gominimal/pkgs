@@ -29,8 +29,9 @@ let zstd = import "../zstd/build.ncl" in
 #
 # Source is MariaDB's official release tarball from archive.mariadb.org,
 # mirrored to gs:// like every other non-github source here. Only releases
-# MariaDB marks Stable are packaged: a new series starts with a Preview (.0)
-# and release candidates under plain X.Y.Z versions.
+# MariaDB marks Stable are packaged. The version number does not show that: a
+# series starts with a Preview (X.Y.0) and a release candidate, so check
+# MariaDB's release list before a bump.
 let version = "13.1.2" in
 
 {

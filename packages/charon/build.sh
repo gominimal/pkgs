@@ -56,7 +56,7 @@ directory = "vendor"
 CFG
 
 export CARGO_NET_OFFLINE=1
-cargo build --offline --release --bin charon --bin charon-driver
+cargo build --locked --offline --release --bin charon --bin charon-driver
 
 # CVE-2026-111943 (eMudhra intermediate key compromise): charon's Cargo.lock pins
 # webpki-roots 1.0.9 (trusts emSign ECC Root CA - G3) and rustls-webpki 0.103.4 (no

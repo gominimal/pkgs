@@ -1,8 +1,6 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
 let patch = import "../patch/build.ncl" in
-let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
-let coreutils = import "../coreutils/build.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let rust = import "../rust/build.ncl" in
@@ -83,7 +81,7 @@ let rattle_sha = "3237c1496bb7566637d2bacf51c67d8c984d4e56" in
     readme_example =
       {
         class = 'Standalone,
-        test_deps = [base, bash-bootstrap, coreutils],
+        test_deps = [base],
         cmds = [
           [
             "/bin/bash",

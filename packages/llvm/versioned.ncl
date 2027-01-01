@@ -1,4 +1,4 @@
-# Versioned, PREFIXED LLVM lines (llvm-22, llvm-23, ...): the shared build plumbing
+# Versioned, PREFIXED LLVM lines (llvm-22): the shared build plumbing
 # (sources, deps, outputs, build script). Each llvm-<major>/build.ncl calls this and
 # writes its own `{ ... } | BuildSpec` record with its attrs and tests in plain text,
 # where license-lint, the smoke-test report and pkgmgr's regex tier read them.

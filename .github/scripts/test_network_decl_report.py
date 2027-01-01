@@ -2,7 +2,9 @@
 """Unit tests for network_decl_report.py. Run: python3 -m unittest test_network_decl_report"""
 
 import os
+import subprocess
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -65,6 +67,37 @@ class UnfrozenInstalls(unittest.TestCase):
 
     def test_a_hash_in_a_string_does_not_end_the_line(self):
         self.assertEqual(self.tools('echo "#x"; bun install\n'), ["bun"])
+
+
+class Report(unittest.TestCase):
+    def test_a_change_on_main_is_not_the_branchs(self):
+        def git(*args):
+            env = {**os.environ, "GIT_CONFIG_GLOBAL": "/dev/null"}
+            ident = ["-c", "user.name=t", "-c", "user.email=t@example.com"]
+            return subprocess.run(["git", *ident, *args], check=True, capture_output=True, text=True, env=env).stdout.strip()
+
+        def commit(pkg, ncl):
+            os.makedirs(f"packages/{pkg}", exist_ok=True)
+            with open(f"packages/{pkg}/build.ncl", "w") as f:
+                f.write(ncl)
+            git("add", ".")
+            git("commit", "-qm", pkg)
+            return git("rev-parse", "HEAD")
+
+        cwd = os.getcwd()
+        with tempfile.TemporaryDirectory() as d:
+            os.chdir(d)
+            try:
+                git("init", "-q")
+                fork = commit("a", "internet = {},\n")
+                main = commit("a", "none\n")
+                git("checkout", "-q", fork)
+                head = commit("b", "internet = {},\n")
+                warnings, notices = r.report(main, head)
+            finally:
+                os.chdir(cwd)
+        self.assertEqual([w.split("::")[0] for w in warnings], ["file=packages/b/build.ncl"])
+        self.assertEqual(notices, [])
 
 
 if __name__ == "__main__":

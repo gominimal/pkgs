@@ -82,7 +82,7 @@ let version = "3.15.3" in
           ],
         ],
       } | Test,
-    # The gh-143923 backport is in: poplib refuses a command with CR/LF.
+    # CVE-2025-15367 (fixed upstream): poplib refuses a command with CR/LF.
     poplib_rejects_control_characters =
       {
         class = 'Standalone,
