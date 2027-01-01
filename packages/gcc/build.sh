@@ -47,6 +47,9 @@ export ARFLAGS=Drc
 make -j$(nproc)
 # TODO make -k check
 make DESTDIR=$OUTPUT_DIR install-strip
+# lto-dump prints the contents of LTO object files, for debugging gcc itself. It
+# carries a whole compiler backend: 47 MB, 13% of this package's download.
+rm "$OUTPUT_DIR/usr/bin/lto-dump" "$OUTPUT_DIR/usr/share/man/man1/lto-dump.1"
 
 # A second copy of the shared runtime libraries, under a path no other object
 # ships, for gcc-runtime and gcc-runtime-fortran to repack. They cannot repack
