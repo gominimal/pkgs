@@ -5,14 +5,14 @@ let base = import "../base/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
-let version = "0.8.1" in
+let version = "1.0.0" in
 {
   name = "tree-sitter-vim",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/tree-sitter-grammars/tree-sitter-vim/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "93cafb9a0269420362454ace725a118ff1c3e08dcdfdc228aa86334b54d53c2a",
+      sha256 = "52d3a058020b08b56477feca4102bd443915a5df93ada34573e5a22447a3400a",
       extract = true,
       strip_prefix = "tree-sitter-vim-%{version}",
     } | Source,
