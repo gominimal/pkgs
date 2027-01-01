@@ -1,6 +1,16 @@
 #!/bin/bash
 set -euo pipefail
 
+# >>> pkgmgr npm-lock-patch (generated; regenerate with `pkgmgr lock-patch cline-cli`, never edit)
+# npm-security-floors.patch moves entries of upstream's bun.lock to fixed releases; it is
+# only valid for the exact lock it was generated from.
+echo "61e591bec5e15a3482cafc729fef83a0978661eacd445d7f8d70f1267bc515d9  bun.lock" | sha256sum -c --status - || {
+  echo "ERROR: upstream bun.lock changed; run: pkgmgr lock-patch cline-cli" >&2
+  exit 1
+}
+patch -Np1 -i npm-security-floors.patch
+# <<< pkgmgr npm-lock-patch
+
 # Install the monorepo workspace dependencies (needs network). Lifecycle
 # scripts are skipped: husky's `prepare` hook needs a git checkout.
 bun install --frozen-lockfile --ignore-scripts
