@@ -1,19 +1,11 @@
 #!/usr/bin/env python3
-"""Report-only: builds that use the network, and installs that float.
+"""Report-only: builds that use the network.
 
-For each package a PR changes, this reports two things as GitHub warnings and
-a job-summary table. It never fails the job.
-
-1. A build.ncl that newly declares `needs.internet` (`internet = {}`).
-   136 recipes declared it on 2026-12-14, up from 109 on 2026-09-23. The
-   goal is zero (gominimal/pkgs#419, #1370), so a new one should be a choice
-   someone made, not a default copied from another recipe.
-2. A build.sh whose JS install does not freeze its lockfile: `bun install` or
-   `pnpm install` without `--frozen-lockfile`, `yarn install` without
-   `--immutable` / `--frozen-lockfile`, or any `npm install` / `npm i`
-   (`npm ci` from a committed lockfile is the frozen form). These resolve
-   the dependency graph at build time, so two builds of one version can ship
-   different code (gominimal/pkgs#755; kilocode-cli in #1980).
+For each package a PR changes, this warns when its build.ncl newly declares
+`needs.internet` (`internet = {}`), as GitHub warnings and a job-summary table.
+It never fails the job. The goal is zero (gominimal/pkgs#419, #1370), so a new
+one should be a choice someone made, not a default copied from another recipe.
+Installs without a lockfile are js_lock_guard.py's.
 
 Only what the PR adds is a warning. A finding the base already had is listed
 as a notice, so a version bump of an old recipe is not blamed for it.
@@ -29,14 +21,6 @@ import subprocess
 import sys
 
 INTERNET = re.compile(r"(^|[\s{,])internet\s*=\s*\{")
-
-# (tool, install regex, flags any one of which makes it frozen)
-INSTALLS: list[tuple[str, re.Pattern[str], tuple[str, ...]]] = [
-    ("bun", re.compile(r"\bbun\s+(install|i)\b"), ("--frozen-lockfile",)),
-    ("pnpm", re.compile(r"\bpnpm\s+(install|i)\b"), ("--frozen-lockfile",)),
-    ("yarn", re.compile(r"\byarn\s+install\b"), ("--immutable", "--frozen-lockfile")),
-    ("npm", re.compile(r"\bnpm\s+(install|i)\b"), ()),
-]
 
 
 def strip_comment(line: str, marker: str = "#") -> str:
@@ -59,27 +43,6 @@ def declares_internet(ncl: str) -> bool:
     return any(INTERNET.search(strip_comment(line)) for line in ncl.splitlines())
 
 
-def unfrozen_installs(sh: str) -> list[tuple[int, str, str]]:
-    """(1-based line, tool, the line) for each install that floats. A
-    backslash-continued command is read whole, so a flag on a later line
-    counts."""
-    found = []
-    lines = sh.splitlines()
-    i = 0
-    while i < len(lines):
-        start = i
-        cmd = strip_comment(lines[i])
-        while cmd.rstrip().endswith("\\") and i + 1 < len(lines):
-            i += 1
-            cmd = cmd.rstrip()[:-1] + " " + strip_comment(lines[i])
-        for tool, pat, frozen in INSTALLS:
-            if pat.search(cmd) and not any(f in cmd for f in frozen):
-                found.append((start + 1, tool, lines[start].strip()))
-                break
-        i += 1
-    return found
-
-
 def git_show(rev: str, path: str) -> str | None:
     r = subprocess.run(["git", "show", f"{rev}:{path}"], capture_output=True, text=True)
     return r.stdout if r.returncode == 0 else None
@@ -97,7 +60,7 @@ def changed_packages(base: str, head: str) -> list[str]:
 def report(base: str, head: str) -> tuple[list[str], list[str]]:
     warnings, notices = [], []
     for pkg in changed_packages(base, head):
-        ncl_path, sh_path = f"packages/{pkg}/build.ncl", f"packages/{pkg}/build.sh"
+        ncl_path = f"packages/{pkg}/build.ncl"
         head_ncl, base_ncl = git_show(head, ncl_path), git_show(base, ncl_path)
         if head_ncl is not None and declares_internet(head_ncl):
             if base_ncl is None or not declares_internet(base_ncl):
@@ -107,19 +70,6 @@ def report(base: str, head: str) -> tuple[list[str], list[str]]:
                 )
             else:
                 notices.append(f"{pkg}: declares needs.internet (already on main)")
-        head_sh, base_sh = git_show(head, sh_path), git_show(base, sh_path)
-        if head_sh is None:
-            continue
-        before = {line for _, _, line in unfrozen_installs(base_sh or "")}
-        for lineno, tool, line in unfrozen_installs(head_sh):
-            if line in before:
-                notices.append(f"{pkg}: unfrozen {tool} install (already on main): {line}")
-            else:
-                warnings.append(
-                    f"file={sh_path},line={lineno}::{pkg}: this {tool} install does not "
-                    f"freeze its lockfile, so the dependency graph floats between builds "
-                    f"(gominimal/pkgs#755): {line}"
-                )
     return warnings, notices
 
 
@@ -135,7 +85,7 @@ def main(argv: list[str]) -> int:
     for w in warnings:
         print(f"::warning {w}")
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
-    lines = ["## Network declarations and unfrozen installs", ""]
+    lines = ["## Network declarations", ""]
     if not warnings and not notices:
         lines.append("Nothing to report for the packages this PR changes.")
     for w in warnings:

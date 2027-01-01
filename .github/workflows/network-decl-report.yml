@@ -1,8 +1,7 @@
 name: network-decl-report
 
 # REPORT-ONLY, NON-BLOCKING. For each package a PR changes, warn when its
-# build.ncl newly declares needs.internet, or its build.sh adds a JS install
-# that does not freeze its lockfile (gominimal/pkgs#419, #755, #1370). Findings
+# build.ncl newly declares needs.internet (gominimal/pkgs#419, #1370). Findings
 # the base already had are listed as notices only. Reads git only: no
 # evaluator, no network, no secrets. MUST stay off branch-protection required
 # checks; the script itself always exits 0.
