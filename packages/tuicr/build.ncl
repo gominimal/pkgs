@@ -8,14 +8,14 @@ let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let zlib = import "../zlib/build.ncl" in
 
-let version = "0.31.0" in
+let version = "0.32.0" in
 {
   name = "tuicr",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/agavra/tuicr/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "5f0e9873d950d749ef6e5ac01a64736f81642d1fbd36a2c4d40941885a5621e0",
+      sha256 = "d8ba51948683638128f2b41cf68ae6706d271a8a6def574bb183218356ae44f8",
       extract = true,
       strip_prefix = "tuicr-%{version}",
     } | Source,
