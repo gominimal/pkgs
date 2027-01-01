@@ -11,10 +11,9 @@ let glibc = import "../glibc/build.ncl" in
 # OpenSSL 3.5 LTS (supported to 2030-04-08) as a COMPAT library beside packages/openssl
 # (4.x). It is for code that cannot use 4.x and needs the libssl.so.3 / libcrypto.so.3
 # sonames. Its one consumer today:
-#   - rustc-1.99.1 (rust's stage0): bootstrap's sealed rustc objects ship a cargo with
-#     DT_NEEDED libssl.so.3 + libcrypto.so.3 (rustc-1.98.1, the previous rung, was removed
-#     once rust 1.100 moved to 1.99.1). When the stage0 rung moves on, check whether its
-#     cargo still needs libssl.so.3; if not, this package can go.
+#   - rustc-1.100.0 (rust's stage0): bootstrap's sealed rustc objects ship a cargo with
+#     DT_NEEDED libssl.so.3 + libcrypto.so.3. When the stage0 rung moves on, check whether
+#     its cargo still needs libssl.so.3; if not, this package can go.
 # Former consumers, now on OpenSSL 4: actions-runner (.NET 10's OpenSSL 4 loader,
 # dotnet/runtime#135534; its dotnet_tls_via_openssl4 test runs with no openssl-3.5 in the
 # closure) and foundationdb 7.3 (a carried OpenSSL 4 port patch).

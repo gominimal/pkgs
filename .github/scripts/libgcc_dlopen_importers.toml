@@ -431,10 +431,10 @@ elfs = ["usr/lib/libLLVM.so.23.1-rust-1.100.0-nightly", "usr/lib/librustc_driver
 elf_count = 5
 
 
-[importers."rustc-1.99.1"]
+[importers."rustc-1.100.0"]
 symbols = ["backtrace"]
 arches = ["amd64", "arm64"]
-elfs = ["usr/lib/rustc-1.99.1/lib/librustc_driver-045cd2ccf3889790.so", "usr/lib/rustc-1.99.1/lib/librustc_driver-06a47d4fa0bc2653.so"]
+elfs = ["usr/lib/rustc-1.100.0/lib/librustc_driver-5812bc9d63878c46.so", "usr/lib/rustc-1.100.0/lib/librustc_driver-95d49285eea914b2.so"]
 elf_count = 2
 
 [importers."stack"]

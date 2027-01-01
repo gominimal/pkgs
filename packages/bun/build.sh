@@ -15,19 +15,19 @@ chmod +x "bun-linux-${BUN_ARCH}/bun"
 export PATH="$(pwd)/bun-linux-${BUN_ARCH}:$PATH"
 bun --version
 
-# Set compilers to use LLVM/Clang: LLVM 23, the default llvm (/usr/bin). bun 1.4.x's
+# Set compilers to use LLVM/Clang: LLVM 23, the default llvm (/usr/bin). bun's
 # configure rejects any clang / ld.lld outside the pinned release series (23.1.x:
 # scripts/build/ci-images/spec.ts pins.llvm, tools.ts LLVM_VERSION_RANGE).
 case "$(clang --version)" in
   *"clang version 23.1."*) ;;
-  *) echo "ERROR: bun 1.4.x needs clang 23.1.x on PATH (the default llvm); got: $(clang --version | head -1)" >&2; exit 1 ;;
+  *) echo "ERROR: bun needs clang 23.1.x on PATH (the default llvm); got: $(clang --version | head -1)" >&2; exit 1 ;;
 esac
 sed -n '/^  llvm: {$/,/^  },$/p' scripts/build/ci-images/spec.ts | grep -qE '^    version: "23\.1\.[0-9]+",$' || { echo "ERROR: bun's pinned LLVM (scripts/build/ci-images/spec.ts pins.llvm) is no longer 23.1.x; move bun to the matching llvm line" >&2; exit 1; }
 # bun's link reads LLVM bitcode from clang and rustc, and configure refuses a rustc
 # whose LLVM major differs from clang's (scripts/build/config.ts). Say so up front.
 case "$(rustc -vV)" in
   *"LLVM version: 23."*) ;;
-  *) echo "ERROR: bun 1.4.x needs rustc built on LLVM 23 to match clang; got: $(rustc -vV | grep '^LLVM version')" >&2; exit 1 ;;
+  *) echo "ERROR: bun needs rustc built on LLVM 23 to match clang; got: $(rustc -vV | grep '^LLVM version')" >&2; exit 1 ;;
 esac
 export CC=clang
 export CXX=clang++
@@ -46,17 +46,14 @@ export CFLAGS="$MARCH -O3 -pipe -gno-record-gcc-switches -ffile-prefix-map=$(pwd
 export LDFLAGS="-Wl,--build-id=none"
 export CXXFLAGS="${CFLAGS}"
 
-# bun 1.4 is written in Rust and pins a nightly (rust-toolchain.toml): it uses
+# bun is written in Rust and pins a nightly (rust-toolchain.toml): it uses
 # #![feature] gates and always rebuilds std from source (-Zbuild-std, so it
 # needs rust's rust-src, which the rust package ships). Empty the toolchain
 # file so the build uses minimal's stable rust rather than asking rustup for the
 # nightly, and let that stable rustc/cargo accept the nightly-only features and
 # -Z flags. If the stable release lags the pinned nightly far enough that a
 # feature gate changed shape, the Rust compile fails here; the fix is a newer
-# rust, not a pin. (1.3.x's lol-html -Zbuild-std sed is gone: lol-html is a
-# workspace crate now, and every crate builds that way.) The arm64 zig
-# codegen-shard cap (bun/arm64-zig-codegen-cap) is gone too: 1.4 has no Zig.
-# Empty it rather than delete it: bun's ninja graph lists rust-toolchain.toml
+# rust, not a pin. Empty it rather than delete it: bun's ninja graph lists rust-toolchain.toml
 # as an input of rust-target/plan.json (scripts/build/rust.ts planEdgeInputs), so
 # a missing file fails with "missing and no known rule to make it". With no
 # `channel` line, config.ts/tools.ts set no RUSTUP_TOOLCHAIN (our rustc is not
@@ -64,41 +61,28 @@ export CXXFLAGS="${CFLAGS}"
 grep -q '^channel = "nightly-' rust-toolchain.toml || { echo "ERROR: bun's rust-toolchain.toml no longer pins a nightly channel; revisit the toolchain handling below" >&2; exit 1; }
 : > rust-toolchain.toml
 export RUSTC_BOOTSTRAP=1
-# bun 1.4.3+ needs Rust >= 1.100: bun_collections calls core::mem::type_info::of
-# and lint_js.rs derives Default over std::sync::Once (once_default), both new
-# in 1.100.
+# bun needs Rust >= 1.101: it uses #[optimize] with no feature gate, stable
+# since 1.101 (rust-lang/rust#157273).
 rust_minor=$(rustc --version | sed -nE 's/^rustc 1\.([0-9]+)\..*/\1/p')
 [ -n "$rust_minor" ] || { echo "ERROR: cannot parse rustc --version: $(rustc --version)" >&2; exit 1; }
-[ "$rust_minor" -ge 100 ] || { echo "ERROR: bun 1.4.3+ needs rustc >= 1.100; got 1.$rust_minor" >&2; exit 1; }
-test -d "$(rustc --print sysroot)/lib/rustlib/src/rust/library" || { echo "ERROR: rust-src missing from the rust sysroot; bun 1.4 builds std with -Zbuild-std" >&2; exit 1; }
-# Rust 1.100 stabilized part of `allocator_api` and moved the rest (Vec::new_in as
-# a const fn, among others) to `allocator_ext`. bun's pinned nightly predates the
-# split, so 12 bun crate roots in 1.4.4 still enable allocator_api: on one line,
-# in a list (bundler, shell_parser) or across lines (collections). Under bun's
-# -D warnings, 1.100 rejects that gate (stable_features), and which crates need
-# the moved part differs: renaming the gate left bun_ptr and bun_shell_parser with
-# an unused allocator_ext (unused_features). So leave bun's gates alone and put
-# both lines at the top of every crate root that enables allocator_api: the
-# moved part for the crates that use it, and an allow for the two lints that
-# only describe the split. Crate roots are the files with a `#![feature`; the
-# token match skips `allocator_api2`.
-alloc_ext='#![feature(allocator_ext)]'
-alloc_allow='#![allow(stable_features, unused_features)]'
-alloc_crates=$(grep -rlE --include='*.rs' '^#!\[feature' src | xargs grep -lE '(^|[(, [:space:]])allocator_api([,)[:space:]]|$)' || true)
-for f in $alloc_crates; do
-  { printf '%s\n%s\n' "$alloc_ext" "$alloc_allow"; cat "$f"; } > "$f.minimal-alloc"
-  mv "$f.minimal-alloc" "$f"
-  echo "allocator_ext + allow: $f"
-done
-for f in $alloc_crates; do
-  [ "$(sed -n 1p "$f")" = "$alloc_ext" ] && [ "$(sed -n 2p "$f")" = "$alloc_allow" ] || { echo "ERROR: $f does not start with the allocator_ext lines" >&2; exit 1; }
-done
-echo "allocator_api crate roots patched: $(echo "$alloc_crates" | grep -c . || true)"
+[ "$rust_minor" -ge 101 ] || { echo "ERROR: bun needs rustc >= 1.101; got 1.$rust_minor" >&2; exit 1; }
+test -d "$(rustc --print sysroot)/lib/rustlib/src/rust/library" || { echo "ERROR: rust-src missing from the rust sysroot; bun builds std with -Zbuild-std" >&2; exit 1; }
+# bun's code needs the Polonius borrow checker (e.g. which() in src/bun_core/util.rs
+# is E0499 without it). It is the default on nightly, not on stable
+# (rust-lang/rust#159343), so add it to the target rustflags. Drop this when
+# stable rust turns it on by default.
+sed -i 's/^  rustflags\.push("-Cforce-frame-pointers=yes");$/  rustflags.push("-Cforce-frame-pointers=yes", "-Zpolonius=next");/' scripts/build/rust.ts
+[ "$(grep -cF 'rustflags.push("-Cforce-frame-pointers=yes", "-Zpolonius=next");' scripts/build/rust.ts)" -eq 1 ] || { echo "ERROR: could not add -Zpolonius=next to scripts/build/rust.ts" >&2; exit 1; }
+
+# Arc::is_unique is stable from Rust 1.102 (rust-lang/rust#138938). Arc::get_mut
+# makes the same check and is stable already. Drop this with rust 1.102.
+sed -i 's/^    if !Arc::is_unique(this) {$/    if Arc::get_mut(this).is_none() {/' src/icu/common/memory.rs
+[ "$(grep -cF 'if Arc::get_mut(this).is_none() {' src/icu/common/memory.rs)" -eq 1 ] || { echo "ERROR: could not replace Arc::is_unique in src/icu/common/memory.rs" >&2; exit 1; }
 
 # CVE-2026-111943: upstream dropped the three emSign roots NSS 3.131.1 removed
-# in oven-sh/bun#46159 (bun-v1.4.x), so the 1.3.x patch is gone. Prove the
-# source still agrees, by label in the generated list, before building. The
-# built binary is checked by fingerprint further down.
+# in oven-sh/bun#46159. Prove the source still agrees, by label in the
+# generated list, before building. The built binary is checked by fingerprint
+# further down.
 for label in "emSign ECC Root CA - G3" "emSign Root CA - C1" "emSign ECC Root CA - C3"; do
   if grep -qxF "$label" packages/bun-usockets/root_certs.txt; then
     echo "ERROR: CVE-2026-111943 root '$label' is back in root_certs.txt" >&2
@@ -145,20 +129,21 @@ rm -f ./minimal-check-emsign-control.js
 # Trust the system CA store (/etc/ssl/certs, from ca-certificates) instead of
 # the roots compiled into bun, so a CA removed from ca-certificates
 # (CVE-2026-111943, eMudhra) stops being trusted without a bun rebuild
-# (gominimal/pkgmgr-rs#1026). bun 1.4.4 has no switch for this:
-# --use-system-ca / NODE_USE_SYSTEM_CA=1 only ADD the system roots to the
-# compiled-in ones, and --use-openssl-ca is parsed but ignored (fixed upstream
-# after 1.4.4, oven-sh/bun#46542). See the patch header for the exact
-# semantics. Opt out with NODE_USE_SYSTEM_CA=0 (any command) or
+# (gominimal/pkgmgr-rs#1026). bun has no default that does this:
+# --use-system-ca / NODE_USE_SYSTEM_CA=1 ADD the system roots to the
+# compiled-in ones, and --use-openssl-ca drops bun's own system loader too.
+# The patch changes Bun__defaultCASources() (Global.rs); see its header for the
+# exact semantics. Opt out with NODE_USE_SYSTEM_CA=0 (any command) or
 # --use-bundled-ca (run/test commands). With no system store at all bun keeps
 # its compiled-in roots. Applied by name; the greps make an upstream rewrite of
-# either file fail the build instead of silently dropping the default.
+# either file fail the build instead of silently dropping the default, and the
+# last one fails it when upstream adds a store reader the fallback does not see.
 patch -Np1 -i system-ca-store-default.patch
-grep -q 'pub static Bun__Node__MinimalCAStore: core::sync::atomic::AtomicU8' src/bun_core/Global.rs || { echo "ERROR: bun CA store default patch did not apply to src/bun_core/Global.rs" >&2; exit 1; }
-grep -q 'Bun__Node__MinimalCAStore.store(store, Ordering::Relaxed);' src/bun_core/Global.rs || { echo "ERROR: Global.rs does not record the CA store flag after the patch" >&2; exit 1; }
-grep -q '^  if (minimal_bundled) {$' packages/bun-usockets/src/crypto/root_certs.cpp || { echo "ERROR: bun CA store default patch did not apply to root_certs.cpp" >&2; exit 1; }
-[ "$(grep -c 'Bun__Node__MinimalCAStore' packages/bun-usockets/src/crypto/root_certs.cpp)" -ge 4 ] || { echo "ERROR: root_certs.cpp does not read Bun__Node__MinimalCAStore after the patch" >&2; exit 1; }
-grep -q 'if (!minimal_upstream_ca_store() || !bundled.count(' packages/bun-usockets/src/crypto/root_certs.cpp || { echo "ERROR: root_certs.cpp still drops compiled-in duplicates from the OpenSSL default file when the compiled-in set is not in the store" >&2; exit 1; }
+grep -qF 'Some(b"--use-system-ca") => (false, true),' src/bun_core/Global.rs || { echo "ERROR: bun CA store default patch did not apply to src/bun_core/Global.rs" >&2; exit 1; }
+grep -qF '        _ => (false, true),' src/bun_core/Global.rs || { echo "ERROR: Global.rs does not default to the system CA store after the patch" >&2; exit 1; }
+grep -qF 'fn minimal_system_ca_opted_out() -> bool {' src/bun_core/Global.rs || { echo "ERROR: Global.rs lacks the NODE_USE_SYSTEM_CA opt-out after the patch" >&2; exit 1; }
+[ "$(grep -c 'minimal_default_ca_sources()' packages/bun-usockets/src/crypto/root_certs.cpp)" -ge 3 ] || { echo "ERROR: bun CA store default patch did not apply to root_certs.cpp" >&2; exit 1; }
+[ "$(grep -cF 'us_default_ca_sources_t sources = Bun__defaultCASources();' packages/bun-usockets/src/crypto/root_certs.cpp)" -eq 1 ] || { echo "ERROR: root_certs.cpp reads Bun__defaultCASources() outside minimal_default_ca_sources(); the empty-store fallback would miss it" >&2; exit 1; }
 
 # The system-CA behaviour (system store replaces the compiled-in roots; the
 # opt-outs restore them) is NOT checked here: it needs ca-certificates and the
@@ -183,9 +168,8 @@ GIT_AUTHOR_DATE="@${SOURCE_DATE_EPOCH:-0} +0000" GIT_COMMITTER_DATE="@${SOURCE_D
 #
 # Bounded (gominimal/pkgs#1160): the arm64 build intermittently hangs with no
 # output, and an unbounded hang holds build-bot until someone cancels it. A cold
-# 1.3.x build took 3-9 min on either arch; 1.4 compiles every Rust crate and
-# std from source, so the limit is 120 min until a 1.4 build-bot timing is
-# known. Five minutes before the limit the watchdog prints every live process, so a hang
+# build compiles every Rust crate and std from source, so the limit is 120
+# min. Five minutes before the limit the watchdog prints every live process, so a hang
 # names the step it stuck in (cargo/rustc, codegen scripts, cmake deps, bun
 # install) instead of ending as a bare timeout. timeout signals its whole
 # process group, so rustc and the cmake children die with bun.
@@ -219,7 +203,7 @@ build/release/bun ./minimal-check-emsign-roots.js
 
 # Install. The real binary lives in libexec; /usr/bin carries wrappers so
 # `bun add -g` lands its bins in ~/.local/bin (on the session PATH) rather
-# than the off-PATH cache-derived default. bun 1.4.4 reads two narrow knobs
+# than the off-PATH cache-derived default. bun reads two narrow knobs
 # (src/install/PackageManager/PackageManagerOptions.rs), and the
 # wrapper defaults both:
 #   - BUN_INSTALL_BIN: where the global bin symlinks go.
