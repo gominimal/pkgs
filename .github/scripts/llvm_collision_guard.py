@@ -19,6 +19,12 @@ only, so they never collide with /usr or with each other. Policy:
   - two prefixed lines in one closure: ALLOWED (distinct prefixes);
   - two unprefixed providers in one closure: FAIL.
 
+Repacks (REPACKS: `llvm-runtime`, `clangd`) hold files copied unchanged from
+the `llvm` they were built from, so next to `llvm` or each other they add the
+same bytes at the same paths. They count as `llvm` itself: a repack next to
+`llvm-bootstrap` still fails. A repack must have `llvm` in its build_deps and no
+other unprefixed provider, or the claim is not true and it fails (rule 3).
+
 Rules:
 
   1. prefix   A package named `llvm-<N>` must declare every output under
@@ -31,6 +37,8 @@ Rules:
               provider. Providers are UNPREFIXED plus any package whose output
               globs name LLVM's /usr paths (LLVM_PATH_GLOB), so a copy under a
               new name is caught without editing this file.
+  3. repack   A package in REPACKS does not build from the provider it is
+              listed as a copy of.
 
 Input: `mip dump -p --format json --arch <arch>` output, one file per arch.
 
@@ -48,6 +56,8 @@ import re
 import sys
 
 UNPREFIXED = frozenset({"llvm", "llvm-bootstrap"})
+# Package -> the provider whose files it copies unchanged.
+REPACKS = {"llvm-runtime": "llvm", "clangd": "llvm"}
 VERSIONED_NAME = re.compile(r"^llvm-(\d+)$")
 # An output glob that installs into LLVM's unprefixed /usr layout.
 LLVM_PATH_GLOB = re.compile(
@@ -120,6 +130,11 @@ def runtime_closure(name: str, by_name: dict[str, dict], memo: dict) -> frozense
     return memo[name]
 
 
+def held(closure, providers: frozenset[str]) -> list[str]:
+    """The distinct LLVMs in a closure, a repack counted as what it copies."""
+    return sorted({REPACKS.get(n, n) for n in providers & frozenset(closure)})
+
+
 def check(pkg: dict, by_name: dict[str, dict], memo: dict, providers: frozenset[str]) -> list[str]:
     name = pkg.get("name", "?")
     problems = []
@@ -129,7 +144,10 @@ def check(pkg: dict, by_name: dict[str, dict], memo: dict, providers: frozenset[
         problems.append(
             f"prefix: outputs outside usr/lib/llvm-{m.group(1)}/: {', '.join(escaped)}"
         )
-    found = sorted(providers & runtime_closure(name, by_name, memo))
+    source = REPACKS.get(name)
+    if source and source not in {dep_name(d) for d in pkg.get("build_deps") or []}:
+        problems.append(f"repack: listed as a copy of {source}, but {source} is not in its build_deps")
+    found = held(runtime_closure(name, by_name, memo), providers)
     if len(found) > 1:
         problems.append(
             f"closure: runtime closure holds {len(found)} unprefixed LLVM providers: {', '.join(found)}"
@@ -143,7 +161,7 @@ def check(pkg: dict, by_name: dict[str, dict], memo: dict, providers: frozenset[
         d = dep_name(dep)
         if d:
             build |= runtime_closure(d, by_name, memo)
-    found = sorted(providers & build)
+    found = held(build, providers)
     if len(found) > 1:
         problems.append(
             f"closure: build closure holds {len(found)} unprefixed LLVM providers: {', '.join(found)}"

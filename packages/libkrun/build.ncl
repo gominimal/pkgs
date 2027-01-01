@@ -4,6 +4,7 @@ let base = import "../base/build.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 let libkrunfw = import "../libkrunfw/build.ncl" in
+let llvm = import "../llvm/build.ncl" in
 let make = import "../make/build.ncl" in
 let patch = import "../patch/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
@@ -62,6 +63,7 @@ let version = "1.19.8" in
       strip_prefix = "libkrun-%{version}",
     } | Source,
     base,
+    llvm, # clang-sys: bindgen loads libclang and asks clang for its include paths
     toolchain,
     make,
     patch,
