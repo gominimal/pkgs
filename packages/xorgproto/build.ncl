@@ -6,14 +6,14 @@ let toolchain = import "../toolchain/build.ncl" in
 let ninja = import "../ninja/build.ncl" in
 let meson = import "../meson/build.ncl" in
 
-let version = "2026.1" in
+let version = "2026.2" in
 {
   name = "xorgproto",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/xorgproto-%{version}.tar.xz",
-      sha256 = "f9bfe4a9ed8c8ab9d2a3b0d49797f046052dadd06b7a8b45dbffaffb137e8290",
+      sha256 = "3cb81ae5d703fd34089bc08f4999aae34c14822239552e2b97576e58ea0dad46",
       extract = true,
       strip_prefix = "xorgproto-%{version}",
     } | Source,
