@@ -12,6 +12,7 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let autoconf = import "../autoconf/build.ncl" in
 let automake = import "../automake/build.ncl" in
 let libtool = import "../libtool/build.ncl" in
@@ -26,7 +27,7 @@ let version = "1.8" in
   name = "npth",
   build_deps = [
     { file = "build.sh" } | Local,
-    base,
+    base-build,
     autoconf,
     automake,
     libtool,

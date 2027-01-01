@@ -1,6 +1,7 @@
 let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let make = import "../make/build.ncl" in
 let ruby = import "../ruby/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -50,7 +51,7 @@ let pinned_version = version in
       url = "https://rubygems.org/downloads/tsort-0.2.0.gem",
       sha256 = "9650a793f6859a43b6641671278f79cfead60ac714148aabe4e3f0060480089f",
     } | Source,
-    base,
+    base-build,
     make,
     ruby,
     toolchain,

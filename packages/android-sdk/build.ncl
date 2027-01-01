@@ -1,5 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let jdk = import "../jdk/build.ncl" in
 let python = import "../python/build.ncl" in
@@ -18,7 +19,7 @@ let version = "15859902" in
       url = "https://dl.google.com/android/repository/commandlinetools-linux-%{version}_latest.zip",
       sha256 = "4e4c464f145a7512b57d088ac6c278c03c9eea610886b35a5e0804e74eedf583",
     } | Source,
-    base,
+    base-build,
     jdk,
     python,
   ],

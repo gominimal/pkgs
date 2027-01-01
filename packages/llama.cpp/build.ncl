@@ -1,5 +1,5 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let make = import "../make/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
 let git = import "../git/build.ncl" in
@@ -52,7 +52,7 @@ let build_num = "b13865" in
       sha256 = "4d41d2244ac345352df6955e9b9c03d6b53b1f55609b4cd65c4a48aa634e25fc",
       extract = false,
     } | Source,
-    base,
+    base-build,
     git,
     patch,
     make,

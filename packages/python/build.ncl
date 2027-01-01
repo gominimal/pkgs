@@ -1,6 +1,6 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let grep = import "../grep/build.ncl" in
@@ -33,7 +33,7 @@ let version = "3.15.3" in
       url = "gs://minimal-staging-archives/Python-%{version}.tar.xz",
       sha256 = "56662f9aa410e0477977b21dcda5f81884e5e0083c915e7259d2f4ccde4fb1a8"
     } | Source,
-    base,
+    base-build,
     make,
     gdbm,
     ncurses,

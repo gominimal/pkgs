@@ -1,6 +1,6 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let bash = import "../bash/build.ncl" in
@@ -43,7 +43,7 @@ let version = "13.1.2" in
       extract = true,
       strip_prefix = "mariadb-%{version}",
     } | Source,
-    base,
+    base-build,
     cmake,
     make,
     pkgconf,

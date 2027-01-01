@@ -1,5 +1,5 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputData, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-language-server = import "../bash-language-server/build.ncl" in
 let eslint = import "../eslint/build.ncl" in
 let ghc = import "../ghc/build.ncl" in
@@ -26,7 +26,7 @@ let zls = import "../zls/build.ncl" in
   # The emacs-site-lisp can use these packages
   build_deps = [
     { file = "build.sh" } | Local,
-    base,
+    base-build,
   ],
 
   runtime_deps = [

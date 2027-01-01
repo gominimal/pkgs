@@ -1,5 +1,5 @@
 let { Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
@@ -64,7 +64,7 @@ let version = "1.11.1" in
     # says what differs). kex-marker-test.c, run by build.sh, covers both.
     { file = "GHSA-92x4-f995-pjxq.patch" } | Local,
     { file = "kex-marker-test.c" } | Local,
-    base,
+    base-build,
     cmake,
     make,
     toolchain,

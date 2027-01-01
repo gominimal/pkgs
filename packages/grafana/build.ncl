@@ -1,6 +1,6 @@
 let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let { target, .. } = import "config.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
 
@@ -29,7 +29,7 @@ let arm64_sha256 = "74eeb121a4b5a69802a7d497c0e931d3ba2bc79aa01f91f57863c2d50094
           strip_prefix = "grafana-%{version}",
         } | Source,
     } target,
-    base,
+    base-build,
   ],
 
   runtime_deps = [

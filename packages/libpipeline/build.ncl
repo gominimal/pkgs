@@ -1,6 +1,6 @@
 let { BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let pkgconf = import "../pkgconf/build.ncl" in
 let make = import "../make/build.ncl" in
@@ -16,7 +16,7 @@ let version = "1.5.8" in
       url = "gs://minimal-staging-archives/libpipeline-%{version}.tar.gz",
       sha256 = "1b1203ca152ccd63983c3f2112f7fe6fa5afd453218ede5153d1b31e11bb8405",
     } | Source,
-    base,
+    base-build,
     toolchain,
     make,
     pkgconf,

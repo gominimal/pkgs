@@ -1,5 +1,5 @@
 let { standaloneTest, Attrs, BuildSpec, Local, Needs, OutputBin, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let go = import "../go/build.ncl" in
 let patch = import "../patch/build.ncl" in
@@ -21,7 +21,7 @@ let version = "4.55.1" in
     # unquoted, so a document could put Lua code in the output. Upstream
     # 43906459 (mikefarah/yq#3045), merged after 4.55.1.
     { file = "CVE-2026-155915.patch" } | Local,
-    base,
+    base-build,
     go,
     patch,
     toolchain,

@@ -1,7 +1,7 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let make = import "../make/build.ncl" in
 let perl = import "../perl/build.ncl" in
@@ -22,7 +22,7 @@ let version = "0.15.7" in
       extract = true,
       strip_prefix = "userspace-rcu-%{version}",
     } | Source,
-    base,
+    base-build,
     toolchain,
     make,
     perl,

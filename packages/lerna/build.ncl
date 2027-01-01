@@ -1,7 +1,7 @@
 # Imported from Wolfi `lerna` by `pkgmgr import-wolfi` (node build),
 # with outputs refined from a verified `minimal package` build.
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let node-lts = import "../node-lts/build.ncl" in
 let patch = import "../patch/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
@@ -14,7 +14,7 @@ let version = "10.1.3" in
     { file = "package-lock.json" } | Local,
     { file = "pacote-tar-8.patch" } | Local,
     { file = "check-archives.mjs" } | Local,
-    base,
+    base-build,
     node-lts,
     patch,
   ],

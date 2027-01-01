@@ -1,5 +1,5 @@
 let { Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let bash = import "../bash/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
@@ -21,7 +21,7 @@ let version = "7.31.0" in
       url = "https://github.com/pmd/pmd/releases/download/pmd_releases/%{version}/pmd-dist-%{version}-bin.zip",
       sha256 = "bbffa3d79e76af8079b2c879ef47d1dff083f42b15384d08b54b15263c077925",
     } | Source,
-    base,
+    base-build,
     unzip,
   ],
   runtime_deps = [

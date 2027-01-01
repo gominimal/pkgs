@@ -1,6 +1,6 @@
 let { Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let { target, .. } = import "config.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -26,7 +26,7 @@ in
       url = variants.source_url,
       sha256 = variants.source_sha256,
     } | Source,
-    base,
+    base-build,
     toolchain,
   ],
   # `needs` is kept for environments that build this recipe without pre-staged mirrors;

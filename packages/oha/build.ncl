@@ -1,5 +1,5 @@
 let { subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
@@ -37,7 +37,7 @@ let version = "1.17.0" in
       extract = true,
       strip_prefix = "oha-%{version}",
     } | Source,
-    base,
+    base-build,
     rust,
     toolchain,
     cmake,

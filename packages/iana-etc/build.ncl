@@ -1,6 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 
 let version = "20261224" in
 {
@@ -11,7 +11,7 @@ let version = "20261224" in
       url = "gs://minimal-staging-archives/iana-etc-%{version}.tar.gz",
       sha256 = "13d982c67a4f8c2bbea2d33fbddfcdabf006a54c98b0f2cc24256f71cb379d40"
     } | Source,
-    base,
+    base-build,
   ],
   cmd = "./build.sh",
   outputs = {

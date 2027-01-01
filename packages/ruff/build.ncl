@@ -1,7 +1,7 @@
 # Imported from Wolfi `ruff` by `pkgmgr import-wolfi` (rust build),
 # with outputs + runtime_deps refined from a verified `minimal package` build.
 let { subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let patch = import "../patch/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let rust = import "../rust/build.ncl" in
@@ -26,7 +26,7 @@ let version = "0.17.8" in
       extract = true,
       strip_prefix = "ruff-%{version}",
     } | Source,
-    base,
+    base-build,
     patch,
     rust,
     toolchain,

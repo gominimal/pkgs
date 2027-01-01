@@ -10,7 +10,7 @@
 # `cargo` on PATH (cargo metadata), so rust is the user's, as for cargo-mutants.
 # valgrind is a runtime dep: the runner execs it for every measurement.
 let { subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let detbuild = import "../detbuild/build.ncl" in
 let grep = import "../grep/build.ncl" in
@@ -42,7 +42,7 @@ let version = "0.20.2" in
       sha256 = "1687599398f5c59d0308c1862d375c86af78e1d83987ff8e753d3fa169c92fa8",
       extract = false,
     } | Source,
-    base,
+    base-build,
     rust,
     toolchain,
     # Deterministic getrandom/getentropy for the offline build (see build.sh).

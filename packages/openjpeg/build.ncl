@@ -1,5 +1,5 @@
 let { Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -31,7 +31,7 @@ let version = "2.5.4" in
     # CVE-2026-6192: the encoder's packet table size wraps at 32 bits, so the
     # table is allocated too small. Upstream commit 839936aa33eb.
     { file = "CVE-2026-6192.patch" } | Local,
-    base,
+    base-build,
     toolchain,
     make,
     cmake,

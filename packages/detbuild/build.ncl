@@ -1,5 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputLib, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let binutils = import "../binutils/build.ncl" in
 let gcc = import "../gcc/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
@@ -24,7 +25,7 @@ let toolchain = import "../toolchain/build.ncl" in
   build_deps = [
     { file = "build.sh" } | Local,
     { file = "detbuild.c" } | Local,
-    base,
+    base-build,
     binutils,
     gcc,
     glibc,

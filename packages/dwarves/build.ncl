@@ -1,5 +1,5 @@
 let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputLib, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
 let make = import "../make/build.ncl" in
 let ninja = import "../ninja/build.ncl" in
@@ -23,7 +23,7 @@ let version = "1.32" in
       extract = true,
       strip_prefix = "dwarves-%{version}",
     } | Source,
-    base,
+    base-build,
     cmake,
     make,
     ninja,

@@ -1,5 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let emscripten = import "../emscripten/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 
@@ -20,7 +21,7 @@ let version = "5.0" in
       extract = true,
       strip_prefix = "raygui-%{version}",
     } | Source,
-    base,
+    base-build,
     emscripten, # wasm32 build of the same header, for vendor:raylib on wasm
     toolchain,
   ],

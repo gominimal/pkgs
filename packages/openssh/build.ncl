@@ -1,5 +1,5 @@
 let { Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -23,7 +23,7 @@ let version = "10.7p2" in
       # The 10.7p2 tarball unpacks to openssh-10.7p1/. Use openssh-%{version} again from the next release.
       strip_prefix = "openssh-10.7p1",
     } | Source,
-    base,
+    base-build,
     make,
     pkgconf,
     toolchain,

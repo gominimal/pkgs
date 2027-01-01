@@ -1,5 +1,5 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let node-lts = import "../node-lts/build.ncl" in
 let patch = import "../patch/build.ncl" in
@@ -13,7 +13,7 @@ let version = "5.8.1" in
     { file = "package-lock.json" } | Local,
     { file = "zod-4.patch" } | Local,
     { file = "check-config.mjs" } | Local,
-    base,
+    base-build,
     node-lts,
     patch,
   ],

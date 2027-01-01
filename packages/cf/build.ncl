@@ -1,5 +1,5 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let node-lts = import "../node-lts/build.ncl" in
 
@@ -19,7 +19,7 @@ let version = "0.1.0" in
       url = "https://registry.npmjs.org/cf/-/cf-%{version}.tgz",
       sha256 = "758b65757a10cf6ef918c3ec02da45374d6b4ec402ebe39b6907e46b8ac25c1b",
     } | Source,
-    base,
+    base-build,
     node-lts,
   ],
   runtime_deps = [

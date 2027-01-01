@@ -1,5 +1,5 @@
 let { standaloneTest, Attrs, BuildSpec, Local, Needs, OutputBin, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let go = import "../go/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
@@ -34,7 +34,7 @@ let obi_version = "v1.0.1" in
       url = "https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation/releases/download/%{obi_version}/obi-%{obi_version}-source-generated.tar.gz",
       sha256 = "557d402af2d35b198f10e82b365326e3178943dd275d8d3058cb54b6b79bf63b",
     } | Source,
-    base,
+    base-build,
     go,
     toolchain,
   ],

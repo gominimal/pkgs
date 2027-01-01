@@ -1,5 +1,5 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputBin, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let curl = import "../curl/build.ncl" in
@@ -31,7 +31,7 @@ let branch = "3.4" in
       extract = true,
       strip_prefix = "haproxy-%{version}",
     } | Source,
-    base,
+    base-build,
     make,
     toolchain,
     linux_headers,

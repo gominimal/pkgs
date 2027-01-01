@@ -1,6 +1,6 @@
 let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
@@ -38,7 +38,7 @@ let debian_revision = "1" in
       sha256 = "c0cd4380d674ef7e4dc96c2b970735b09a5e02741f50be96e6f5a2efc42e3119",
       extract = true,
     } | Source,
-    base,
+    base-build,
     make,
     patch,
     pkgconf,

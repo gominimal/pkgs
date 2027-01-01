@@ -1,5 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let emacs = import "../emacs/build.ncl" in
 let git = import "../git/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -231,7 +232,7 @@ let toolchain = import "../toolchain/build.ncl" in
       sha256 = "8cbdf50838cc55e841aa9585a1a09e5b8c41454ae30ce0a93a7bd71adb140818",
       extract = true,
     } | Source,
-    base,
+    base-build,
     emacs,
     toolchain,
   ],

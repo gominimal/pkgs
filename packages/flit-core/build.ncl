@@ -1,6 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let python = import "../python/build.ncl" in
 
 let version = "4.2.0" in
@@ -14,7 +14,7 @@ let version = "4.2.0" in
       extract = true,
       strip_prefix = "flit_core-%{version}",
     } | Source,
-    base,
+    base-build,
   ],
 
   runtime_deps = [

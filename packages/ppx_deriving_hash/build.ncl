@@ -2,6 +2,7 @@
 # ([@@deriving hash]). charon-ml's generated types use it.
 let { Attrs, BuildSpec, Local, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let ocaml = import "../ocaml/build.ncl" in
 let dune = import "../dune/build.ncl" in
 let ppx_deriving = import "../ppx_deriving/build.ncl" in
@@ -21,7 +22,7 @@ let version = "0.1.5" in
       extract = true,
       strip_prefix = "ppx_deriving_hash-%{version}",
     } | Source,
-    base,
+    base-build,
     ocaml,
     dune,
     ppx_deriving,

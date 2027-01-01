@@ -1,5 +1,6 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let patch = import "../patch/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
@@ -35,7 +36,7 @@ let rattle_sha = "3237c1496bb7566637d2bacf51c67d8c984d4e56" in
       extract = true,
       strip_prefix = "rattle-%{rattle_sha}",
     } | Source,
-    base,
+    base-build,
     patch,
     rust,
     # mimalloc, the antt binary's allocator, is C (built by the cc crate).

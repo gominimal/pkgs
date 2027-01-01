@@ -1,5 +1,5 @@
 let { standaloneTest, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bun = import "../bun/build.ncl" in
 let git = import "../git/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
@@ -39,7 +39,7 @@ let zlib_version = "1.4" in
       url = "gs://minimal-staging-archives/zlib-%{zlib_version}.tar.gz",
       sha256 = "02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584",
     } | Source,
-    base,
+    base-build,
     bun,
     make,
     nasm,

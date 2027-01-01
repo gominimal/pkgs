@@ -1,6 +1,6 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let grep = import "../grep/build.ncl" in
@@ -28,7 +28,7 @@ let api = std.string.join "." (std.array.slice 0 2 (std.string.split "." version
       extract = true,
       strip_prefix = "gnutls-%{version}",
     } | Source,
-    base,
+    base-build,
     make,
     pkgconf,
     toolchain,

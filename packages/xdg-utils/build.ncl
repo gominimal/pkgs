@@ -1,5 +1,5 @@
 let { Attrs, BuildSpec, Local, OutputBin, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let sed = import "../sed/build.ncl" in
 let findutils = import "../findutils/build.ncl" in
@@ -51,7 +51,7 @@ let version = "1.2.1" in
     # separators, are deleted. Recipient lists, UTF-8 addresses and --attach keep
     # working. Rebase it on 1.3.0 unless upstream has done the same.
     { file = "CVE-2020-27748-keep-recipients.patch" } | Local,
-    base,
+    base-build,
     make,
     patch,
     toolchain,

@@ -1,5 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let lean = import "../lean/build.ncl" in
 let mathlib = import "../mathlib/build.ncl" in
@@ -63,7 +64,7 @@ let aeneas_sha = "6aaefc2be07fd1dc53a4074c383c29b33ff369fb" in
       sha256 = "469a804a8aa5d152843f187ece094f6ccadef7f2a408a629f47adddfaa079927",
       extract = true,
     } | Source,
-    base,
+    base-build,
     coreutils,
     # lean and mathlib are runtime deps (below), so they are in this build
     # too.

@@ -1,6 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let diffutils = import "../diffutils/build.ncl" in
 let python = import "../python/build.ncl" in
 let setuptools = import "../setuptools/build.ncl" in
@@ -25,7 +25,7 @@ let version = "344" in
       url = "https://files.pythonhosted.org/packages/source/p/python-magic/python-magic-0.4.27.tar.gz",
       sha256 = "c1ba14b08e4a5f5c31a302b7721239695b2f0f058d125bd5ce1ee36b9d9d3c3b",
     } | Source,
-    base,
+    base-build,
     setuptools,
   ],
   runtime_deps = [

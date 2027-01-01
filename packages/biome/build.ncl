@@ -1,5 +1,5 @@
 let { standaloneTest, subsetOf, BuildSpec, Local, OutputBin, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let detbuild = import "../detbuild/build.ncl" in
 let patch = import "../patch/build.ncl" in
@@ -26,7 +26,7 @@ let version = "2.6.12" in
       extract = true,
       strip_prefix = "biome--biomejs-biome-%{version}",
     } | Source,
-    base,
+    base-build,
     detbuild,
     patch,
     make,

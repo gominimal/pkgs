@@ -1,5 +1,5 @@
 let { Attrs, BuildSpec, Local, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let make = import "../make/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let python = import "../python/build.ncl" in
@@ -15,7 +15,7 @@ let version = "1.17.0" in
       extract = true,
       strip_prefix = "xcb-proto-%{version}",
     } | Source,
-    base,
+    base-build,
     make,
     toolchain,
     python,

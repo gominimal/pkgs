@@ -1,5 +1,6 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
+let which = import "../which/build.ncl" in
 let bison = import "../bison/build.ncl" in
 let flex = import "../flex/build.ncl" in
 let m4 = import "../m4/build.ncl" in
@@ -43,7 +44,8 @@ let version = "16.1.3" in
       extract = true,
       strip_prefix = "graphviz-%{version}",
     } | Source,
-    base,
+    base-build,
+    which, # the build runs `which` (gominimal/pkgs#2031)
     bison,
     flex,
     m4,

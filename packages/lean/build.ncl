@@ -1,5 +1,5 @@
 let { subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let grep = import "../grep/build.ncl" in
@@ -25,7 +25,7 @@ let version = "4.37.1" in
       url = "https://github.com/leanprover/lean4/archive/refs/tags/v%{version}.tar.gz",
       sha256 = "5f5bfdb0155cd36348c7f109ddd8a8600f585de61a1843c1032dcecfbeaeefed",
     } | Source,
-    base,
+    base-build,
     toolchain,
     cmake,
     make,

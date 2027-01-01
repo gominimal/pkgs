@@ -1,5 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 
 let python = import "../python/build.ncl" in
 let setuptools = import "../setuptools/build.ncl" in
@@ -21,7 +22,7 @@ let version = "3.0.4" in
       extract = true,
       strip_prefix = "markupsafe-%{version}",
     } | Source,
-    base,
+    base-build,
     # PEP 517 backend; build-only.
     setuptools,
   ],

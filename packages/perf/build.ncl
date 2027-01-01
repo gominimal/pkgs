@@ -1,5 +1,7 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
+let which = import "../which/build.ncl" in
 let bash = import "../bash/build.ncl" in
 let bison = import "../bison/build.ncl" in
 let bzip2 = import "../bzip2/build.ncl" in
@@ -86,7 +88,8 @@ in
       extract = true,
       strip_prefix = "linux-%{version}",
     } | Source,
-    base,
+    base-build,
+    which, # the build runs `which` (gominimal/pkgs#2031)
     bison,
     flex,
     m4, # bison runs m4

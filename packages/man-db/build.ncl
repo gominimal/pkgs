@@ -1,5 +1,5 @@
 let { standaloneTest, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let make = import "../make/build.ncl" in
 let groff = import "../groff/build.ncl" in
@@ -18,7 +18,7 @@ let version = "2.13.3" in
       url = "gs://minimal-staging-archives/man-db-%{version}.tar.xz",
       sha256 = "7c10ac705433c740af91264fc29eee471090ead63a408541ab9736284a8c9deb",
     } | Source,
-    base,
+    base-build,
     toolchain,
     make,
     pkgconf,

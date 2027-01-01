@@ -2,7 +2,7 @@ let { Attrs, BuildSpec, Local, OutputData, Source, Test, .. } = import "minimal.
 let coreutils = import "../coreutils/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let { target, .. } = import "config.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let e2fsprogs = import "../e2fsprogs/build.ncl" in
 
 # Pinned upstream Alpine release the guest userland is assembled from.
@@ -66,7 +66,7 @@ in
   runtime_deps = [],
   build_deps = [
     { file = "build.sh" } | Local,
-    base,
+    base-build,
     e2fsprogs,
 
     # Alpine minirootfs: a complete rootfs tarball with musl, busybox (which

@@ -1,5 +1,5 @@
 let { subsetOf, Attrs, BuildSpec, Local, OutputBin, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let patch = import "../patch/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
@@ -30,7 +30,7 @@ let commit = "93bf524435455ddc0b370669c17b1eb8741a026c" in
       extract = true,
       strip_prefix = "krobelus-rate-93bf524",
     } | Source,
-    base,
+    base-build,
     patch,
     rust,
     toolchain,

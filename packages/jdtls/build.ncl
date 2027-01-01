@@ -1,6 +1,7 @@
 let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputLib, Source, .. } = import "minimal.ncl" in
 
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let jdk = import "../jdk/build.ncl" in
 let python = import "../python/build.ncl" in
 let tar = import "../tar/build.ncl" in
@@ -18,7 +19,7 @@ let build_stamp = "202612071418" in
       url = "https://download.eclipse.org/jdtls/milestones/%{version}/jdt-language-server-%{version}-%{build_stamp}.tar.gz",
       sha256 = "3621cbc4649c676873676bfde8bcf07bf3ed08da19e04bd98ab8aff5debdf6fd",
     } | Source,
-    base,
+    base-build,
     tar,
   ],
 

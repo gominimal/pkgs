@@ -1,5 +1,5 @@
 let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let make = import "../make/build.ncl" in
 
@@ -15,7 +15,7 @@ let version = "7.4" in
       url = "gs://minimal-staging-archives/strace-%{version}.tar.xz",
       sha256 = "0f25f761009ddf1da342570ee30ebcda48306a30a88c3689aa99f7ee8f4ec2b4"
     } | Source,
-    base,
+    base-build,
     make,
     toolchain,
   ],

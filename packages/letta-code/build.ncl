@@ -1,5 +1,6 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let patch = import "../patch/build.ncl" in
 let bun = import "../bun/build.ncl" in
 let ca-certificates = import "../ca-certificates/build.ncl" in
@@ -44,7 +45,7 @@ let sharp_version = "0.35.5" in
       extract = true,
       strip_prefix = "letta-code-%{version}",
     } | Source,
-    base,
+    base-build,
     patch,
     bun,
     make,

@@ -1,5 +1,5 @@
 let { subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let patch = import "../patch/build.ncl" in
 let gcc-runtime = import "../gcc-runtime/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
@@ -22,7 +22,7 @@ let version = "0.11.0" in
       extract = true,
       strip_prefix = "zoxide-%{version}",
     } | Source,
-    base,
+    base-build,
     patch,
     rust,
     toolchain,

@@ -1,5 +1,5 @@
 let { Attrs, BuildSpec, Local, OutputBin, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let cadical = import "../cadical/build.ncl" in
@@ -23,7 +23,7 @@ let commit = "2e3b2dc0ecf938addbd779d42877b6ed69d9a985" in
       extract = true,
       strip_prefix = "marijnheule-drat-trim-2e3b2dc",
     } | Source,
-    base,
+    base-build,
     toolchain,
   ],
 

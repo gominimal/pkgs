@@ -1,5 +1,6 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let node-lts = import "../node-lts/build.ncl" in
 
 # chromium-headless-shell-bin provides the headless-shell binary (which
@@ -27,7 +28,7 @@ let version = "12.2.0" in
     { file = "build.sh" } | Local,
     { file = "package.json" } | Local,
     { file = "package-lock.json" } | Local,
-    base,
+    base-build,
     node-lts,
   ],
   runtime_deps = [

@@ -41,7 +41,8 @@ export CXXFLAGS="${CFLAGS}"
 CF_TIME="$(LC_ALL=C TZ=UTC date -u -d "@${SOURCE_DATE_EPOCH:-0}" 2>/dev/null || echo 'Thu Jan  1 00:00:00 UTC 1970')"
 # Configure also bakes the build host's nodename (in the sandbox a per-build
 # `minimal-<pid>` hostname) into several Config fields: myuname (the "Target
-# system" line, via `uname -a`), myhostname, and the derived cf_email/perladmin.
+# system" line, via `uname -a`), myhostname, mydomain (the build machine's DNS
+# domain), and the derived cf_email/perladmin.
 # config.over is sourced after all computation, so pin every host-derived field
 # here. myuname and osvers must carry NO kernel information: the builders'
 # kernel moved 7.0.0-1013-gcp -> 1014-gcp between two world rebuilds (2026-10-10
@@ -54,6 +55,7 @@ cf_by='builder'
 myuname='$MYUNAME'
 osvers='0.0.0'
 myhostname='builder'
+mydomain=''
 cf_email='build@builder'
 perladmin='build@builder'
 EOF

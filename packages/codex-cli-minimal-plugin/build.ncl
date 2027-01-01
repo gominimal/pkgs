@@ -1,5 +1,6 @@
 let { Attrs, BuildSpec, Local, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let jq = import "../jq/build.ncl" in
 
 # minimal-skills has no release tag that holds the codex files yet, so the pin
@@ -16,7 +17,7 @@ let commit = "a7d1e9462dcb91338403ba7c0ab141cc3ab1c37b" in
       extract = true,
       strip_prefix = "minimal-skills-%{commit}",
     } | Source,
-    base,
+    base-build,
   ],
 
   # The hooks and skill are read by codex-cli from /etc/codex, but this package

@@ -1,5 +1,5 @@
 let { subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let findutils = import "../findutils/build.ncl" in
 let grep = import "../grep/build.ncl" in
@@ -62,7 +62,7 @@ let pkg_version = version in
       extract = true,
       strip_prefix = "hermes-agent-%{version}",
     } | Source,
-    base,
+    base-build,
     toolchain,
     uv,
     cython,

@@ -1,5 +1,6 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
+let which = import "../which/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let diffutils = import "../diffutils/build.ncl" in
@@ -55,7 +56,8 @@ let box2d_version = "3.2.0" in
       sha256 = "ffec747b27a2267016f8d0240d658c82d187fb2271fa0f69fcbe53fbc067180d",
       extract = true,
     } | Source,
-    base,
+    base-build,
+    which, # the build runs `which` (gominimal/pkgs#2031)
     # odin supports LLVM 17-22 (build_odin.sh SUPPORTED_LLVM_VERSIONS, unchanged through
     # dev-2026-12 and master; LLVM 23 support is odin-lang/Odin#7491, open). The default
     # llvm is 23, so odin builds on the prefixed llvm-22 and build.sh points every LLVM

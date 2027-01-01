@@ -1,5 +1,5 @@
 let { Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let grep = import "../grep/build.ncl" in
 let tar = import "../tar/build.ncl" in
@@ -50,7 +50,7 @@ let central = "https://repo1.maven.org/maven2/com/fasterxml/jackson/core" in
       url = "%{central}/jackson-databind/%{jackson}/jackson-databind-%{jackson}.jar",
       sha256 = "d4cbf8947087f305869826801913abdc50735a1fab2074a1993e7bc67ca974a3",
     } | Source,
-    base,
+    base-build,
     unzip,
   ],
   runtime_deps = [

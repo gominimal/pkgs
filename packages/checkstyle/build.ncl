@@ -1,5 +1,5 @@
 let { Attrs, BuildSpec, Local, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let grep = import "../grep/build.ncl" in
@@ -21,7 +21,7 @@ let version = "14.6.0" in
       url = "https://github.com/checkstyle/checkstyle/releases/download/checkstyle-%{version}/checkstyle-%{version}-all.jar",
       sha256 = "4d412c8a0e3f20bd050ff7fa9e402ec18465daf7d67de5c466ddd9591e910891",
     } | Source,
-    base,
+    base-build,
   ],
   runtime_deps = [
     bash, # usr/bin/checkstyle is a /bin/sh wrapper

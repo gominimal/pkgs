@@ -1,5 +1,5 @@
 let { Attrs, BuildSpec, Local, Needs, OutputBin, OutputData, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -46,7 +46,7 @@ let version = "1.25.0" in
     # unbounded MD5 iteration count (up to ~2.1 billion rounds, a DoS). Upstream
     # e9697d98 caps it at 9999.
     { file = "CVE-2026-16599.patch" } | Local,
-    base,
+    base-build,
     toolchain,
     make,
     patch,

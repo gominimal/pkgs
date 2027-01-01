@@ -1,5 +1,6 @@
 let { Attrs, BuildSpec, Local, Needs, OutputData, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let llvm = import "../llvm/build.ncl" in
 let rust = import "../rust/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
@@ -49,7 +50,7 @@ let rustc = "1.100.1" in
         sha256 = "0478d9d8c0e462dfc51bc277c77dab80de8f93d83a39ad8f258bf92e6678a5ad",
         extract = false,
       } | Source,
-      base,
+      base-build,
       llvm,
       rust,
       toolchain,

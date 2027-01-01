@@ -1,5 +1,6 @@
 let { standaloneTest, subsetOf, Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let cmake = import "../cmake/build.ncl" in
 let ninja = import "../ninja/build.ncl" in
@@ -37,7 +38,7 @@ let version = "4.14.0" in
     # CVE-2026-137083: the MJPEG encoder scales grayscale frames wrongly and
     # reads past its Huffman tables. Upstream commit a85f8a0de94a.
     { file = "CVE-2026-137083.patch" } | Local,
-    base,
+    base-build,
     toolchain,
     cmake,
     ninja,

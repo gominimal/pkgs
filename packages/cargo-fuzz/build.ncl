@@ -1,5 +1,5 @@
 let { subsetOf, Attrs, BuildSpec, Local, Needs, OutputBin, Source, Test, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let patch = import "../patch/build.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let coreutils = import "../coreutils/build.ncl" in
@@ -43,7 +43,7 @@ let version = "0.13.2" in
       extract = true,
       strip_prefix = "cargo-fuzz-%{version}",
     } | Source,
-    base,
+    base-build,
     patch,
     rust,
     toolchain,

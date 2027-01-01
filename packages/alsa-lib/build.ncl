@@ -1,7 +1,7 @@
 let { Attrs, BuildSpec, Local, OutputBin, OutputData, OutputLib, Source, Test, .. } = import "minimal.ncl" in
 let bash-bootstrap = import "../bash-bootstrap/build.ncl" in
 let { target, .. } = import "config.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let make = import "../make/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let patch = import "../patch/build.ncl" in
@@ -54,7 +54,7 @@ let version = "1.2.16.1" in
     { file = "CVE-2026-96675.patch" } | Local,
     { file = "CVE-2026-96675-sparse.patch" } | Local,
     { file = "CVE-2026-96675-chmap.patch" } | Local,
-    base,
+    base-build,
     make,
     patch,
     toolchain,

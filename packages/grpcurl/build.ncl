@@ -1,5 +1,5 @@
 let { standaloneTest, Attrs, BuildSpec, Local, OutputBin, Source, .. } = import "minimal.ncl" in
-let base = import "../base/build.ncl" in
+let base-build = import "../base-build/build.ncl" in
 let go = import "../go/build.ncl" in
 
 let glibc = import "../glibc/build.ncl" in
@@ -15,7 +15,7 @@ let version = "1.9.4" in
       extract = true,
       strip_prefix = "grpcurl-%{version}",
     } | Source,
-    base,
+    base-build,
     go,
   ],
 
