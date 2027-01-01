@@ -11,14 +11,14 @@ let node-lts = import "../node-lts/build.ncl" in
 # UI on :8025). Single static binary with the UI embedded; the UI is built
 # with npm from the locked package-lock.json before `go build`, as upstream's
 # release build does.
-let version = "1.35.1" in
+let version = "1.35.2" in
 {
   name = "mailpit",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "https://github.com/axllent/mailpit/archive/refs/tags/v%{version}.tar.gz",
-      sha256 = "f1670393c2d205772e4d80c2ded4e9b01815096e9c619dacae9709a772871ef0",
+      sha256 = "d9b289bf33c454f4f62754ba3d68095c00ca6c38f52ce8df2ee5a0e3a8fe769d",
       extract = true,
       strip_prefix = "mailpit-%{version}",
     } | Source,
