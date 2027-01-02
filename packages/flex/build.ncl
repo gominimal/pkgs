@@ -4,14 +4,14 @@ let m4 = import "../m4/build.ncl" in
 let make = import "../make/build.ncl" in
 let toolchain = import "../toolchain/build.ncl" in
 let glibc = import "../glibc/build.ncl" in
-let version = "2.7.25" in
+let version = "2.7.31" in
 {
   name = "flex",
   build_deps = [
     { file = "build.sh" } | Local,
     {
       url = "gs://minimal-staging-archives/flex-%{version}.tar.gz",
-      sha256 = "9129cc37c086f87de7b25138bb098180d5cdc77bc66a9230b39f8028ee82734e"
+      sha256 = "ace70dc21e7a2d7632208f56a80520a578ed7fc174d3215d8cf611027261cb89"
     } | Source,
     base-bootstrap,
     m4,
