@@ -141,6 +141,8 @@ OVERRIDE_BASE=(
   "busybox 1.37.0-r31"
   "busybox-binsh 1.37.0-r31"
   "ssl_client 1.37.0-r31"
+  "musl 1.2.6-r3"
+  "musl-utils 1.2.6-r3"
 )
 base_version() {
   awk -v p="$1" '$0 == "P:" p { found = 1; next } found && /^V:/ { print substr($0, 3); exit }' "$DB"
