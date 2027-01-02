@@ -801,27 +801,37 @@ cp target/release/my-tool $OUTPUT_DIR/usr/bin/
 
 #### Node pattern
 
-Node CLIs follow three rules. `.github/workflows/node-runtime-guard.yml` enforces all of them, because breaking them blends two npm installs into one that cannot load (#665, #751):
+Node CLIs follow four rules. `.github/workflows/node-runtime-guard.yml` enforces the first three, because breaking them blends two npm installs into one that cannot load (#665, #751). `.github/workflows/js-lock-guard.yml` enforces the fourth (#755):
 
 - **Use `node-lts`, not `node`**, for `build_deps` and `runtime_deps`; the guard checks both. With one flavor, every package ships the same `/usr/bin/node`. `node` (Current) is there for users to opt into; packages don't use it. Use `node-lts` for `test_deps` too. That part is convention only: `minimal dump` doesn't include tests, so the guard can't see them.
 - **At runtime, depend on the interpreter only:** `subsetOf node-lts ["node"]`. Never take the whole package, which would bring its npm, npx and `usr/lib/node_modules` into the user's session.
 - **Install into `usr/libexec/<pkg>`, never `usr/lib/node_modules`.** That tree belongs to the runtime's own npm. Expose each bin as a relative symlink, and name the private tree in `outputs`. A package that builds with Node may not use a broad glob like `usr/**` that would also capture `usr/lib/node_modules`.
+- **Install dependencies from a lockfile**: `npm ci`, or `bun`/`pnpm install --frozen-lockfile`. Use the lockfile in the pinned source when upstream ships one, otherwise commit `package.json` and `package-lock.json` next to the recipe. A plain `npm install` picks the dependency versions at build time, so nobody reviews them and the vulnerability scan can't see them. This applies to Bun and pnpm packages too.
 
 ```bash
 #!/bin/sh
 set -eu
 
-npm install -g --prefix="$OUTPUT_DIR/usr/libexec/my-tool" "my-tool@$MINIMAL_ARG_VERSION"
+prefix="$OUTPUT_DIR/usr/libexec/my-tool"
+mkdir -p "$prefix"
+cp package.json package-lock.json "$prefix/"
+(cd "$prefix" && npm ci --omit=dev)
 
 mkdir -p "$OUTPUT_DIR/usr/bin"
 for _tool in my-tool; do  # the bins package.json declares
-  ln -s "../libexec/my-tool/bin/$_tool" "$OUTPUT_DIR/usr/bin/$_tool"
+  ln -s "../libexec/my-tool/node_modules/.bin/$_tool" "$OUTPUT_DIR/usr/bin/$_tool"
   test -e "$OUTPUT_DIR/usr/bin/$_tool"  # fail on a renamed upstream bin
 done
 ```
 
 ```nickel
-  build_deps = [{ file = "build.sh" } | Local, base, node-lts],
+  build_deps = [
+    { file = "build.sh" } | Local,
+    { file = "package.json" } | Local,
+    { file = "package-lock.json" } | Local,
+    base,
+    node-lts,
+  ],
   runtime_deps = [coreutils, subsetOf node-lts ["node"]],  # coreutils: `#!/usr/bin/env node`
   outputs = {
     my-tool = { glob = "usr/bin/my-tool" } | OutputBin,
@@ -829,7 +839,7 @@ done
   },
 ```
 
-`pkgmgr import npm <name>` generates this layout (using a committed lockfile and `npm ci`); see `packages/vlt`.
+`pkgmgr import npm <name>` generates this layout, lockfile included; see `packages/vlt`.
 
 #### Ruby pattern
 
